@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>মাদ্রাসা ব্যবস্থাপনা অ্যাপস</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-light: #198754;
+      --danger: #dc3545;
+      --warning: #d97706;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --border: #d1d5db;
+    }
+
+    * { box-sizing: border-box; font-family: 'Noto Sans Bengali', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #fff; }
+    .brand h1 { margin: 0; font-size: 1.25rem; }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      background: #e9ecef;
+      padding: 10px 20px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+    }
+    nav button {
+      border: none;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    nav button.active { background: var(--primary); color: #fff; }
+
+    main { max-width: 1050px; margin: 20px auto; padding: 0 15px; }
+    .section { display: none; background: var(--card); padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .section.active { display: block; }
+
+    h2 { margin-top: 0; color: var(--primary); border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; }
+    label { font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; }
+    input, select {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    .btn:hover { background: var(--primary-light); }
+    .btn-sm { padding: 5px 9px; font-size: 0.82rem; margin-top: 0; margin-right: 4px; margin-bottom: 4px; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline:hover { background: #e8f5e9; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-warning:hover { background: #b45309; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b02a37; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { border: 1px solid var(--border); padding: 9px; text-align: left; font-size: 0.92rem; }
+    th { background: #f1f5f9; }
+    .student-thumb { width: 40px; height: 45px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+    .modal-header h3 { margin: 0; color: var(--primary); }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #666;
+      line-height: 1;
+    }
+
+    .admission-print-box {
+      border: 2px solid #111;
+      padding: 25px;
+      margin-top: 20px;
+      background: #fff;
+    }
+    .form-header { text-align: center; border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 15px; position: relative; }
+    .form-header img.logo { width: 60px; height: 60px; object-fit: contain; }
+    .form-photo-box {
+      position: absolute; right: 0; top: 0;
+      width: 95px; height: 115px; border: 1px solid #333;
+      display: flex; align-items: center; justify-content: center; font-size: 12px;
+    }
+    .form-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .info-table td { border: 1px solid #888; padding: 7px 10px; }
+
+    .signature-block { margin-top: 10px; }
+    .blank-two-lines { height: 2.8em; }
+    .blank-one-line { height: 1.4em; }
+    .sig-line {
+      display: inline-block;
+      border-top: 1px solid #000;
+      padding-top: 4px;
+      min-width: 210px;
+      font-weight: 600;
+    }
+    .sig-img { max-height: 45px; display: block; margin-bottom: -5px; }
+
+    .id-card-wrapper { display: flex; justify-content: center; margin-top: 20px; }
+    .id-card {
+      width: 3.375in;
+      height: 2.125in;
+      border: 1.5px solid var(--primary);
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ffffff 70%, #e8f5e9 100%);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+    .id-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border-bottom: 1.5px solid var(--primary);
+      padding-bottom: 4px;
+    }
+    .id-header img { width: 28px; height: 28px; object-fit: contain; }
+    .id-header-text h4 { margin: 0; font-size: 11px; color: var(--primary); line-height: 1.15; }
+    .id-header-text span { font-size: 8.5px; color: #444; display: block; }
+
+    .id-body { display: flex; gap: 9px; align-items: center; margin-top: 3px; }
+    .id-photo {
+      width: 0.72in;
+      height: 0.88in;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      object-fit: cover;
+      background: #f3f4f6;
+    }
+    .id-details { font-size: 9.2px; line-height: 1.38; flex: 1; }
+    .id-details p { margin: 0; }
+    .id-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 8px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
+    .id-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 8px;
+      border-top: 1px dashed #aaa;
+      padding-top: 2px;
+    }
+    .id-sig { text-align: center; }
+    .id-sig img { height: 18px; display: block; margin: 0 auto; }
+    .id-sig span { border-top: 1px solid #222; display: block; padding-top: 1px; font-weight: 600; }
+
+    @media print {
+      body * { visibility: hidden; }
+      .print-target, .print-target * { visibility: visible; }
+      .print-target {
+        position: absolute;
+        left: 0;
+        top: 0;
+        margin: 0;
+        box-shadow: none;
+      }
+      @page { margin: 8mm; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img id="headerLogo" src="https://via.placeholder.com/50?text=Logo" alt="Logo">
+    <div>
+      <h1 id="headerMadrasaName">মাদ্রাসা ব্যবস্থাপনা অ্যাপস</h1>
+      <small id="headerAddress">অনলাইন প্রশাসনিক পোর্টাল</small>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTab('admissionTab', this)">১. ভর্তি ফরম</button>
+  <button onclick="switchTab('listTab', this)">২. শ্রেণিভিত্তিক তালিকা</button>
+  <button onclick="switchTab('idCardTab', this)">৩. আইডি কার্ড (৩.৩৭৫×২.১২৫)</button>
+  <button onclick="switchTab('settingsTab', this)">৪. মুহতামিম ও মাদ্রাসা তথ্য</button>
+</nav>
+
+<main>
+  <section id="admissionTab" class="section active">
+    <h2>নতুন শিক্ষার্থী ভর্তি ফরম</h2>
+    <form id="admissionForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>শিক্ষার্থীর ছবি *</label>
+          <input type="file" id="studentPhoto" accept="image/*" required>
+        </div>
+        <div class="form-group"><label>শিক্ষার্থীর নাম *</label><input type="text" id="studentName" required></div>
+        <div class="form-group"><label>পিতার নাম *</label><input type="text" id="fatherName" required></div>
+        <div class="form-group"><label>মাতার নাম *</label><input type="text" id="motherName" required></div>
+        <div class="form-group"><label>গ্রাম</label><input type="text" id="village"></div>
+        <div class="form-group"><label>ইউনিয়ন</label><input type="text" id="unionName"></div>
+        <div class="form-group"><label>পোস্ট অফিস</label><input type="text" id="postOffice"></div>
+        <div class="form-group"><label>থানা/উপজেলা</label><input type="text" id="upazila"></div>
+        <div class="form-group"><label>জেলা</label><input type="text" id="district"></div>
+        <div class="form-group"><label>জন্ম নিবন্ধন নাম্বার</label><input type="text" id="birthRegNo"></div>
+        <div class="form-group"><label>জন্ম তারিখ</label><input type="date" id="dob"></div>
+        <div class="form-group"><label>অভিভাবকের মোবাইল নাম্বার *</label><input type="tel" id="guardianMobile" required></div>
+        <div class="form-group"><label>পূর্ববর্তী মাদ্রাসার নাম</label><input type="text" id="previousMadrasa"></div>
+        <div class="form-group">
+          <label>কোন শ্রেণীতে ভর্তি হতে ইচ্ছুক *</label>
+          <select id="admissionClass" required>
+            <option value="">শ্রেণি নির্বাচন করুন</option>
+            <option value="নূরানী">নূরানী</option>
+            <option value="নাযেরা">নাযেরা</option>
+            <option value="হিফজুল কুরআন">হিফজুল কুরআন</option>
+            <option value="ইবতেদায়ী ১ম">ইবতেদায়ী ১ম</option>
+            <option value="ইবতেদায়ী ২য়">ইবতেদায়ী ২য়</option>
+            <option value="ইবতেদায়ী ৩য়">ইবতেদায়ী ৩য়</option>
+            <option value="ইবতেদায়ী ৪র্থ">ইবতেদায়ী ৪র্থ</option>
+            <option value="ইবতেদায়ী ৫ম">ইবতেদায়ী ৫ম</option>
+            <option value="মিযান">মিযান</option>
+            <option value="নাহবেমীর">নাহবেমীর</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn" id="submitBtn">ভর্তি তথ্য সংরক্ষণ করুন</button>
+    </form>
+  </section>
+
+  <section id="listTab" class="section">
+    <h2>শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা</h2>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <label for="filterClass" style="margin:0;">শ্রেণি ফিল্টার:</label>
+      <select id="filterClass" onchange="renderStudentTable()">
+        <option value="ALL">সকল শ্রেণি</option>
+        <option value="নূরানী">নূরানী</option>
+        <option value="নাযেরা">নাযেরা</option>
+        <option value="হিফজুল কুরআন">হিফজুল কুরআন</option>
+        <option value="ইবতেদায়ী ১ম">ইবতেদায়ী ১ম</option>
+        <option value="ইবতেদায়ী ২য়">ইবতেদায়ী ২য়</option>
+        <option value="ইবতেদায়ী ৩য়">ইবতেদায়ী ৩য়</option>
+        <option value="ইবতেদায়ী ৪র্থ">ইবতেদায়ী ৪র্থ</option>
+        <option value="ইবতেদায়ী ৫ম">ইবতেদায়ী ৫ম</option>
+        <option value="মিযান">মিযান</option>
+        <option value="নাহবেমীর">নাহবেমীর</option>
+      </select>
+      <button class="btn btn-sm btn-outline" onclick="loadStudents()">রিফ্রেশ করুন</button>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>আইডি</th><th>ছবি</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th>
+            <th>শ্রেণি</th><th>মোবাইল</th><th>অ্যাকশন</th>
+          </tr>
+        </thead>
+        <tbody id="studentTableBody"></tbody>
+      </table>
+    </div>
+
+    <div id="printableFormContainer" style="display:none; margin-top:25px;">
+      <button class="btn" onclick="printElement('admissionPrintArea')">ভর্তি ফরম প্রিন্ট / PDF করুন</button>
+      <div id="admissionPrintArea" class="admission-print-box"></div>
+    </div>
+  </section>
+
+  <section id="idCardTab" class="section">
+    <h2>মাদ্রাসার আইডি কার্ড (৩.৩৭৫ × ২.১২৫ ইঞ্চি)</h2>
+    <div class="form-group" style="max-width:350px;">
+      <label>শিক্ষার্থী নির্বাচন করুন:</label>
+      <select id="idCardStudentSelect" onchange="generateIdCard()"></select>
+    </div>
+
+    <div class="id-card-wrapper">
+      <div id="idCardPrintArea" class="id-card">
+        <div class="id-header">
+          <img id="cardLogo" src="https://via.placeholder.com/40?text=Logo" alt="Logo">
+          <div class="id-header-text">
+            <h4 id="cardMadrasaName">মাদ্রাসার নাম</h4>
+            <span id="cardMadrasaAddress">ঠিকানা</span>
+          </div>
+        </div>
+        <div class="id-body">
+          <img id="cardPhoto" class="id-photo" src="https://via.placeholder.com/80?text=Photo" alt="Student">
+          <div class="id-details">
+            <span class="id-badge">STUDENT ID CARD</span>
+            <p><strong>নাম:</strong> <span id="cardName">-</span></p>
+            <p><strong>পিতা:</strong> <span id="cardFather">-</span></p>
+            <p><strong>শ্রেণি:</strong> <span id="cardClass">-</span> | <strong>আইডি:</strong> <span id="cardId">-</span></p>
+            <p><strong>মোবাইল:</strong> <span id="cardMobile">-</span></p>
+          </div>
+        </div>
+        <div class="id-footer">
+          <span>জন্ম তারিখ: <strong id="cardDob">-</strong></span>
+          <div class="id-sig">
+            <img id="cardSignature" src="" alt="স্বাক্ষর" style="display:none;">
+            <span>মুহতামিম/পরিচালক</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;">
+      <button class="btn" onclick="printElement('idCardPrintArea')">আইডি কার্ড প্রিন্ট করুন</button>
+    </div>
+  </section>
+
+  <section id="settingsTab" class="section">
+    <h2>মুহতামিম/পরিচালক ও মাদ্রাসার তথ্য</h2>
+    <form id="settingsForm">
+      <div class="form-grid">
+        <div class="form-group"><label>মাদ্রাসার নাম *</label><input type="text" id="setMadrasaName" required></div>
+        <div class="form-group"><label>মাদ্রাসার ঠিকানা</label><input type="text" id="setMadrasaAddress"></div>
+        <div class="form-group"><label>মুহতামিম/পরিচালকের নাম</label><input type="text" id="setMuhtamimName"></div>
+        <div class="form-group"><label>মাদ্রাসার লোগো আপলোড</label><input type="file" id="setLogoFile" accept="image/*"></div>
+        <div class="form-group"><label>মুহতামিমের স্বাক্ষর আপলোড (সাদা ব্যাকগ্রাউন্ড/PNG)</label><input type="file" id="setSigFile" accept="image/*"></div>
+      </div>
+      <button type="submit" class="btn">তথ্য সংরক্ষণ করুন</button>
+    </form>
+  </section>
+</main>
+
+<div id="editModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>শিক্ষার্থীর তথ্য সংশোধন (আইডি: <span id="editModalIdLabel"></span>)</h3>
+      <button type="button" class="close-btn" onclick="closeEditModal()">&times;</button>
+    </div>
+    <form id="editStudentForm">
+      <input type="hidden" id="editStudentId">
+      <input type="hidden" id="editExistingPhotoUrl">
+      <div class="form-grid">
+        <div class="form-group"><label>নতুন ছবি (পরিবর্তন করতে চাইলে দিন)</label><input type="file" id="editStudentPhoto" accept="image/*"></div>
+        <div class="form-group"><label>শিক্ষার্থীর নাম *</label><input type="text" id="editStudentName" required></div>
+        <div class="form-group"><label>পিতার নাম *</label><input type="text" id="editFatherName" required></div>
+        <div class="form-group"><label>মাতার নাম *</label><input type="text" id="editMotherName" required></div>
+        <div class="form-group"><label>গ্রাম</label><input type="text" id="editVillage"></div>
+        <div class="form-group"><label>ইউনিয়ন</label><input type="text" id="editUnionName"></div>
+        <div class="form-group"><label>পোস্ট অফিস</label><input type="text" id="editPostOffice"></div>
+        <div class="form-group"><label>থানা/উপজেলা</label><input type="text" id="editUpazila"></div>
+        <div class="form-group"><label>জেলা</label><input type="text" id="editDistrict"></div>
+        <div class="form-group"><label>জন্ম নিবন্ধন নাম্বার</label><input type="text" id="editBirthRegNo"></div>
+        <div class="form-group"><label>জন্ম তারিখ</label><input type="date" id="editDob"></div>
+        <div class="form-group"><label>অভিভাবকের মোবাইল নাম্বার *</label><input type="tel" id="editGuardianMobile" required></div>
+        <div class="form-group"><label>পূর্ববর্তী মাদ্রাসার নাম</label><input type="text" id="editPreviousMadrasa"></div>
+        <div class="form-group">
+          <label>শ্রেণি *</label>
+          <select id="editAdmissionClass" required>
+            <option value="নূরানী">নূরানী</option>
+            <option value="নাযেরা">নাযেরা</option>
+            <option value="হিফজুল কুরআন">হিফজুল কুরআন</option>
+            <option value="ইবতেদায়ী ১ম">ইবতেদায়ী ১ম</option>
+            <option value="ইবতেদায়ী ২য়">ইবতেদায়ী ২য়</option>
+            <option value="ইবতেদায়ী ৩য়">ইবতেদায়ী ৩য়</option>
+            <option value="ইবতেদায়ী ৪র্থ">ইবতেদায়ী ৪র্থ</option>
+            <option value="ইবতেদায়ী ৫ম">ইবতেদায়ী ৫ম</option>
+            <option value="মিযান">মিযান</option>
+            <option value="নাহবেমীর">নাহবেমীর</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:15px;">
+        <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="closeEditModal()">বাতিল</button>
+        <button type="submit" class="btn" style="margin-top:0;" id="updateBtn">তথ্য আপডেট করুন</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Supabase Project URL এবং Publishable key
+  const SUPABASE_URL = 'https://vnhkcjozicphfvlammxa.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_xLAHm4UMOcLrFjU9DFS5YQ_WeN00x9g';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let institutionData = {};
+  let allStudents = [];
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(button => button.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  async function uploadFile(file, folder) {
+    if (!file) return null;
+
+    const safeName = file.name.replace(/\s+/g, '_');
+    const fileName = `${folder}/${Date.now()}_${safeName}`;
+    const { error } = await sb.storage.from('madrasa_files').upload(fileName, file);
+
+    if (error) {
+      alert('ফাইল আপলোড ত্রুটি: ' + error.message);
+      return null;
+    }
+
+    const { data } = sb.storage.from('madrasa_files').getPublicUrl(fileName);
+    return data.publicUrl;
+  }
+
+  async function loadSettings() {
+    const { data, error } = await sb
+      .from('institution_settings')
+      .select('*')
+      .eq('id', 1)
+      .single();
+
+    if (error) {
+      console.error('প্রতিষ্ঠানের তথ্য লোডে ত্রুটি:', error.message);
+      return;
+    }
+
+    if (data) {
+      institutionData = data;
+      document.getElementById('headerMadrasaName').textContent = data.madrasa_name || 'মাদ্রাসা ব্যবস্থাপনা অ্যাপস';
+      document.getElementById('headerAddress').textContent = data.madrasa_address || '';
+      if (data.logo_url) document.getElementById('headerLogo').src = data.logo_url;
+
+      document.getElementById('setMadrasaName').value = data.madrasa_name || '';
+      document.getElementById('setMadrasaAddress').value = data.madrasa_address || '';
+      document.getElementById('setMuhtamimName').value = data.muhtamim_name || '';
+    }
+  }
+
+  document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const logoFile = document.getElementById('setLogoFile').files[0];
+    const sigFile = document.getElementById('setSigFile').files[0];
+
+    const logoUrl = logoFile ? await uploadFile(logoFile, 'logos') : institutionData.logo_url || null;
+    const sigUrl = sigFile ? await uploadFile(sigFile, 'signatures') : institutionData.signature_url || null;
+
+    const { error } = await sb.from('institution_settings').upsert({
+      id: 1,
+      madrasa_name: document.getElementById('setMadrasaName').value,
+      madrasa_address: document.getElementById('setMadrasaAddress').value,
+      muhtamim_name: document.getElementById('setMuhtamimName').value,
+      logo_url: logoUrl,
+      signature_url: sigUrl
+    });
+
+    if (error) {
+      alert('ত্রুটি: ' + error.message);
+    } else {
+      alert('তথ্য সফলভাবে আপডেট হয়েছে!');
+      await loadSettings();
+    }
+  });
+
+  document.getElementById('admissionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'সংরক্ষণ হচ্ছে...';
+
+    try {
+      const photoFile = document.getElementById('studentPhoto').files[0];
+      const photoUrl = await uploadFile(photoFile, 'students');
+
+      const payload = {
+        student_name: document.getElementById('studentName').value,
+        father_name: document.getElementById('fatherName').value,
+        mother_name: document.getElementById('motherName').value,
+        village: document.getElementById('village').value,
+        union_name: document.getElementById('unionName').value,
+        post_office: document.getElementById('postOffice').value,
+        upazila: document.getElementById('upazila').value,
+        district: document.getElementById('district').value,
+        birth_reg_no: document.getElementById('birthRegNo').value,
+        dob: document.getElementById('dob').value || null,
+        guardian_mobile: document.getElementById('guardianMobile').value,
+        previous_madrasa: document.getElementById('previousMadrasa').value,
+        admission_class: document.getElementById('admissionClass').value,
+        photo_url: photoUrl
+      };
+
+      const { error } = await sb.from('students').insert([payload]);
+
+      if (error) {
+        alert('ভর্তি সংরক্ষণে ত্রুটি: ' + error.message);
+      } else {
+        alert('শিক্ষার্থীর ভর্তি সফলভাবে সম্পন্ন হয়েছে!');
+        e.target.reset();
+        await loadStudents();
+      }
+    } catch (error) {
+      alert('ভর্তি সংরক্ষণে ত্রুটি: ' + error.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'ভর্তি তথ্য সংরক্ষণ করুন';
+    }
+  });
+
+  async function loadStudents() {
+    const { data, error } = await sb
+      .from('students')
+      .select('*')
+      .order('id', { ascending: false });
+
+    if (error) {
+      console.error('শিক্ষার্থীদের তালিকা লোডে ত্রুটি:', error.message);
+      alert('শিক্ষার্থীদের তালিকা লোড করা যায়নি: ' + error.message);
+      return;
+    }
+
+    allStudents = data || [];
+    renderStudentTable();
+    populateIdCardDropdown();
+  }
+
+  function renderStudentTable() {
+    const selectedClass = document.getElementById('filterClass').value;
+    const filtered = selectedClass === 'ALL'
+      ? allStudents
+      : allStudents.filter(student => student.admission_class === selectedClass);
+
+    const tbody = document.getElementById('studentTableBody');
+    tbody.innerHTML = '';
+
+    filtered.forEach(student => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${student.id}</td>
+        <td><img class="student-thumb" src="${student.photo_url || 'https://via.placeholder.com/40'}" alt=""></td>
+        <td><strong>${student.student_name || ''}</strong></td>
+        <td>${student.father_name || ''}</td>
+        <td>${student.admission_class || ''}</td>
+        <td>${student.guardian_mobile || ''}</td>
+        <td>
+          <button class="btn btn-sm" onclick="viewAdmissionForm(${student.id})">ভর্তি ফরম</button>
+          <button class="btn btn-sm btn-outline" onclick="openStudentIdCard(${student.id})">আইডি কার্ড</button>
+          <button class="btn btn-sm btn-warning" onclick="openEditModal(${student.id})">এডিট</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteStudent(${student.id})">ডিলিট</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function openEditModal(id) {
+    const student = allStudents.find(item => item.id === id);
+    if (!student) return;
+
+    document.getElementById('editModalIdLabel').textContent = student.id;
+    document.getElementById('editStudentId').value = student.id;
+    document.getElementById('editExistingPhotoUrl').value = student.photo_url || '';
+    document.getElementById('editStudentPhoto').value = '';
+
+    document.getElementById('editStudentName').value = student.student_name || '';
+    document.getElementById('editFatherName').value = student.father_name || '';
+    document.getElementById('editMotherName').value = student.mother_name || '';
+    document.getElementById('editVillage').value = student.village || '';
+    document.getElementById('editUnionName').value = student.union_name || '';
+    document.getElementById('editPostOffice').value = student.post_office || '';
+    document.getElementById('editUpazila').value = student.upazila || '';
+    document.getElementById('editDistrict').value = student.district || '';
+    document.getElementById('editBirthRegNo').value = student.birth_reg_no || '';
+    document.getElementById('editDob').value = student.dob || '';
+    document.getElementById('editGuardianMobile').value = student.guardian_mobile || '';
+    document.getElementById('editPreviousMadrasa').value = student.previous_madrasa || '';
+    document.getElementById('editAdmissionClass').value = student.admission_class || '';
+
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function closeEditModal() {
+    document.getElementById('editModal').classList.remove('open');
+  }
+
+  document.getElementById('editStudentForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn = document.getElementById('updateBtn');
+    btn.disabled = true;
+    btn.textContent = 'আপডেট হচ্ছে...';
+
+    try {
+      const id = Number(document.getElementById('editStudentId').value);
+      const newPhotoFile = document.getElementById('editStudentPhoto').files[0];
+      let photoUrl = document.getElementById('editExistingPhotoUrl').value || null;
+
+      if (newPhotoFile) {
+        const uploadedUrl = await uploadFile(newPhotoFile, 'students');
+        if (uploadedUrl) photoUrl = uploadedUrl;
+      }
+
+      const updatedPayload = {
+        student_name: document.getElementById('editStudentName').value,
+        father_name: document.getElementById('editFatherName').value,
+        mother_name: document.getElementById('editMotherName').value,
+        village: document.getElementById('editVillage').value,
+        union_name: document.getElementById('editUnionName').value,
+        post_office: document.getElementById('editPostOffice').value,
+        upazila: document.getElementById('editUpazila').value,
+        district: document.getElementById('editDistrict').value,
+        birth_reg_no: document.getElementById('editBirthRegNo').value,
+        dob: document.getElementById('editDob').value || null,
+        guardian_mobile: document.getElementById('editGuardianMobile').value,
+        previous_madrasa: document.getElementById('editPreviousMadrasa').value,
+        admission_class: document.getElementById('editAdmissionClass').value,
+        photo_url: photoUrl
+      };
+
+      const { error } = await sb.from('students').update(updatedPayload).eq('id', id);
+
+      if (error) {
+        alert('আপডেট ত্রুটি: ' + error.message);
+      } else {
+        alert('শিক্ষার্থীর তথ্য সফলভাবে আপডেট হয়েছে!');
+        closeEditModal();
+        await loadStudents();
+
+        if (document.getElementById('printableFormContainer').style.display === 'block') {
+          viewAdmissionForm(id);
+        }
+      }
+    } catch (error) {
+      alert('আপডেট ত্রুটি: ' + error.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'তথ্য আপডেট করুন';
+    }
+  });
+
+  async function deleteStudent(id) {
+    const student = allStudents.find(item => item.id === id);
+    const name = student ? student.student_name : `ID ${id}`;
+
+    if (!confirm(`আপনি কি নিশ্চিতভাবে "${name}"-এর তথ্য মুছে ফেলতে চান? এটি আর ফিরিয়ে আনা যাবে না।`)) {
+      return;
+    }
+
+    const { error } = await sb.from('students').delete().eq('id', id);
+
+    if (error) {
+      alert('ডিলিট করতে সমস্যা হয়েছে: ' + error.message);
+    } else {
+      alert('শিক্ষার্থীর তথ্য সফলভাবে মুছে ফেলা হয়েছে!');
+      document.getElementById('printableFormContainer').style.display = 'none';
+      await loadStudents();
+    }
+  }
+
+  function viewAdmissionForm(id) {
+    const student = allStudents.find(item => item.id === id);
+    if (!student) return;
+
+    const container = document.getElementById('printableFormContainer');
+    const area = document.getElementById('admissionPrintArea');
+    container.style.display = 'block';
+
+    area.innerHTML = `
+      <div class="form-header">
+        ${institutionData.logo_url ? `<img class="logo" src="${institutionData.logo_url}" alt="Logo">` : ''}
+        <h2 style="margin:4px 0; border:none;">${institutionData.madrasa_name || 'মাদ্রাসার নাম'}</h2>
+        <p style="margin:0;">${institutionData.madrasa_address || ''}</p>
+        <h3 style="margin:8px 0 0; text-decoration:underline;">ভর্তি ফরম (আইডি: ${student.id})</h3>
+        <div class="form-photo-box">
+          ${student.photo_url ? `<img src="${student.photo_url}" alt="Photo">` : 'ছবি'}
+        </div>
+      </div>
+
+      <table class="info-table">
+        <tr><td><strong>শিক্ষার্থীর নাম:</strong> ${student.student_name || ''}</td><td><strong>জন্ম তারিখ:</strong> ${student.dob || '-'}</td></tr>
+        <tr><td><strong>পিতার নাম:</strong> ${student.father_name || ''}</td><td><strong>মাতার নাম:</strong> ${student.mother_name || ''}</td></tr>
+        <tr><td><strong>গ্রাম:</strong> ${student.village || '-'}</td><td><strong>ইউনিয়ন:</strong> ${student.union_name || '-'}</td></tr>
+        <tr><td><strong>পোস্ট অফিস:</strong> ${student.post_office || '-'}</td><td><strong>থানা/উপজেলা:</strong> ${student.upazila || '-'}</td></tr>
+        <tr><td><strong>জেলা:</strong> ${student.district || '-'}</td><td><strong>জন্ম নিবন্ধন নাম্বার:</strong> ${student.birth_reg_no || '-'}</td></tr>
+        <tr><td><strong>অভিভাবকের মোবাইল নাম্বার:</strong> ${student.guardian_mobile || ''}</td><td><strong>পূর্ববর্তী মাদ্রাসার নাম:</strong> ${student.previous_madrasa || '-'}</td></tr>
+        <tr><td colspan="2"><strong>কোন শ্রেণীতে ভর্তি হতে ইচ্ছুক:</strong> ${student.admission_class || ''}</td></tr>
+      </table>
+
+      <div class="signature-block">
+        <div class="blank-two-lines"></div>
+        <div><span class="sig-line">নাযিমে তা’লিমাআত এর স্বাক্ষর</span></div>
+        <div class="blank-one-line"></div>
+        <div>
+          ${institutionData.signature_url ? `<img class="sig-img" src="${institutionData.signature_url}" alt="Signature">` : ''}
+          <span class="sig-line">মুহতামিম/পরিচালকের স্বাক্ষর${institutionData.muhtamim_name ? ` (${institutionData.muhtamim_name})` : ''}</span>
+        </div>
+      </div>
+    `;
+
+    container.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function populateIdCardDropdown() {
+    const select = document.getElementById('idCardStudentSelect');
+    select.innerHTML = '<option value="">শিক্ষার্থী নির্বাচন করুন</option>';
+
+    allStudents.forEach(student => {
+      const option = document.createElement('option');
+      option.value = student.id;
+      option.textContent = `${student.student_name} (${student.admission_class}) - ID: ${student.id}`;
+      select.appendChild(option);
+    });
+  }
+
+  function openStudentIdCard(id) {
+    const idBtn = document.querySelectorAll('nav button')[2];
+    switchTab('idCardTab', idBtn);
+    document.getElementById('idCardStudentSelect').value = id;
+    generateIdCard();
+  }
+
+  function generateIdCard() {
+    const id = Number(document.getElementById('idCardStudentSelect').value);
+    const student = allStudents.find(item => item.id === id);
+    if (!student) return;
+
+    document.getElementById('cardMadrasaName').textContent = institutionData.madrasa_name || 'মাদ্রাসার নাম';
+    document.getElementById('cardMadrasaAddress').textContent = institutionData.madrasa_address || '';
+    if (institutionData.logo_url) document.getElementById('cardLogo').src = institutionData.logo_url;
+
+    document.getElementById('cardPhoto').src = student.photo_url || 'https://via.placeholder.com/80?text=Photo';
+    document.getElementById('cardName').textContent = student.student_name || '-';
+    document.getElementById('cardFather').textContent = student.father_name || '-';
+    document.getElementById('cardClass').textContent = student.admission_class || '-';
+    document.getElementById('cardId').textContent = student.id;
+    document.getElementById('cardMobile').textContent = student.guardian_mobile || '-';
+    document.getElementById('cardDob').textContent = student.dob || '-';
+
+    const sigImg = document.getElementById('cardSignature');
+    if (institutionData.signature_url) {
+      sigImg.src = institutionData.signature_url;
+      sigImg.style.display = 'block';
+    } else {
+      sigImg.style.display = 'none';
+    }
+  }
+
+  function printElement(elementId) {
+    const element = document.getElementById(elementId);
+    element.classList.add('print-target');
+    window.print();
+    element.classList.remove('print-target');
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    await loadSettings();
+    await loadStudents();
+  });
+</script>
+</body>
+</html>
