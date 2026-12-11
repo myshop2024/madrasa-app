@@ -161,16 +161,28 @@
     }
     .stat-card.teachers { border-left-color: var(--info); }
     .stat-card.fees { border-left-color: var(--warning); }
-    .stat-card.attendance { border-left-color: var(--purple); }
+    .stat-card.notices { border-left-color: var(--purple); }
     .stat-title { font-size: 0.88rem; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
     .stat-value { font-size: 1.65rem; font-weight: 700; color: #111827; line-height: 1.2; }
     .stat-sub { font-size: 0.8rem; color: #6b7280; margin-top: 6px; }
+
+    .quick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+    .section-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .section-header-flex h3 { margin: 0; }
 
     .section { display: none; background: var(--card); padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .section.active { display: block; }
 
     h2 { margin-top: 0; color: var(--primary); border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; font-size: 1.25rem; }
-    h3 { color: var(--primary); margin-top: 20px; font-size: 1.08rem; }
+    h3 { color: var(--primary); margin-top: 22px; font-size: 1.08rem; }
 
     .form-section-title {
       background: #eef6f0; color: var(--primary); padding: 7px 12px;
@@ -315,14 +327,14 @@
   </header>
 
   <div class="workspace-layout">
-    <!-- বাম পাশের সাইডবার মেনু -->
+    <!-- বাম পাশের সাইডবার মেনু (১ নম্বরে ড্যাশবোর্ড, হাজিরা বাদ) -->
     <aside class="sidebar">
       <div class="sidebar-title">প্রধান মেনু</div>
       <nav class="side-nav">
-        <button class="active" onclick="switchTab('admissionTab', this)">১. ভর্তি ফরম</button>
-        <button onclick="switchTab('listTab', this)">২. শ্রেণিভিত্তিক তালিকা</button>
-        <button onclick="switchTab('idCardTab', this)">৩. আইডি কার্ড</button>
-        <button onclick="switchTab('attendanceTab', this)">৪. হাজিরা</button>
+        <button class="active" onclick="switchTab('dashboardTab', this)">১. ড্যাশবোর্ড</button>
+        <button onclick="switchTab('admissionTab', this)">২. ভর্তি ফরম</button>
+        <button onclick="switchTab('listTab', this)">৩. শ্রেণিভিত্তিক তালিকা</button>
+        <button onclick="switchTab('idCardTab', this)">৪. আইডি কার্ড</button>
         <button onclick="switchTab('resultTab', this)">৫. রেজাল্ট/মার্কশিট</button>
         <button onclick="switchTab('feeTab', this)">৬. ফি/বেতন হিসাব</button>
         <button onclick="switchTab('routineTab', this)">৭. ক্লাস রুটিন</button>
@@ -335,32 +347,66 @@
 
     <!-- ডান পাশের মূল কন্টেন্ট এলাকা -->
     <main class="content-area">
-      <!-- ড্যাশবোর্ড কার্ড -->
-      <div class="dashboard-grid">
-        <div class="stat-card">
-          <div class="stat-title">মোট শিক্ষার্থী</div>
-          <div class="stat-value" id="dashTotalStudents">০ জন</div>
-          <div class="stat-sub" id="dashActiveClasses">সক্রিয় শ্রেণি: ০টি</div>
+      <!-- ১. ড্যাশবোর্ড -->
+      <section id="dashboardTab" class="section active">
+        <h2>ড্যাশবোর্ড — সারসংক্ষেপ</h2>
+        <div class="dashboard-grid">
+          <div class="stat-card">
+            <div class="stat-title">মোট শিক্ষার্থী</div>
+            <div class="stat-value" id="dashTotalStudents">০ জন</div>
+            <div class="stat-sub" id="dashActiveClasses">সক্রিয় শ্রেণি: ০টি</div>
+          </div>
+          <div class="stat-card teachers">
+            <div class="stat-title">মোট শিক্ষক ও স্টাফ</div>
+            <div class="stat-value" id="dashTotalStaff">০ জন</div>
+            <div class="stat-sub">নিবন্ধিত শিক্ষক ও কর্মচারী</div>
+          </div>
+          <div class="stat-card fees">
+            <div class="stat-title">মোট আদায়কৃত ফি/বেতন</div>
+            <div class="stat-value" id="dashTotalFees">০ ৳</div>
+            <div class="stat-sub" id="dashMonthlyFees">চলতি মাসে আদায়: ০ ৳</div>
+          </div>
+          <div class="stat-card notices">
+            <div class="stat-title">প্রকাশিত নোটিশ</div>
+            <div class="stat-value" id="dashTotalNotices">০টি</div>
+            <div class="stat-sub" id="dashLatestNotice">সর্বশেষ: -</div>
+          </div>
         </div>
-        <div class="stat-card teachers">
-          <div class="stat-title">মোট শিক্ষক ও স্টাফ</div>
-          <div class="stat-value" id="dashTotalStaff">০ জন</div>
-          <div class="stat-sub">নিবন্ধিত শিক্ষক ও কর্মচারী</div>
-        </div>
-        <div class="stat-card fees">
-          <div class="stat-title">মোট আদায়কৃত ফি/বেতন</div>
-          <div class="stat-value" id="dashTotalFees">০ ৳</div>
-          <div class="stat-sub" id="dashMonthlyFees">চলতি মাসে আদায়: ০ ৳</div>
-        </div>
-        <div class="stat-card attendance">
-          <div class="stat-title">আজকের উপস্থিতি</div>
-          <div class="stat-value" id="dashTodayPresent">০ জন</div>
-          <div class="stat-sub" id="dashTodayDate">তারিখ: -</div>
-        </div>
-      </div>
 
-      <!-- ১. ভর্তি ফরম -->
-      <section id="admissionTab" class="section active">
+        <h3>দ্রুত কার্যক্রম</h3>
+        <div class="quick-actions">
+          <button type="button" class="btn" style="margin-top:0;" onclick="jumpToTab('admissionTab', 1)">+ নতুন শিক্ষার্থী ভর্তি</button>
+          <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTab('listTab', 2)">শিক্ষার্থী তালিকা দেখুন</button>
+          <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTab('feeTab', 5)">ফি/বেতন জমা নিন</button>
+          <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTab('noticeTab', 7)">নতুন নোটিশ দিন</button>
+        </div>
+
+        <div class="section-header-flex">
+          <h3>সাম্প্রতিক ভর্তি হওয়া শিক্ষার্থীদের তালিকা</h3>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="jumpToTab('listTab', 2)">সব শিক্ষার্থী দেখুন →</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>আইডি</th>
+                <th>ছবি</th>
+                <th>শিক্ষার্থীর নাম</th>
+                <th>পিতার নাম</th>
+                <th>শ্রেণি</th>
+                <th>মোবাইল নং</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="recentStudentsTableBody">
+              <tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো শিক্ষার্থী পাওয়া যায়নি</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ২. ভর্তি ফরম -->
+      <section id="admissionTab" class="section">
         <h2>নতুন শিক্ষার্থী ভর্তি ফরম — দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h2>
         <form id="admissionForm">
           <div class="form-section-title">ফরমের প্রাথমিক ও অঙ্গীকার অংশ</div>
@@ -420,7 +466,7 @@
         </form>
       </section>
 
-      <!-- ২. শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা ও প্রিন্ট ফরম -->
+      <!-- ৩. শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা ও প্রিন্ট ফরম -->
       <section id="listTab" class="section">
         <h2>শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা</h2>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -444,7 +490,7 @@
         </div>
       </section>
 
-      <!-- ৩. মাদ্রাসার আইডি কার্ড -->
+      <!-- ৪. মাদ্রাসার আইডি কার্ড -->
       <section id="idCardTab" class="section">
         <h2>মাদ্রাসার আইডি কার্ড (৩.৩৭৫ × ২.১২৫ ইঞ্চি)</h2>
         <div class="form-group" style="max-width:360px;">
@@ -481,22 +527,6 @@
           </div>
         </div>
         <div style="text-align:center;"><button class="btn" onclick="printElement('idCardPrintArea')">আইডি কার্ড প্রিন্ট করুন</button></div>
-      </section>
-
-      <!-- ৪. হাজিরা -->
-      <section id="attendanceTab" class="section">
-        <h2>দৈনিক হাজিরা ও উপস্থিতি ব্যবস্থাপনা</h2>
-        <div class="form-grid" style="max-width:650px;">
-          <div class="form-group"><label>তারিখ</label><input type="date" id="attDate"></div>
-          <div class="form-group"><label>শ্রেণি</label><select id="attClass" class="class-select" onchange="loadAttendanceSheet()"></select></div>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead><tr><th>আইডি</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th><th>উপস্থিতি অবস্থা</th></tr></thead>
-            <tbody id="attendanceTableBody"></tbody>
-          </table>
-        </div>
-        <button class="btn" onclick="saveAttendance()">হাজিরা সংরক্ষণ করুন</button>
       </section>
 
       <!-- ৫. রেজাল্ট ও মার্কশিট -->
@@ -790,15 +820,8 @@
       appInitialized = true;
       await loadSettings();
       await loadStudents();
-      await Promise.all([loadResults(), loadFees(), loadRoutines(), loadNotices(), loadHomeworks(), loadStaff(), loadTodayAttendanceSummary()]);
+      await Promise.all([loadResults(), loadFees(), loadRoutines(), loadNotices(), loadHomeworks(), loadStaff()]);
     }
-  }
-
-  async function loadTodayAttendanceSummary() {
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('dashTodayDate').textContent = `তারিখ: ${today}`;
-    const { data } = await sb.from('attendance').select('id').eq('att_date', today).eq('status', 'উপস্থিত');
-    document.getElementById('dashTodayPresent').textContent = `${toBnNum(data ? data.length : 0)} জন`;
   }
 
   function initClassDropdowns() {
@@ -812,7 +835,6 @@
       sel.innerHTML = '<option value="ALL">সকল শ্রেণি</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
     });
     const today = new Date().toISOString().split('T')[0];
-    document.getElementById('attDate').value = today;
     document.getElementById('feeDate').value = today;
     document.getElementById('noticeDate').value = today;
     document.getElementById('applicationDate').value = today;
@@ -822,7 +844,17 @@
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('nav.side-nav button').forEach(b => b.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function jumpToTab(tabId, navIndex) {
+    const btns = document.querySelectorAll('nav.side-nav button');
+    switchTab(tabId, btns[navIndex]);
+  }
+
+  function openAdmissionFormFromDashboard(id) {
+    jumpToTab('listTab', 2);
+    viewAdmissionForm(id);
   }
 
   async function uploadFile(file, folder) {
@@ -866,7 +898,7 @@
     else { alert('তথ্য সংরক্ষিত হয়েছে!'); loadSettings(); }
   });
 
-  // ১ ও ২. ভর্তি ফরম সংরক্ষণ ও তালিকা
+  // ২ ও ৩. ভর্তি ফরম সংরক্ষণ ও তালিকা
   document.getElementById('admissionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('submitBtn');
@@ -919,9 +951,32 @@
       document.getElementById('dashTotalStudents').textContent = `${toBnNum(allStudents.length)} জন`;
       const uniqueClasses = new Set(allStudents.map(s => s.admission_class));
       document.getElementById('dashActiveClasses').textContent = `সক্রিয় শ্রেণি: ${toBnNum(uniqueClasses.size)}টি`;
+      renderRecentStudents();
       renderStudentTable();
       populateAllStudentDropdowns();
     }
+  }
+
+  function renderRecentStudents() {
+    const tbody = document.getElementById('recentStudentsTableBody');
+    const recent = allStudents.slice(0, 5);
+    if (!recent.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো শিক্ষার্থী পাওয়া যায়নি</td></tr>';
+      return;
+    }
+    tbody.innerHTML = recent.map(s => `
+      <tr>
+        <td>${s.id}</td>
+        <td><img class="thumb" src="${s.photo_url || 'https://via.placeholder.com/40'}" alt=""></td>
+        <td><strong>${s.student_name}</strong></td>
+        <td>${s.father_name}</td>
+        <td>${s.admission_class}</td>
+        <td>${s.guardian_mobile}</td>
+        <td>
+          <button type="button" class="btn btn-sm" onclick="openAdmissionFormFromDashboard(${s.id})">ভর্তি ফরম</button>
+        </td>
+      </tr>
+    `).join('');
   }
 
   function populateAllStudentDropdowns() {
@@ -1133,10 +1188,9 @@
     container.scrollIntoView({ behavior: 'smooth' });
   }
 
-  // ৩. আইডি কার্ড
+  // ৪. আইডি কার্ড
   function openStudentIdCard(id) {
-    const btns = document.querySelectorAll('nav.side-nav button');
-    switchTab('idCardTab', btns[2]);
+    jumpToTab('idCardTab', 3);
     document.getElementById('idCardStudentSelect').value = id;
     generateIdCard();
   }
@@ -1158,47 +1212,6 @@
     const sigImg = document.getElementById('cardSignature');
     if (institutionData.signature_url) { sigImg.src = institutionData.signature_url; sigImg.style.display = 'block'; }
     else sigImg.style.display = 'none';
-  }
-
-  // ৪. হাজিরা
-  async function loadAttendanceSheet() {
-    const cls = document.getElementById('attClass').value;
-    const date = document.getElementById('attDate').value;
-    const tbody = document.getElementById('attendanceTableBody');
-    if (!cls) { tbody.innerHTML = ''; return; }
-    const classStudents = allStudents.filter(s => s.admission_class === cls);
-    const { data: existing } = await sb.from('attendance').select('*').eq('att_date', date).eq('class_name', cls);
-    const attMap = {};
-    (existing || []).forEach(r => attMap[r.student_id] = r.status);
-    tbody.innerHTML = classStudents.map(s => {
-      const st = attMap[s.id] || 'উপস্থিত';
-      return `
-        <tr>
-          <td>${s.id}</td><td>${s.student_name}</td><td>${s.father_name}</td>
-          <td>
-            <select class="att-status-select" data-student-id="${s.id}">
-              <option value="উপস্থিত" ${st === 'উপস্থিত' ? 'selected' : ''}>উপস্থিত</option>
-              <option value="অনুপস্থিত" ${st === 'অনুপস্থিত' ? 'selected' : ''}>অনুপস্থিত</option>
-              <option value="ছুটি" ${st === 'ছুটি' ? 'selected' : ''}>ছুটি</option>
-            </select>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  async function saveAttendance() {
-    const date = document.getElementById('attDate').value;
-    const cls = document.getElementById('attClass').value;
-    if (!date || !cls) return alert('তারিখ ও শ্রেণি নির্বাচন করুন।');
-    const rows = Array.from(document.querySelectorAll('.att-status-select')).map(sel => ({
-      att_date: date, class_name: cls, student_id: Number(sel.dataset.studentId), status: sel.value
-    }));
-    if (!rows.length) return;
-    await sb.from('attendance').delete().eq('att_date', date).eq('class_name', cls);
-    const { error } = await sb.from('attendance').insert(rows);
-    if (error) alert('হাজিরা সংরক্ষণ ত্রুটি: ' + error.message);
-    else { alert('হাজিরা সংরক্ষিত হয়েছে!'); loadTodayAttendanceSummary(); }
   }
 
   // ৫. রেজাল্ট ও মার্কশিট
@@ -1363,7 +1376,11 @@
 
   async function loadNotices() {
     const { data } = await sb.from('notices').select('*').order('id', { ascending: false });
-    document.getElementById('noticeListContainer').innerHTML = (data || []).map(n => `
+    const notices = data || [];
+    document.getElementById('dashTotalNotices').textContent = `${toBnNum(notices.length)}টি`;
+    document.getElementById('dashLatestNotice').textContent = `সর্বশেষ: ${notices.length ? notices[0].title : '-'}`;
+
+    document.getElementById('noticeListContainer').innerHTML = notices.map(n => `
       <div class="notice-card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong>${n.title} <small style="color:#555;">(${n.notice_date})</small></strong>
