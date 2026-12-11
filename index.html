@@ -279,6 +279,7 @@
     .id-sig span { border-top: 1px solid #222; display: block; padding-top: 1px; font-weight: 600; }
 
     .notice-card { border-left: 4px solid var(--primary); background: #f8fafc; padding: 12px 15px; border-radius: 6px; margin-top: 12px; border: 1px solid #e2e8f0; border-left-width: 4px; }
+    .notice-card.dash-notice { border-left-color: var(--purple); background: #faf5ff; border-color: #ede9fe; border-left-width: 4px; }
 
     @media print {
       body * { visibility: hidden; }
@@ -379,6 +380,15 @@
           <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTab('listTab', 2)">শিক্ষার্থী তালিকা দেখুন</button>
           <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTab('feeTab', 5)">ফি/বেতন জমা নিন</button>
           <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTab('noticeTab', 7)">নতুন নোটিশ দিন</button>
+        </div>
+
+        <!-- ড্যাশবোর্ডে প্রকাশিত নোটিশ তালিকা -->
+        <div class="section-header-flex">
+          <h3>সাম্প্রতিক নোটিশ বোর্ড</h3>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="jumpToTab('noticeTab', 7)">সব নোটিশ দেখুন →</button>
+        </div>
+        <div id="dashNoticeListContainer">
+          <p style="color:#6b7280; font-size:0.9rem;">কোনো নোটিশ প্রকাশিত হয়নি।</p>
         </div>
 
         <div class="section-header-flex">
@@ -772,6 +782,7 @@
   let allStudents = [];
   let allRoutines = [];
   let allResults = [];
+  let allNotices = [];
   let appInitialized = false;
 
   function toBnNum(num) {
@@ -1362,7 +1373,7 @@
     `).join('');
   }
 
-  // ৮. নোটিশ বোর্ড
+  // ৮. নোটিশ বোর্ড ও ড্যাশবোর্ডে নোটিশ প্রদর্শন
   document.getElementById('noticeForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { error } = await sb.from('notices').insert([{
@@ -1376,15 +1387,35 @@
 
   async function loadNotices() {
     const { data } = await sb.from('notices').select('*').order('id', { ascending: false });
-    const notices = data || [];
-    document.getElementById('dashTotalNotices').textContent = `${toBnNum(notices.length)}টি`;
-    document.getElementById('dashLatestNotice').textContent = `সর্বশেষ: ${notices.length ? notices[0].title : '-'}`;
+    allNotices = data || [];
+    document.getElementById('dashTotalNotices').textContent = `${toBnNum(allNotices.length)}টি`;
+    document.getElementById('dashLatestNotice').textContent = `সর্বশেষ: ${allNotices.length ? allNotices[0].title : '-'}`;
 
-    document.getElementById('noticeListContainer').innerHTML = notices.map(n => `
+    renderDashboardNotices();
+
+    document.getElementById('noticeListContainer').innerHTML = allNotices.map(n => `
       <div class="notice-card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong>${n.title} <small style="color:#555;">(${n.notice_date})</small></strong>
           <button class="btn btn-sm btn-danger" onclick="deleteRecord('notices', ${n.id}, loadNotices)">মুছুন</button>
+        </div>
+        <p style="margin:6px 0 0;">${n.body}</p>
+      </div>
+    `).join('');
+  }
+
+  function renderDashboardNotices() {
+    const container = document.getElementById('dashNoticeListContainer');
+    const recentNotices = allNotices.slice(0, 3);
+    if (!recentNotices.length) {
+      container.innerHTML = '<p style="color:#6b7280; font-size:0.9rem;">কোনো নোটিশ প্রকাশিত হয়নি।</p>';
+      return;
+    }
+    container.innerHTML = recentNotices.map(n => `
+      <div class="notice-card dash-notice">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong>${n.title}</strong>
+          <small style="color:#555;">তারিখ: ${n.notice_date}</small>
         </div>
         <p style="margin:6px 0 0;">${n.body}</p>
       </div>
