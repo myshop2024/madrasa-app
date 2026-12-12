@@ -224,17 +224,17 @@
       border-left: 4px solid var(--primary); font-weight: 700; margin: 18px 0 12px; border-radius: 4px;
     }
 
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 13px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 13px; }
     .form-group { display: flex; flex-direction: column; }
     label { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
     input, select, textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; background: rgba(255,255,255,0.96); }
 
-    /* ক্যামেরা ও গ্যালারি বাটন গ্রুপ */
+    /* ক্যামেরা, গ্যালারি ও ছোট প্রিভিউ বক্স */
     .photo-picker-group {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 4px;
     }
     .btn-picker {
       border: 1px solid var(--primary);
@@ -259,12 +259,31 @@
       background: var(--info);
       color: #fff;
     }
+    .photo-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 7px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .photo-preview-thumb {
+      width: 44px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      display: none;
+      flex-shrink: 0;
+    }
     .photo-status-text {
       font-size: 0.78rem;
       color: #0f5132;
-      margin-top: 4px;
       font-weight: 600;
-      min-height: 16px;
+      line-height: 1.35;
     }
 
     .btn { background: var(--primary); color: #fff; border: none; padding: 9px 18px; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 14px; }
@@ -510,12 +529,15 @@
           <div class="form-grid">
             <div class="form-group">
               <label>শিক্ষার্থীর ছবি (১কপি ছবি, সর্বোচ্চ ৩০০ KB) *</label>
-              <input type="file" id="studentPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('studentPhoto', 'studentPhotoStatus')">
+              <input type="file" id="studentPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview')">
               <div class="photo-picker-group">
-                <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('studentPhoto', 'studentPhotoStatus')">📷 ক্যামেরা দিয়ে তুলুন</button>
+                <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview')">📷 ক্যামেরা দিয়ে তুলুন</button>
                 <button type="button" class="btn-picker" onclick="triggerGalleryInput('studentPhoto')">🖼️ গ্যালারি থেকে নিন</button>
               </div>
-              <div id="studentPhotoStatus" class="photo-status-text">কোনো ছবি নির্বাচন করা হয়নি</div>
+              <div class="photo-preview-row">
+                <img id="studentPhotoPreview" class="photo-preview-thumb" src="" alt="ছবির প্রিভিউ">
+                <div id="studentPhotoStatus" class="photo-status-text">কোনো ছবি নির্বাচন করা হয়নি</div>
+              </div>
             </div>
             <div class="form-group"><label>ফরম নং</label><input type="text" id="formNo" placeholder="যেমন: ১০১"></div>
             <div class="form-group">
@@ -776,12 +798,15 @@
           <div class="form-grid">
             <div class="form-group">
               <label>ছবি (সর্বোচ্চ ৩০০ KB)</label>
-              <input type="file" id="staffPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('staffPhoto', 'staffPhotoStatus')">
+              <input type="file" id="staffPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview')">
               <div class="photo-picker-group">
-                <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('staffPhoto', 'staffPhotoStatus')">📷 ক্যামেরা দিয়ে তুলুন</button>
+                <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview')">📷 ক্যামেরা দিয়ে তুলুন</button>
                 <button type="button" class="btn-picker" onclick="triggerGalleryInput('staffPhoto')">🖼️ গ্যালারি থেকে নিন</button>
               </div>
-              <div id="staffPhotoStatus" class="photo-status-text">কোনো ছবি নির্বাচন করা হয়নি</div>
+              <div class="photo-preview-row">
+                <img id="staffPhotoPreview" class="photo-preview-thumb" src="" alt="ছবির প্রিভিউ">
+                <div id="staffPhotoStatus" class="photo-status-text">কোনো ছবি নির্বাচন করা হয়নি</div>
+              </div>
             </div>
             <div class="form-group"><label>শিক্ষক/স্টাফের নাম *</label><input type="text" id="staffName" required></div>
             <div class="form-group"><label>পদবি *</label><input type="text" id="staffDesignation" required></div>
@@ -847,12 +872,15 @@
       <div class="form-grid">
         <div class="form-group">
           <label>নতুন ছবি (সর্বোচ্চ ৩০০ KB)</label>
-          <input type="file" id="editStudentPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('editStudentPhoto', 'editPhotoStatus')">
+          <input type="file" id="editStudentPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview')">
           <div class="photo-picker-group">
-            <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('editStudentPhoto', 'editPhotoStatus')">📷 ক্যামেরা দিয়ে তুলুন</button>
+            <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview')">📷 ক্যামেরা দিয়ে তুলুন</button>
             <button type="button" class="btn-picker" onclick="triggerGalleryInput('editStudentPhoto')">🖼️ গ্যালারি থেকে নিন</button>
           </div>
-          <div id="editPhotoStatus" class="photo-status-text">নতুন ছবি নির্বাচন করা হয়নি</div>
+          <div class="photo-preview-row">
+            <img id="editPhotoPreview" class="photo-preview-thumb" src="" alt="ছবির প্রিভিউ">
+            <div id="editPhotoStatus" class="photo-status-text">নতুন ছবি নির্বাচন করা হয়নি</div>
+          </div>
         </div>
         <div class="form-group"><label>ফরম নং</label><input type="text" id="editFormNo"></div>
         <div class="form-group">
@@ -917,6 +945,7 @@
   let cameraStream = null;
   let activeCameraInputId = null;
   let activeCameraStatusId = null;
+  let activeCameraPreviewId = null;
 
   function toBnNum(num) {
     const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -927,25 +956,59 @@
     return `${toBnNum((bytes / 1024).toFixed(1))} KB`;
   }
 
+  function resetPhotoPickerUI(inputId, statusId, previewId, defaultText = 'কোনো ছবি নির্বাচন করা হয়নি') {
+    const input = document.getElementById(inputId);
+    const statusEl = document.getElementById(statusId);
+    const previewEl = document.getElementById(previewId);
+    if (input) input.value = '';
+    if (statusEl) statusEl.textContent = defaultText;
+    if (previewEl) {
+      previewEl.src = '';
+      previewEl.style.display = 'none';
+    }
+  }
+
+  function showPhotoPreview(previewId, fileOrUrl) {
+    const previewEl = document.getElementById(previewId);
+    if (!previewEl) return;
+    if (!fileOrUrl) {
+      previewEl.src = '';
+      previewEl.style.display = 'none';
+      return;
+    }
+    if (typeof fileOrUrl === 'string') {
+      previewEl.src = fileOrUrl;
+      previewEl.style.display = 'block';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      previewEl.src = reader.result;
+      previewEl.style.display = 'block';
+    };
+    reader.readAsDataURL(fileOrUrl);
+  }
+
   // গ্যালারি / ফাইল ইনপুট ওপেন
   function triggerGalleryInput(inputId) {
     const input = document.getElementById(inputId);
     if (input) input.click();
   }
 
-  // ছবি নির্বাচন বা ক্যাপচার হলে সাইজ দেখানো
-  async function handlePhotoInputChange(inputId, statusId) {
+  // ছবি নির্বাচন বা ক্যাপচার হলে সাইজ ও প্রিভিউ দেখানো
+  async function handlePhotoInputChange(inputId, statusId, previewId) {
     const input = document.getElementById(inputId);
     const statusEl = document.getElementById(statusId);
     const file = input?.files?.[0];
     if (!file) {
-      if (statusEl) statusEl.textContent = 'কোনো ছবি নির্বাচন করা হয়নি';
+      resetPhotoPickerUI(inputId, statusId, previewId);
       return;
     }
     if (statusEl) {
       statusEl.textContent = `ছবি প্রস্তুত হচ্ছে (মূল সাইজ: ${formatKB(file.size)})...`;
     }
     const compressed = await compressImageToMaxSize(file, MAX_PHOTO_BYTES);
+    showPhotoPreview(previewId, compressed);
     if (statusEl) {
       statusEl.textContent = `✓ প্রস্তুত: ${file.name} (${formatKB(compressed.size)} / সর্বোচ্চ ৩০০ KB)`;
     }
@@ -1008,9 +1071,10 @@
   }
 
   // ক্যামেরা মোডাল ওপেন ও ক্লোজ
-  async function openCameraModal(inputId, statusId) {
+  async function openCameraModal(inputId, statusId, previewId) {
     activeCameraInputId = inputId;
     activeCameraStatusId = statusId;
+    activeCameraPreviewId = previewId;
     const modal = document.getElementById('cameraModal');
     const video = document.getElementById('cameraVideo');
 
@@ -1074,6 +1138,8 @@
       dt.items.add(compressedFile);
       targetInput.files = dt.files;
     }
+
+    showPhotoPreview(activeCameraPreviewId, compressedFile);
 
     const statusEl = document.getElementById(activeCameraStatusId);
     if (statusEl) {
@@ -1275,7 +1341,7 @@
     else {
       alert('ভর্তি সফলভাবে সংরক্ষিত হয়েছে!');
       e.target.reset();
-      document.getElementById('studentPhotoStatus').textContent = 'কোনো ছবি নির্বাচন করা হয়নি';
+      resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview');
       initClassDropdowns();
       loadStudents();
     }
@@ -1350,8 +1416,10 @@
     document.getElementById('editModalIdLabel').textContent = s.id;
     document.getElementById('editStudentId').value = s.id;
     document.getElementById('editExistingPhotoUrl').value = s.photo_url || '';
-    document.getElementById('editStudentPhoto').value = '';
-    document.getElementById('editPhotoStatus').textContent = 'নতুন ছবি নির্বাচন করা হয়নি';
+    resetPhotoPickerUI('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'নতুন ছবি নির্বাচন করা হয়নি (পুরনো ছবি বহাল থাকবে)');
+    if (s.photo_url) {
+      showPhotoPreview('editPhotoPreview', s.photo_url);
+    }
     document.getElementById('editFormNo').value = s.form_no || '';
     document.getElementById('editStudentCategory').value = s.student_category || 'নতুন';
     document.getElementById('editAdmissionFee').value = s.admission_fee || '';
@@ -1789,7 +1857,7 @@
     else {
       alert('স্টাফ তথ্য সংরক্ষিত হয়েছে!');
       e.target.reset();
-      document.getElementById('staffPhotoStatus').textContent = 'কোনো ছবি নির্বাচন করা হয়নি';
+      resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview');
       loadStaff();
     }
   });
