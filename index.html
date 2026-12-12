@@ -329,6 +329,7 @@
 
     /* ======================================================
        পোর্ট্রেট আইডি কার্ড ডিজাইন: ২.১২৫ ইঞ্চি × ৩.৩৭৫ ইঞ্চি
+       বড় ও স্পষ্ট ফন্ট (নমুনা কার্ডের অনুপাতে)
        ====================================================== */
     .id-toolbar {
       display: flex;
@@ -342,7 +343,7 @@
       display: flex;
       justify-content: center;
       margin-top: 16px;
-      padding: 12px;
+      padding: 14px;
       background: #eef2f6;
       border-radius: 10px;
     }
@@ -359,7 +360,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      color: #0f172a;
+      color: #0b3b49;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -367,7 +368,7 @@
     /* উপরের ডার্ক টিল ইসলামিক প্যাটার্ন ব্যাকগ্রাউন্ড */
     .id-top-bg {
       position: relative;
-      height: 1.48in;
+      height: 1.32in;
       background:
         radial-gradient(circle at 85% 18%, rgba(255, 255, 255, 0.14) 0%, transparent 55%),
         repeating-linear-gradient(
@@ -385,21 +386,21 @@
           transparent 12px
         ),
         linear-gradient(155deg, #075c6b 0%, #0b7a8c 65%, #0e8fa3 100%);
-      padding: 8px 8px 0;
+      padding: 6px 6px 0;
       text-align: center;
       color: #ffffff;
     }
 
-    /* ওয়েভ বিভাজক (সাদা/হালকা নীল ঢেউ) */
+    /* ওয়েভ বিভাজক (হালকা নীল ঢেউ) */
     .id-wave-cut {
       position: absolute;
       left: -8%;
       right: -8%;
-      bottom: -14px;
-      height: 28px;
+      bottom: -13px;
+      height: 26px;
       background: #dff2fc;
-      border-top-left-radius: 65% 24px;
-      border-top-right-radius: 45% 18px;
+      border-top-left-radius: 65% 22px;
+      border-top-right-radius: 45% 16px;
       z-index: 1;
     }
 
@@ -409,11 +410,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
     }
     .id-header img {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       object-fit: cover;
       background: #fff;
@@ -421,29 +422,34 @@
       flex-shrink: 0;
     }
     .id-header-text {
-      text-align: left;
+      text-align: center;
       line-height: 1.12;
+      flex: 1;
     }
     .id-header-text h4 {
       margin: 0;
-      font-size: 8.6px;
+      font-size: 10.2px;
       font-weight: 700;
       color: #ffffff;
       letter-spacing: 0.1px;
     }
     .id-header-text span {
-      font-size: 6.4px;
+      font-size: 7.4px;
       color: #e0f7fa;
       display: block;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* মাঝের গোল্ডেন-বর্ডারসহ বৃত্তাকার ছবি */
     .id-avatar-wrap {
       position: relative;
       z-index: 3;
-      margin: -0.44in auto 0;
-      width: 0.84in;
-      height: 0.84in;
+      margin: -0.42in auto 0;
+      width: 0.78in;
+      height: 0.78in;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -458,20 +464,20 @@
       transform: rotate(-38deg);
     }
     .id-photo {
-      width: 0.78in;
-      height: 0.78in;
+      width: 0.72in;
+      height: 0.72in;
       border-radius: 50%;
       object-fit: cover;
-      border: 2.5px solid #0b7a8c;
+      border: 2.2px solid #0b7a8c;
       background: #ffffff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     }
 
-    /* কার্ডের তথ্যের অংশ */
+    /* কার্ডের তথ্যের অংশ — বড় ও স্পষ্ট ফন্ট */
     .id-body {
       position: relative;
       z-index: 3;
-      padding: 3px 9px 2px;
+      padding: 2px 8px 2px;
       text-align: center;
       flex: 1;
       display: flex;
@@ -479,34 +485,46 @@
       justify-content: flex-start;
     }
     .id-student-name {
-      margin: 2px 0 1px;
-      font-size: 10.5px;
+      margin: 2px 0 3px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #064e5c;
       line-height: 1.15;
-    }
-    .id-badge {
-      background: #0b7a8c;
-      color: #ffffff;
-      font-size: 6.5px;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 8px;
-      display: inline-block;
-      margin: 1px auto 4px;
-      letter-spacing: 0.4px;
-    }
-    .id-details {
-      text-align: left;
-      font-size: 7.5px;
-      line-height: 1.35;
-      color: #1e293b;
-    }
-    .id-details p {
-      margin: 0 0 1.5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .id-details {
+      text-align: left;
+      font-size: 9.6px;
+      font-weight: 600;
+      line-height: 1.32;
+      color: #0f172a;
+      margin-top: 1px;
+    }
+    .id-info-row {
+      display: flex;
+      align-items: baseline;
+      margin-bottom: 1px;
+    }
+    .id-info-label {
+      width: 54px;
+      flex-shrink: 0;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .id-info-colon {
+      width: 8px;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+    .id-info-val {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
+      color: #064e5c;
     }
 
     /* কার্ডের নিচের অংশ (স্বাক্ষর ও পাতার/টিল বটম বার) */
@@ -516,18 +534,17 @@
     }
     .id-sig-row {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: flex-end;
-      padding: 0 9px 4px;
-      font-size: 6.5px;
+      padding: 0 8px 2px;
+      font-size: 7.4px;
       color: #334155;
     }
     .id-sig {
       text-align: center;
-      margin-left: auto;
     }
     .id-sig img {
-      height: 13px;
+      height: 11px;
       display: block;
       margin: 0 auto -1px;
     }
@@ -535,43 +552,43 @@
       border-top: 1px solid #0f172a;
       display: block;
       padding-top: 1px;
-      min-width: 58px;
+      min-width: 62px;
       font-weight: 700;
       color: #0f172a;
     }
 
     .id-bottom-bar {
       position: relative;
-      height: 14px;
+      height: 12px;
       background: linear-gradient(90deg, #065c6b 0%, #0d8da1 100%);
-      border-top-left-radius: 14px;
-      margin-left: 34px;
+      border-top-left-radius: 12px;
+      margin-left: 30px;
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 6px;
+      padding-right: 5px;
     }
     .id-bottom-left-accent {
       position: absolute;
-      left: -34px;
+      left: -30px;
       bottom: 0;
-      width: 28px;
-      height: 14px;
+      width: 24px;
+      height: 12px;
       background: #14b8d4;
-      border-top-right-radius: 12px;
+      border-top-right-radius: 10px;
     }
     .id-leaf-badge {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: #ecfdf5;
       border: 1.5px solid #16a34a;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
+      font-size: 9px;
       line-height: 1;
-      transform: translateY(-3px);
+      transform: translateY(-2px);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     }
 
@@ -738,20 +755,20 @@
     <aside class="sidebar">
       <div class="sidebar-title">প্রধান মেনু</div>
       <nav class="side-nav">
-        <button class="active" data-tab="dashboardTab" onclick="switchTab('dashboardTab', this)">ড্যাশবোর্ড</button>
-        <button data-tab="admissionTab" onclick="switchTab('admissionTab', this)">ভর্তি ফরম (আবেদন)</button>
+        <button class="active" data-tab="dashboardTab" onclick="switchTab('dashboardTab', this)">১. ড্যাশবোর্ড</button>
+        <button data-tab="admissionTab" onclick="switchTab('admissionTab', this)">২. ভর্তি ফরম (আবেদন)</button>
         <button class="user-only" data-tab="myApplicationsTab" onclick="switchTab('myApplicationsTab', this)">আমার আবেদন</button>
         <button class="admin-only" data-tab="applicationsTab" onclick="switchTab('applicationsTab', this)">আবেদন সমূহ</button>
-        <button data-tab="listTab" onclick="switchTab('listTab', this)">শ্রেণিভিত্তিক তালিকা</button>
-        <button data-tab="idCardTab" onclick="switchTab('idCardTab', this)">আইডি কার্ড</button>
-        <button data-tab="resultTab" onclick="switchTab('resultTab', this)">রেজাল্ট/মার্কশিট</button>
-        <button class="admin-only" data-tab="feeTab" onclick="switchTab('feeTab', this)">ফি/বেতন হিসাব</button>
-        <button data-tab="routineTab" onclick="switchTab('routineTab', this)">ক্লাস রুটিন</button>
-        <button data-tab="noticeTab" onclick="switchTab('noticeTab', this)">নোটিশ বোর্ড</button>
-        <button data-tab="homeworkTab" onclick="switchTab('homeworkTab', this)">হোমওয়ার্ক</button>
-        <button class="admin-only" data-tab="staffTab" onclick="switchTab('staffTab', this)">স্টাফ তথ্যভাণ্ডার</button>
-        <button class="admin-only" data-tab="settingsTab" onclick="switchTab('settingsTab', this)">মুহতামিম ও মাদ্রাসা তথ্য</button>
-        <button class="admin-only" data-tab="usersTab" onclick="switchTab('usersTab', this)">ইউজার তালিকা</button>
+        <button data-tab="listTab" onclick="switchTab('listTab', this)">৩. শ্রেণিভিত্তিক তালিকা</button>
+        <button data-tab="idCardTab" onclick="switchTab('idCardTab', this)">৪. আইডি কার্ড</button>
+        <button data-tab="resultTab" onclick="switchTab('resultTab', this)">৫. রেজাল্ট/মার্কশিট</button>
+        <button class="admin-only" data-tab="feeTab" onclick="switchTab('feeTab', this)">৬. ফি/বেতন হিসাব</button>
+        <button data-tab="routineTab" onclick="switchTab('routineTab', this)">৭. ক্লাস রুটিন</button>
+        <button data-tab="noticeTab" onclick="switchTab('noticeTab', this)">৮. নোটিশ বোর্ড</button>
+        <button data-tab="homeworkTab" onclick="switchTab('homeworkTab', this)">৯. হোমওয়ার্ক</button>
+        <button class="admin-only" data-tab="staffTab" onclick="switchTab('staffTab', this)">১০. স্টাফ তথ্যভাণ্ডার</button>
+        <button class="admin-only" data-tab="settingsTab" onclick="switchTab('settingsTab', this)">১১. মুহতামিম ও মাদ্রাসা তথ্য</button>
+        <button class="admin-only" data-tab="usersTab" onclick="switchTab('usersTab', this)">১২. ইউজার তালিকা</button>
       </nav>
     </aside>
 
@@ -2417,6 +2434,13 @@
   // ======================================================
   // ৪. পোর্ট্রেট আইডি কার্ড রেন্ডার ও একক / A4 প্রিন্ট ফাংশন
   // ======================================================
+  function getSessionYearLabel(s) {
+    if (s.application_date && /^\d{4}/.test(s.application_date)) {
+      return `${toBnNum(s.application_date.slice(0, 4))} খ্রিস্টাব্দ`;
+    }
+    return `${toBnNum(new Date().getFullYear())} খ্রিস্টাব্দ`;
+  }
+
   function buildPortraitIdCardHTML(s) {
     const madrasaName = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
     const madrasaAddr = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ';
@@ -2425,6 +2449,7 @@
     const sigHtml = institutionData.signature_url
       ? `<img src="${institutionData.signature_url}" alt="স্বাক্ষর">`
       : '';
+    const sessionYear = getSessionYearLabel(s);
 
     return `
       <div class="id-top-bg">
@@ -2445,12 +2470,12 @@
 
       <div class="id-body">
         <div class="id-student-name">${s.student_name || '-'}</div>
-        <div><span class="id-badge">STUDENT ID CARD</span></div>
         <div class="id-details">
-          <p><strong>পিতা:</strong> ${s.father_name || '-'}</p>
-          <p><strong>শ্রেণি:</strong> ${s.admission_class || '-'} | <strong>আইডি:</strong> ${s.id}</p>
-          <p><strong>মোবাইল:</strong> ${s.guardian_mobile || '-'}</p>
-          <p><strong>জন্ম তারিখ:</strong> ${s.dob || '-'}</p>
+          <div class="id-info-row"><span class="id-info-label">পিতা</span><span class="id-info-colon">:</span><span class="id-info-val">${s.father_name || '-'}</span></div>
+          <div class="id-info-row"><span class="id-info-label">জামাত</span><span class="id-info-colon">:</span><span class="id-info-val">${s.admission_class || '-'}</span></div>
+          <div class="id-info-row"><span class="id-info-label">আইডি নং</span><span class="id-info-colon">:</span><span class="id-info-val">${toBnNum(s.id)}</span></div>
+          <div class="id-info-row"><span class="id-info-label">শিক্ষাবর্ষ</span><span class="id-info-colon">:</span><span class="id-info-val">${sessionYear}</span></div>
+          <div class="id-info-row"><span class="id-info-label">মোবাইল</span><span class="id-info-colon">:</span><span class="id-info-val">${s.guardian_mobile || '-'}</span></div>
         </div>
       </div>
 
@@ -2482,12 +2507,12 @@
     const selectEl = document.getElementById('idCardStudentSelect');
     const selectedId = Number(selectEl?.value) || (approved[0]?.id);
     const s = approved.find(item => item.id === selectedId) || {
-      id: '-',
+      id: '৬১',
       student_name: 'শিক্ষার্থীর নাম',
       father_name: 'পিতার নাম',
       admission_class: 'শ্রেণি',
       guardian_mobile: '017XXXXXXXX',
-      dob: '-',
+      application_date: '2026-01-01',
       photo_url: 'https://via.placeholder.com/120?text=Photo'
     };
     cardEl.innerHTML = buildPortraitIdCardHTML(s);
