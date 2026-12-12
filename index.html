@@ -236,6 +236,11 @@
     h2 { margin-top: 0; color: var(--primary); border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; font-size: 1.25rem; }
     h3 { color: var(--primary); margin-top: 22px; font-size: 1.08rem; }
 
+    .info-banner {
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d;
+      padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 14px;
+    }
+
     .form-section-title {
       background: #eef6f0; color: var(--primary); padding: 7px 12px;
       border-left: 4px solid var(--primary); font-weight: 700; margin: 18px 0 12px; border-radius: 4px;
@@ -325,6 +330,7 @@
     .status-tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
     .status-active { background: #dcfce7; color: #166534; }
     .status-inactive { background: #fee2e2; color: #991b1b; }
+    .status-pending { background: #fef3c7; color: #92400e; }
 
     table { width: 100%; border-collapse: collapse; margin-top: 15px; background: rgba(255,255,255,0.95); }
     th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; font-size: 0.9rem; }
@@ -467,9 +473,9 @@
       <div class="form-group" style="margin-bottom:10px;">
         <label>পদবি / পরিচয় *</label>
         <select id="signupUserType" required>
-          <option value="শিক্ষক/স্টাফ">শিক্ষক / স্টাফ</option>
           <option value="অভিভাবক">অভিভাবক</option>
           <option value="শিক্ষার্থী">শিক্ষার্থী</option>
+          <option value="শিক্ষক/স্টাফ">শিক্ষক / স্টাফ</option>
         </select>
       </div>
       <div class="form-group" style="margin-bottom:10px;">
@@ -516,7 +522,7 @@
       <div class="sidebar-title">প্রধান মেনু</div>
       <nav class="side-nav">
         <button class="active" data-tab="dashboardTab" onclick="switchTab('dashboardTab', this)">১. ড্যাশবোর্ড</button>
-        <button class="admin-only" data-tab="admissionTab" onclick="switchTab('admissionTab', this)">২. ভর্তি ফরম</button>
+        <button data-tab="admissionTab" onclick="switchTab('admissionTab', this)">২. ভর্তি ফরম (আবেদন)</button>
         <button data-tab="listTab" onclick="switchTab('listTab', this)">৩. শ্রেণিভিত্তিক তালিকা</button>
         <button data-tab="idCardTab" onclick="switchTab('idCardTab', this)">৪. আইডি কার্ড</button>
         <button data-tab="resultTab" onclick="switchTab('resultTab', this)">৫. রেজাল্ট/মার্কশিট</button>
@@ -569,7 +575,7 @@
 
         <h3>দ্রুত কার্যক্রম</h3>
         <div class="quick-actions">
-          <button type="button" class="btn admin-only" style="margin-top:0;" onclick="jumpToTabByName('admissionTab')">+ নতুন শিক্ষার্থী ভর্তি</button>
+          <button type="button" class="btn" style="margin-top:0;" onclick="jumpToTabByName('admissionTab')">+ নতুন ভর্তি আবেদন / ফরম</button>
           <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTabByName('listTab')">শিক্ষার্থী তালিকা দেখুন</button>
           <button type="button" class="btn btn-outline admin-only" style="margin-top:0;" onclick="jumpToTabByName('feeTab')">ফি/বেতন জমা নিন</button>
           <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTabByName('routineTab')">ক্লাস রুটিন দেখুন</button>
@@ -601,9 +607,12 @@
         </div>
       </section>
 
-      <!-- ২. ভর্তি ফরম (অ্যাডমিন) -->
+      <!-- ২. ভর্তি ফরম (ইউজার ও অ্যাডমিন উভয়ের জন্য আবেদন ফরম) -->
       <section id="admissionTab" class="section">
-        <h2>নতুন শিক্ষার্থী ভর্তি ফরম — দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h2>
+        <h2>শিক্ষার্থী ভর্তি ফরম ও আবেদন — দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h2>
+        <div class="info-banner" id="admissionRoleBanner">
+          ইউজার প্রোফাইল থেকে ভর্তি আবেদন জমা দিলে তা <strong>অপেক্ষমাণ (Pending)</strong> হিসেবে সংরক্ষিত হবে এবং মাদ্রাসা কর্তৃপক্ষ যাচাই করে অনুমোদন করবে।
+        </div>
         <form id="admissionForm">
           <div class="form-section-title">ফরমের প্রাথমিক ও অঙ্গীকার অংশ</div>
           <div class="form-grid">
@@ -652,31 +661,33 @@
             <div class="form-group"><label>পূর্ববর্তী প্রতিষ্ঠানের নাম (নতুনের ক্ষেত্রে)</label><input type="text" id="previousMadrasa"></div>
           </div>
 
-          <div class="form-section-title">তা'লিমাত বিভাগের ব্যবহারের জন্য</div>
-          <div class="form-grid">
-            <div class="form-group"><label>পরীক্ষক (নতুনের জন্য)</label><input type="text" id="examinerName"></div>
-            <div class="form-group"><label>প্রাপ্ত নম্বর</label><input type="text" id="obtainedMarks"></div>
-            <div class="form-group"><label>পরীক্ষকের স্বাক্ষর ও তারিখ</label><input type="text" id="examinerSigDate"></div>
-            <div class="form-group"><label>বার্ষিক পরীক্ষার ফলাফল (পুরাতনের জন্য)</label><input type="text" id="annualResult"></div>
-            <div class="form-group"><label>মোট মার্ক</label><input type="text" id="totalMark"></div>
-            <div class="form-group"><label>গড়</label><input type="text" id="averageMark"></div>
-            <div class="form-group"><label>বিভাগ</label><input type="text" id="divisionName"></div>
-            <div class="form-group"><label>নাযিমে তা'লিমাতের সিদ্ধান্ত</label><input type="text" id="nazimDecision"></div>
-            <div class="form-group"><label>তা'লিমাত সিদ্ধান্তের তারিখ</label><input type="date" id="nazimDate"></div>
+          <div class="admin-only">
+            <div class="form-section-title">তা'লিমাত বিভাগের ব্যবহারের জন্য</div>
+            <div class="form-grid">
+              <div class="form-group"><label>পরীক্ষক (নতুনের জন্য)</label><input type="text" id="examinerName"></div>
+              <div class="form-group"><label>প্রাপ্ত নম্বর</label><input type="text" id="obtainedMarks"></div>
+              <div class="form-group"><label>পরীক্ষকের স্বাক্ষর ও তারিখ</label><input type="text" id="examinerSigDate"></div>
+              <div class="form-group"><label>বার্ষিক পরীক্ষার ফলাফল (পুরাতনের জন্য)</label><input type="text" id="annualResult"></div>
+              <div class="form-group"><label>মোট মার্ক</label><input type="text" id="totalMark"></div>
+              <div class="form-group"><label>গড়</label><input type="text" id="averageMark"></div>
+              <div class="form-group"><label>বিভাগ</label><input type="text" id="divisionName"></div>
+              <div class="form-group"><label>নাযিমে তা'লিমাতের সিদ্ধান্ত</label><input type="text" id="nazimDecision"></div>
+              <div class="form-group"><label>তা'লিমাত সিদ্ধান্তের তারিখ</label><input type="date" id="nazimDate"></div>
+            </div>
+
+            <div class="form-section-title">ইহতেমাম বিভাগের ব্যবহারের জন্য</div>
+            <div class="form-grid">
+              <div class="form-group"><label>ইহতেমাম অনুমোদনের তারিখ</label><input type="date" id="ihtimamDate"></div>
+            </div>
           </div>
 
-          <div class="form-section-title">ইহতেমাম বিভাগের ব্যবহারের জন্য</div>
-          <div class="form-grid">
-            <div class="form-group"><label>ইহতেমাম অনুমোদনের তারিখ</label><input type="date" id="ihtimamDate"></div>
-          </div>
-
-          <button type="submit" class="btn" id="submitBtn">ভর্তি তথ্য সংরক্ষণ করুন</button>
+          <button type="submit" class="btn" id="submitBtn">ভর্তি আবেদন জমা দিন</button>
         </form>
       </section>
 
       <!-- ৩. শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা ও প্রিন্ট ফরম -->
       <section id="listTab" class="section">
-        <h2>শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা</h2>
+        <h2>শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা ও আবেদন</h2>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <label style="margin:0;">শ্রেণি নির্বাচন:</label>
           <select id="filterClass" class="class-filter-select" onchange="renderStudentTable()"></select>
@@ -686,7 +697,7 @@
         <div style="overflow-x:auto;">
           <table>
             <thead>
-              <tr><th>আইডি</th><th>ফরম নং</th><th>ছবি</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th><th>শ্রেণি</th><th>মোবাইল নং</th><th>অ্যাকশন</th></tr>
+              <tr><th>আইডি</th><th>ফরম নং</th><th>ছবি</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th><th>শ্রেণি</th><th>মোবাইল নং</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr>
             </thead>
             <tbody id="studentTableBody"></tbody>
           </table>
@@ -1056,6 +1067,7 @@
   let allResults = [];
   let allNotices = [];
   let allUsersList = [];
+  let currentAuthUserId = null;
   let appInitialized = false;
 
   // রোল ও অথেনটিকেশন মোড
@@ -1076,6 +1088,13 @@
 
   function formatKB(bytes) {
     return `${toBnNum((bytes / 1024).toFixed(1))} KB`;
+  }
+
+  function formatStatusBadge(status) {
+    if (status === 'pending') {
+      return '<span class="status-tag status-pending">অপেক্ষমাণ</span>';
+    }
+    return '<span class="status-tag status-active">অনুমোদিত</span>';
   }
 
   function clearAuthMessages() {
@@ -1131,7 +1150,6 @@
     }
   }
 
-  // user_profiles টেবিল থেকে রোল ও স্ট্যাটাস যাচাই
   async function fetchUserProfile(user) {
     const fallbackRole = user?.user_metadata?.role === 'user' ? 'user' : 'admin';
     if (!user?.id) return { role: fallbackRole, is_active: true };
@@ -1162,9 +1180,18 @@
       el.style.display = isAdmin ? '' : 'none';
     });
 
+    const banner = document.getElementById('admissionRoleBanner');
+    const submitBtn = document.getElementById('submitBtn');
+    if (banner) {
+      banner.style.display = isAdmin ? 'none' : 'block';
+    }
+    if (submitBtn) {
+      submitBtn.textContent = isAdmin ? 'ভর্তি তথ্য সংরক্ষণ করুন' : 'ভর্তি আবেদন জমা দিন';
+    }
+
     if (!isAdmin) {
       const activeSection = document.querySelector('.section.active');
-      if (activeSection && ['admissionTab', 'feeTab', 'staffTab', 'settingsTab', 'usersTab'].includes(activeSection.id)) {
+      if (activeSection && ['feeTab', 'staffTab', 'settingsTab', 'usersTab'].includes(activeSection.id)) {
         jumpToTabByName('dashboardTab');
       }
     }
@@ -1378,7 +1405,6 @@
     }
   }
 
-  // অ্যাডমিন ও ইউজার লগইন সাবমিট
   document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAuthMessages();
@@ -1413,7 +1439,6 @@
     }
   });
 
-  // নতুন ইউজার সাইন-আপ সাবমিট
   document.getElementById('signupForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAuthMessages();
@@ -1487,6 +1512,7 @@
   }
 
   async function showApp(user, preloadedProfile = null) {
+    currentAuthUserId = user?.id || null;
     const profile = preloadedProfile || await fetchUserProfile(user);
     if (profile.is_active === false) {
       await sb.auth.signOut();
@@ -1688,19 +1714,22 @@
     else { alert('তথ্য সংরক্ষিত হয়েছে!'); loadSettings(); }
   });
 
-  // ২ ও ৩. ভর্তি ফরম সংরক্ষণ ও তালিকা
+  // ২ ও ৩. ভর্তি ফরম / আবেদন সংরক্ষণ ও তালিকা
   document.getElementById('admissionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (currentUserRole !== 'admin') return;
     const photoFile = document.getElementById('studentPhoto').files[0];
     if (!photoFile) {
       alert('অনুগ্রহ করে ক্যামেরা দিয়ে ছবি তুলুন অথবা গ্যালারি থেকে ছবি নির্বাচন করুন।');
       return;
     }
 
+    const isAdmin = currentUserRole === 'admin';
     const btn = document.getElementById('submitBtn');
-    btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
+    btn.disabled = true;
+    btn.textContent = isAdmin ? 'সংরক্ষণ হচ্ছে...' : 'আবেদন জমা হচ্ছে...';
+
     const photoUrl = await uploadFile(photoFile, 'students');
+    const initialStatus = isAdmin ? 'approved' : 'pending';
 
     const { error } = await sb.from('students').insert([{
       form_no: document.getElementById('formNo').value,
@@ -1723,27 +1752,35 @@
       previous_class: document.getElementById('previousClass').value,
       admission_class: document.getElementById('admissionClass').value,
       previous_madrasa: document.getElementById('previousMadrasa').value,
-      examiner_name: document.getElementById('examinerName').value,
-      obtained_marks: document.getElementById('obtainedMarks').value,
-      examiner_sig_date: document.getElementById('examinerSigDate').value,
-      annual_result: document.getElementById('annualResult').value,
-      total_mark: document.getElementById('totalMark').value,
-      average_mark: document.getElementById('averageMark').value,
-      division_name: document.getElementById('divisionName').value,
-      nazim_decision: document.getElementById('nazimDecision').value,
-      nazim_date: document.getElementById('nazimDate').value || null,
-      ihtimam_date: document.getElementById('ihtimamDate').value || null,
-      photo_url: photoUrl
+      examiner_name: isAdmin ? document.getElementById('examinerName').value : '',
+      obtained_marks: isAdmin ? document.getElementById('obtainedMarks').value : '',
+      examiner_sig_date: isAdmin ? document.getElementById('examinerSigDate').value : '',
+      annual_result: isAdmin ? document.getElementById('annualResult').value : '',
+      total_mark: isAdmin ? document.getElementById('totalMark').value : '',
+      average_mark: isAdmin ? document.getElementById('averageMark').value : '',
+      division_name: isAdmin ? document.getElementById('divisionName').value : '',
+      nazim_decision: isAdmin ? document.getElementById('nazimDecision').value : '',
+      nazim_date: isAdmin ? (document.getElementById('nazimDate').value || null) : null,
+      ihtimam_date: isAdmin ? (document.getElementById('ihtimamDate').value || null) : null,
+      photo_url: photoUrl,
+      application_status: initialStatus,
+      submitted_by: currentAuthUserId
     }]);
 
-    btn.disabled = false; btn.textContent = 'ভর্তি তথ্য সংরক্ষণ করুন';
-    if (error) alert('ভর্তি ত্রুটি: ' + error.message);
-    else {
-      alert('ভর্তি সফলভাবে সংরক্ষিত হয়েছে!');
+    btn.disabled = false;
+    btn.textContent = isAdmin ? 'ভর্তি তথ্য সংরক্ষণ করুন' : 'ভর্তি আবেদন জমা দিন';
+
+    if (error) {
+      alert('ভর্তি সংরক্ষণ ত্রুটি: ' + error.message);
+    } else {
+      alert(isAdmin ? 'ভর্তি সফলভাবে সংরক্ষিত হয়েছে!' : 'আপনার ভর্তি আবেদন সফলভাবে জমা হয়েছে! অনুমোদনের জন্য অপেক্ষমাণ রয়েছে।');
       e.target.reset();
       resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn');
       initClassDropdowns();
-      loadStudents();
+      await loadStudents();
+      if (!isAdmin) {
+        jumpToTabByName('listTab');
+      }
     }
   });
 
@@ -1751,9 +1788,13 @@
     const { data, error } = await sb.from('students').select('*').order('id', { ascending: false });
     if (!error && data) {
       allStudents = data;
-      document.getElementById('dashTotalStudents').textContent = `${toBnNum(allStudents.length)} জন`;
-      const uniqueClasses = new Set(allStudents.map(s => s.admission_class));
-      document.getElementById('dashActiveClasses').textContent = `সক্রিয় শ্রেণি: ${toBnNum(uniqueClasses.size)}টি`;
+      const approvedCount = allStudents.filter(s => s.application_status !== 'pending').length;
+      const pendingCount = allStudents.filter(s => s.application_status === 'pending').length;
+      document.getElementById('dashTotalStudents').textContent = `${toBnNum(approvedCount)} জন`;
+      const uniqueClasses = new Set(allStudents.filter(s => s.application_status !== 'pending').map(s => s.admission_class));
+      document.getElementById('dashActiveClasses').textContent = pendingCount > 0
+        ? `সক্রিয় শ্রেণি: ${toBnNum(uniqueClasses.size)}টি | অপেক্ষমাণ আবেদন: ${toBnNum(pendingCount)}টি`
+        : `সক্রিয় শ্রেণি: ${toBnNum(uniqueClasses.size)}টি`;
       renderRecentStudents();
       renderStudentTable();
       populateAllStudentDropdowns();
@@ -1771,7 +1812,7 @@
       <tr>
         <td>${s.id}</td>
         <td><img class="thumb" src="${s.photo_url || 'https://via.placeholder.com/40'}" alt=""></td>
-        <td><strong>${s.student_name}</strong></td>
+        <td><strong>${s.student_name}</strong> ${s.application_status === 'pending' ? formatStatusBadge('pending') : ''}</td>
         <td>${s.father_name}</td>
         <td>${s.admission_class}</td>
         <td>${s.guardian_mobile}</td>
@@ -1783,15 +1824,21 @@
   }
 
   function populateAllStudentDropdowns() {
+    const approvedStudents = allStudents.filter(s => s.application_status !== 'pending');
     const options = '<option value="">শিক্ষার্থী নির্বাচন করুন</option>' +
-      allStudents.map(s => `<option value="${s.id}">${s.student_name} (${s.admission_class}) - ID: ${s.id}</option>`).join('');
+      approvedStudents.map(s => `<option value="${s.id}">${s.student_name} (${s.admission_class}) - ID: ${s.id}</option>`).join('');
     document.querySelectorAll('.student-dropdown').forEach(sel => sel.innerHTML = options);
   }
 
   function renderStudentTable() {
     const selectedClass = document.getElementById('filterClass').value;
-    const filtered = selectedClass === 'ALL' ? allStudents : allStudents.filter(s => s.admission_class === selectedClass);
     const isAdmin = currentUserRole === 'admin';
+    const filtered = allStudents.filter(s => {
+      const matchClass = selectedClass === 'ALL' || s.admission_class === selectedClass;
+      const canSee = isAdmin || s.application_status !== 'pending' || (currentAuthUserId && s.submitted_by === currentAuthUserId);
+      return matchClass && canSee;
+    });
+
     document.getElementById('studentTableBody').innerHTML = filtered.map(s => `
       <tr>
         <td>${s.id}</td>
@@ -1801,16 +1848,29 @@
         <td>${s.father_name}</td>
         <td>${s.admission_class}</td>
         <td>${s.guardian_mobile}</td>
+        <td>${formatStatusBadge(s.application_status || 'approved')}</td>
         <td>
           <button class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ভর্তি ফরম</button>
-          <button class="btn btn-sm btn-outline" onclick="openStudentIdCard(${s.id})">আইডি কার্ড</button>
+          ${s.application_status !== 'pending' ? `<button class="btn btn-sm btn-outline" onclick="openStudentIdCard(${s.id})">আইডি কার্ড</button>` : ''}
           ${isAdmin ? `
+            ${s.application_status === 'pending' ? `<button class="btn btn-sm" onclick="approveAdmission(${s.id})">অনুমোদন</button>` : ''}
             <button class="btn btn-sm btn-warning" onclick="openEditModal(${s.id})">এডিট</button>
             <button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">ডিলিট</button>
           ` : ''}
         </td>
       </tr>
     `).join('');
+  }
+
+  async function approveAdmission(id) {
+    if (currentUserRole !== 'admin') return;
+    const { error } = await sb.from('students').update({ application_status: 'approved' }).eq('id', id);
+    if (error) {
+      alert('অনুমোদন ত্রুটি: ' + error.message);
+    } else {
+      alert('ভর্তি আবেদন অনুমোদিত হয়েছে!');
+      loadStudents();
+    }
   }
 
   function openEditModal(id) {
@@ -1920,7 +1980,7 @@
         <div class="madrasa-form-center">
           <h2 class="main-title">${institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ'}</h2>
           <p class="sub-addr">${institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭'}</p>
-          <div class="form-badge-title">ভর্তি ফরম</div>
+          <div class="form-badge-title">ভর্তি ফরম (${s.application_status === 'pending' ? 'অপেক্ষমাণ আবেদন' : 'ভর্তি'})</div>
         </div>
         <div class="form-photo-box">
           ${s.photo_url ? `<img src="${s.photo_url}" alt="ছবি">` : 'ছবি'}
