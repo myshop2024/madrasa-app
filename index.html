@@ -264,6 +264,17 @@
     th { background: #f1f5f9; }
     .thumb { width: 38px; height: 42px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; }
 
+    /* প্রিন্ট হেডার (সাধারণ অবস্থায় লুকানো থাকবে, শুধু তালিকা প্রিন্টে দেখাবে) */
+    .list-print-header {
+      display: none;
+      text-align: center;
+      border-bottom: 2px solid #111;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .list-print-header h3 { margin: 0; color: #000; font-size: 1.35rem; }
+    .list-print-header p { margin: 3px 0; font-size: 0.92rem; color: #222; }
+
     /* মোডাল */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
     .modal-overlay.open { display: flex; }
@@ -275,7 +286,7 @@
     #cameraVideo { width: 100%; max-height: 320px; background: #000; border-radius: 8px; object-fit: cover; }
 
     /* ভর্তি ফরম প্রিন্ট লেআউট */
-    .print-doc-box { border: 2px solid #111; padding: 20px 24px; margin-top: 18px; background: #fff; color: #111; }
+    .print-doc-box { border: 2px solid #111; padding: 20px 24px; margin-top: 10px; background: #fff; color: #111; }
     .madrasa-form-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: relative; }
     .madrasa-form-logo { width: 68px; height: 68px; object-fit: contain; border: 1px solid #ccc; padding: 2px; }
     .madrasa-form-center { text-align: center; flex: 1; }
@@ -345,7 +356,11 @@
     @media print {
       body * { visibility: hidden; }
       .print-target, .print-target * { visibility: visible; }
-      .print-target { position: absolute; left: 0; top: 0; width: 100%; margin: 0; box-shadow: none; }
+      .print-target { position: absolute; left: 0; top: 0; width: 100%; margin: 0; box-shadow: none; background: #fff; }
+      .print-target .list-print-header { display: block !important; }
+      .print-target .no-print { display: none !important; }
+      .print-target table { margin-top: 8px; }
+      .print-target th, .print-target td { border: 1px solid #111; color: #000; padding: 6px 8px; font-size: 0.88rem; }
       @page { margin: 8mm; }
     }
   </style>
@@ -667,27 +682,37 @@
         </div>
       </section>
 
-      <!-- ৩. শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা ও প্রিন্ট ফরম -->
+      <!-- ৩. শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা ও প্রিন্ট অপশন -->
       <section id="listTab" class="section">
         <h2>শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা</h2>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <label style="margin:0;">শ্রেণি নির্বাচন:</label>
           <select id="filterClass" class="class-filter-select" onchange="renderStudentTable()"></select>
-          <button class="btn btn-sm btn-outline" onclick="loadStudents()">রিফ্রেশ</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="loadStudents()">রিফ্রেশ</button>
+          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printStudentList()">🖨️ তালিকা প্রিন্ট করুন</button>
         </div>
 
-        <div style="overflow-x:auto;">
+        <div id="studentListPrintArea" style="overflow-x:auto; margin-top:12px;">
+          <div class="list-print-header">
+            <h3 id="listPrintMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <p id="listPrintMadrasaAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+            <p><strong id="listPrintSubtitle">শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা</strong></p>
+          </div>
           <table>
             <thead>
-              <tr><th>আইডি</th><th>ফরম নং</th><th>ছবি</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th><th>শ্রেণি</th><th>মোবাইল নং</th><th>অ্যাকশন</th></tr>
+              <tr>
+                <th>আইডি</th>
+                <th>ফরম নং</th>
+                <th class="no-print">ছবি</th>
+                <th>শিক্ষার্থীর নাম</th>
+                <th>পিতার নাম</th>
+                <th>শ্রেণি</th>
+                <th>মোবাইল নং</th>
+                <th class="no-print">অ্যাকশন</th>
+              </tr>
             </thead>
             <tbody id="studentTableBody"></tbody>
           </table>
-        </div>
-
-        <div id="printableFormContainer" style="display:none; margin-top:20px;">
-          <button class="btn" onclick="printElement('admissionPrintArea')">ভর্তি ফরম প্রিন্ট / PDF করুন</button>
-          <div id="admissionPrintArea" class="print-doc-box"></div>
         </div>
       </section>
 
@@ -948,6 +973,20 @@
         </div>
       </section>
     </main>
+  </div>
+</div>
+
+<!-- ভর্তি ফরম প্রিভিউ ও প্রিন্ট মোডাল -->
+<div id="formPreviewModal" class="modal-overlay">
+  <div class="modal-box" style="max-width:920px;">
+    <div class="modal-header">
+      <h3 style="margin:0;">শিক্ষার্থীর ভর্তি ফরম</h3>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-sm" style="margin:0;" onclick="printElement('admissionPrintArea')">🖨️ ফরম প্রিন্ট / PDF করুন</button>
+        <button type="button" class="close-btn" onclick="closeFormPreviewModal()">&times;</button>
+      </div>
+    </div>
+    <div id="admissionPrintArea" class="print-doc-box"></div>
   </div>
 </div>
 
@@ -1538,11 +1577,6 @@
     switchTab(tabId, btn);
   }
 
-  function openAdmissionFormFromDashboard(id) {
-    jumpToTabByName('listTab');
-    viewAdmissionForm(id);
-  }
-
   async function uploadFile(file, folder) {
     if (!file) return null;
     const processedFile = file.type.startsWith('image/')
@@ -1767,7 +1801,7 @@
         <td>${s.application_date || '-'}</td>
         <td>${formatStatusBadge(s.application_status || 'pending')}</td>
         <td>
-          <button class="btn btn-sm" onclick="openFormPreviewInTab(${s.id}, 'myApplicationsTab')">ফরম দেখুন</button>
+          <button class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
         </td>
       </tr>
     `).join('');
@@ -1802,7 +1836,7 @@
           <td>${s.guardian_mobile}</td>
           <td>${formatStatusBadge(st)}</td>
           <td>
-            <button class="btn btn-sm btn-outline" onclick="openFormPreviewInTab(${s.id}, 'applicationsTab')">ফরম</button>
+            <button class="btn btn-sm btn-outline" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
             ${st !== 'approved' ? `<button class="btn btn-sm" onclick="setApplicationStatus(${s.id}, 'approved')">অনুমোদন</button>` : ''}
             ${st !== 'rejected' ? `<button class="btn btn-sm btn-warning" onclick="setApplicationStatus(${s.id}, 'rejected')">বাতিল</button>` : ''}
             <button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">ডিলিট</button>
@@ -1823,11 +1857,6 @@
     }
   }
 
-  function openFormPreviewInTab(id, returnTab) {
-    jumpToTabByName('listTab');
-    viewAdmissionForm(id);
-  }
-
   function renderRecentStudents() {
     const tbody = document.getElementById('recentStudentsTableBody');
     const approved = allStudents.filter(s => s.application_status !== 'pending' && s.application_status !== 'rejected');
@@ -1845,7 +1874,7 @@
         <td>${s.admission_class}</td>
         <td>${s.guardian_mobile}</td>
         <td>
-          <button type="button" class="btn btn-sm" onclick="openAdmissionFormFromDashboard(${s.id})">ভর্তি ফরম</button>
+          <button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
         </td>
       </tr>
     `).join('');
@@ -1867,17 +1896,23 @@
       return isApproved && matchClass;
     });
 
-    document.getElementById('studentTableBody').innerHTML = filtered.map(s => `
+    const tbody = document.getElementById('studentTableBody');
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#6b7280;">কোনো শিক্ষার্থী পাওয়া যায়নি</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(s => `
       <tr>
         <td>${s.id}</td>
         <td>${s.form_no || '-'}</td>
-        <td><img class="thumb" src="${s.photo_url || 'https://via.placeholder.com/40'}" alt=""></td>
+        <td class="no-print"><img class="thumb" src="${s.photo_url || 'https://via.placeholder.com/40'}" alt=""></td>
         <td><strong>${s.student_name}</strong></td>
         <td>${s.father_name}</td>
         <td>${s.admission_class}</td>
         <td>${s.guardian_mobile}</td>
-        <td>
-          <button class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ভর্তি ফরম</button>
+        <td class="no-print">
+          <button class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
           <button class="btn btn-sm btn-outline" onclick="openStudentIdCard(${s.id})">আইডি কার্ড</button>
           ${isAdmin ? `
             <button class="btn btn-sm btn-warning" onclick="openEditModal(${s.id})">এডিট</button>
@@ -1886,6 +1921,21 @@
         </td>
       </tr>
     `).join('');
+  }
+
+  // শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা প্রিন্ট
+  function printStudentList() {
+    const selectedClass = document.getElementById('filterClass').value;
+    document.getElementById('listPrintMadrasaName').textContent =
+      institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
+    document.getElementById('listPrintMadrasaAddress').textContent =
+      institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭';
+    document.getElementById('listPrintSubtitle').textContent =
+      selectedClass === 'ALL'
+        ? 'সকল শ্রেণির শিক্ষার্থীদের তালিকা'
+        : `শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা — শ্রেণি: ${selectedClass}`;
+
+    printElement('studentListPrintArea');
   }
 
   function openEditModal(id) {
@@ -1980,11 +2030,14 @@
     else loadStudents();
   }
 
+  // ভর্তি ফরম পপ-আপ মোডালে দেখানো
+  function closeFormPreviewModal() {
+    document.getElementById('formPreviewModal').classList.remove('open');
+  }
+
   function viewAdmissionForm(id) {
     const s = allStudents.find(item => item.id === id);
     if (!s) return;
-    const container = document.getElementById('printableFormContainer');
-    container.style.display = 'block';
 
     const isNew = s.student_category !== 'পুরাতন';
     const isOld = s.student_category === 'পুরাতন';
@@ -2077,7 +2130,8 @@
 
       <div class="form-note-footer">বি: দ্র: ফরমের সাথে জন্মনিবন্ধনের ফটোকপি ও ১কপি ছবি জমা দিতে হবে।</div>
     `;
-    container.scrollIntoView({ behavior: 'smooth' });
+
+    document.getElementById('formPreviewModal').classList.add('open');
   }
 
   // ৪. আইডি কার্ড
