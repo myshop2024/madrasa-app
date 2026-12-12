@@ -329,7 +329,8 @@
 
     /* ======================================================
        পোর্ট্রেট আইডি কার্ড ডিজাইন: ২.১২৫ ইঞ্চি × ৩.৩৭৫ ইঞ্চি
-       উপরে লোগো, নিচে বাংলা ও ইংরেজি নাম সুন্দর ফন্টে
+       উপরে লোগো -> বাংলা ও ইংরেজি নাম -> নিচে "পরিচয়পত্র"
+       ছবির নিচে বাড়তি গ্যাপ দিয়ে শিক্ষার্থীর নাম ও তথ্য
        ====================================================== */
     .id-toolbar {
       display: flex;
@@ -368,7 +369,7 @@
     /* উপরের ডার্ক টিল ইসলামিক প্যাটার্ন ব্যাকগ্রাউন্ড */
     .id-top-bg {
       position: relative;
-      height: 1.38in;
+      height: 1.44in;
       background:
         radial-gradient(circle at 85% 18%, rgba(255, 255, 255, 0.14) 0%, transparent 55%),
         repeating-linear-gradient(
@@ -386,7 +387,7 @@
           transparent 12px
         ),
         linear-gradient(155deg, #065563 0%, #0a7688 65%, #0d8ca1 100%);
-      padding: 5px 6px 0;
+      padding: 4px 6px 0;
       text-align: center;
       color: #ffffff;
     }
@@ -404,7 +405,7 @@
       z-index: 1;
     }
 
-    /* লোগো উপরে এবং নিচে বাংলা ও ইংরেজি নাম */
+    /* লোগো উপরে, নিচে বাংলা ও ইংরেজি নাম, তার নিচে "পরিচয়পত্র" */
     .id-header-stack {
       position: relative;
       z-index: 2;
@@ -412,14 +413,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      gap: 2px;
+      gap: 1.5px;
     }
     .id-logo-box {
-      width: 22px;
-      height: 22px;
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
       background: #ffffff;
-      border: 1.4px solid #fbbf24;
+      border: 1.3px solid #fbbf24;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -435,10 +436,10 @@
     .id-name-bn {
       margin: 0;
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-      font-size: 9.6px;
+      font-size: 9.2px;
       font-weight: 700;
       color: #ffffff;
-      line-height: 1.15;
+      line-height: 1.12;
       letter-spacing: 0.1px;
       max-width: 100%;
       display: -webkit-box;
@@ -448,16 +449,30 @@
     }
     .id-name-en {
       font-family: 'Poppins', 'Noto Sans Bengali', sans-serif;
-      font-size: 6.4px;
+      font-size: 6px;
       font-weight: 700;
       color: #fde68a;
-      line-height: 1.15;
-      letter-spacing: 0.35px;
+      line-height: 1.1;
+      letter-spacing: 0.3px;
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
+    }
+    .id-card-badge {
+      margin-top: 1.5px;
+      display: inline-block;
+      background: #fbbf24;
+      color: #063842;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      font-size: 7.4px;
+      font-weight: 700;
+      line-height: 1.1;
+      padding: 1px 8px;
+      border-radius: 8px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
     }
 
     /* মাঝের গোল্ডেন-বর্ডারসহ বৃত্তাকার ছবি */
@@ -465,8 +480,8 @@
       position: relative;
       z-index: 3;
       margin: -0.42in auto 0;
-      width: 0.74in;
-      height: 0.74in;
+      width: 0.72in;
+      height: 0.72in;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -481,8 +496,8 @@
       transform: rotate(-38deg);
     }
     .id-photo {
-      width: 0.68in;
-      height: 0.68in;
+      width: 0.66in;
+      height: 0.66in;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #0b7a8c;
@@ -490,11 +505,11 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     }
 
-    /* কার্ডের তথ্যের অংশ — স্পষ্ট ও ভারসাম্যপূর্ণ ফন্ট */
+    /* ছবির নিচে বাড়তি গ্যাপ দিয়ে শিক্ষার্থীর নাম ও বাকি তথ্য */
     .id-body {
       position: relative;
       z-index: 3;
-      padding: 2px 8px 1px;
+      padding: 9px 8px 1px;
       text-align: center;
       flex: 1;
       display: flex;
@@ -502,9 +517,9 @@
       justify-content: flex-start;
     }
     .id-student-name {
-      margin: 2px 0 3px;
+      margin: 0 0 4px;
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-      font-size: 12.8px;
+      font-size: 12.6px;
       font-weight: 700;
       color: #064e5c;
       line-height: 1.15;
@@ -514,9 +529,9 @@
     }
     .id-details {
       text-align: left;
-      font-size: 9.1px;
+      font-size: 9px;
       font-weight: 600;
-      line-height: 1.3;
+      line-height: 1.28;
       color: #0f172a;
       margin-top: 1px;
     }
@@ -1051,7 +1066,7 @@
       <section id="idCardTab" class="section">
         <h2>মাদ্রাসার আইডি কার্ড (২.১২৫ × ৩.৩৭৫ ইঞ্চি — A4 প্রিন্ট)</h2>
         <div class="info-banner">
-          লোগো উপরে এবং নিচে বাংলা ও ইংরেজি নাম সুন্দরভাবে সাজানো হয়েছে। <strong>একটি কার্ড</strong> বা <strong>সব কার্ড একসাথে</strong> প্রিন্ট করলে উভয় ক্ষেত্রেই <strong>A4 পাতার সঠিক মাপে</strong> প্রিন্ট হবে (প্রতি A4 পাতায় সর্বোচ্চ ৯টি কার্ড)।
+          মাদ্রাসার তথ্য থেকে সেভ করা <strong>লোগো</strong> ও <strong>বাংলা-ইংরেজি নাম</strong> উপরে, নিচে <strong>“পরিচয়পত্র”</strong> এবং ছবির নিচে বাড়তি গ্যাপ দিয়ে <strong>শিক্ষার্থীর নাম ও সব তথ্য</strong> সাজানো হয়েছে। <strong>একটি কার্ড</strong> বা <strong>সব কার্ড একসাথে</strong> প্রিন্ট করলে উভয় ক্ষেত্রেই <strong>A4 পাতার সঠিক মাপে</strong> প্রিন্ট হবে।
         </div>
 
         <div class="id-toolbar">
@@ -1407,7 +1422,9 @@
     madrasa_name: 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ',
     madrasa_name_en: 'DARUS SUNNAH MADANIA MADRASAH',
     madrasa_address: 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭',
-    muhtamim_name: ''
+    muhtamim_name: '',
+    logo_url: '',
+    signature_url: ''
   };
   let allStudents = [];
   let allRoutines = [];
@@ -1977,7 +1994,7 @@
     else loadUsersList();
   }
 
-  // ১১. প্রতিষ্ঠানের তথ্য
+  // ১১. প্রতিষ্ঠানের তথ্য (মাদ্রাসা তথ্য থেকে লোগো, নাম ও স্বাক্ষর লোড)
   async function loadSettings() {
     const { data } = await sb.from('institution_settings').select('*').eq('id', 1).single();
     if (data) {
@@ -2499,7 +2516,9 @@
   function buildPortraitIdCardHTML(s) {
     const madrasaNameBn = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
     const madrasaNameEn = getEnglishMadrasaName();
-    const logoSrc = institutionData.logo_url || 'https://via.placeholder.com/44?text=Logo';
+    const logoHtml = institutionData.logo_url
+      ? `<div class="id-logo-box"><img src="${institutionData.logo_url}" alt="Logo"></div>`
+      : '';
     const photoSrc = s.photo_url || 'https://via.placeholder.com/120?text=Photo';
     const sigHtml = institutionData.signature_url
       ? `<img src="${institutionData.signature_url}" alt="স্বাক্ষর">`
@@ -2509,11 +2528,10 @@
     return `
       <div class="id-top-bg">
         <div class="id-header-stack">
-          <div class="id-logo-box">
-            <img src="${logoSrc}" alt="Logo">
-          </div>
+          ${logoHtml}
           <h4 class="id-name-bn">${madrasaNameBn}</h4>
           <span class="id-name-en">${madrasaNameEn}</span>
+          <span class="id-card-badge">পরিচয়পত্র</span>
         </div>
         <div class="id-wave-cut"></div>
       </div>
