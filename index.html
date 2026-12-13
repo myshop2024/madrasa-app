@@ -439,6 +439,7 @@
 
     .btn { background: var(--primary); color: #fff; border: none; padding: 9px 18px; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 14px; }
     .btn:hover { background: var(--primary-light); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .btn-sm { padding: 4px 8px; font-size: 0.8rem; margin: 2px; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
     .btn-warning { background: var(--warning); color: #fff; }
@@ -497,31 +498,13 @@
     }
     .form-photo-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    .form-meta-bar {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-      gap: 10px; margin: 8px 0; font-size: 0.92rem; font-weight: 600;
-    }
-    .bismillah-line { text-align: center; font-size: 0.92rem; font-weight: 600; margin: 4px 0 8px; }
-    .oath-box { font-size: 0.9rem; line-height: 1.65; margin-bottom: 8px; }
-    .oath-sig-row { display: flex; justify-content: flex-end; gap: 30px; font-size: 0.88rem; margin-bottom: 10px; }
-
     .dept-banner {
       background: #111; color: #fff; text-align: center; font-weight: 700;
       padding: 4px 10px; font-size: 0.98rem; margin: 10px 0 8px; border-radius: 2px;
     }
     .fill-line { border-bottom: 1px dotted #333; padding: 0 6px; font-weight: 600; }
     .dept-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 0.9rem; }
-    .dept-grid-3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 10px; font-size: 0.88rem; }
     .dept-row { margin-bottom: 6px; font-size: 0.9rem; }
-
-    .dept-sig-right { display: flex; flex-direction: column; align-items: flex-end; margin-top: 8px; font-size: 0.9rem; }
-    .sig-img { max-height: 40px; display: block; margin-bottom: -2px; }
-    .sig-line { display: inline-block; border-top: 1px solid #000; padding-top: 2px; min-width: 190px; font-weight: 600; text-align: center; }
-
-    .form-note-footer {
-      background: #111; color: #fff; text-align: center; font-weight: 700;
-      padding: 6px 10px; font-size: 0.92rem; margin-top: 14px; border-radius: 3px;
-    }
 
     .id-toolbar { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
     .id-card-wrapper { display: flex; justify-content: center; margin-top: 16px; padding: 14px; background: #eef2f6; border-radius: 10px; }
@@ -750,7 +733,7 @@
           <div class="stat-card fees admin-only">
             <div class="stat-title">মোট আদায়কৃত ফি/বেতন</div>
             <div class="stat-value" id="dashTotalFees">০ ৳</div>
-            <div class="stat-sub" id="dashMonthlyFees">চলতি মাসে আদায়: ০ ৳</div>
+            <div class="stat-sub" id="dashMonthlyFees">সর্বমোট আদায়কৃত ফি</div>
           </div>
           <div class="stat-card notices">
             <div class="stat-title">প্রকাশিত নোটিশ</div>
@@ -1016,13 +999,13 @@
             <div class="form-group"><label>টাকার পরিমাণ (৳) *</label><input type="number" id="feeAmount" required></div>
             <div class="form-group"><label>জমার তারিখ *</label><input type="date" id="feeDate" required></div>
           </div>
-          <button type="submit" class="btn">ফি জমা রেকর্ড করুন</button>
+          <button type="submit" class="btn" id="feeSubmitBtn">ফি জমা রেকর্ড করুন</button>
         </form>
         <h3>আদায়কৃত ফি-এর তালিকা</h3>
         <div style="overflow-x:auto;">
           <table>
             <thead><tr><th>তারিখ</th><th>শিক্ষার্থী</th><th>শ্রেণি</th><th>ফি-এর ধরন</th><th>মাস/বিবরণ</th><th>পরিমাণ (৳)</th><th>অ্যাকশন</th></tr></thead>
-            <tbody id="feeTableBody"></tbody>
+            <tbody id="feeTableBody"><tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো ফি রেকর্ড পাওয়া যায়নি</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -1044,7 +1027,7 @@
             <div class="form-group"><label>বিষয়/কিতাব *</label><input type="text" id="routineSubject" required></div>
             <div class="form-group"><label>শিক্ষকের নাম *</label><input type="text" id="routineTeacher" required></div>
           </div>
-          <button type="submit" class="btn">রুটিনে যুক্ত করুন</button>
+          <button type="submit" class="btn" id="routineSubmitBtn">রুটিনে যুক্ত করুন</button>
         </form>
         <div style="margin-top:18px; display:flex; gap:10px; align-items:center;">
           <label style="margin:0;">শ্রেণি অনুযায়ী রুটিন দেখুন:</label>
@@ -1053,7 +1036,7 @@
         <div style="overflow-x:auto;">
           <table>
             <thead><tr><th>বার</th><th>শ্রেণি</th><th>সময়</th><th>বিষয়</th><th>শিক্ষক</th><th class="admin-only">অ্যাকশন</th></tr></thead>
-            <tbody id="routineTableBody"></tbody>
+            <tbody id="routineTableBody"><tr><td colspan="6" style="text-align:center; color:#6b7280;">কোনো রুটিন পাওয়া যায়নি</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -1069,7 +1052,7 @@
             <label>বিস্তারিত নোটিশ *</label>
             <textarea id="noticeBody" rows="3" required></textarea>
           </div>
-          <button type="submit" class="btn">নোটিশ প্রকাশ করুন</button>
+          <button type="submit" class="btn" id="noticeSubmitBtn">নোটিশ প্রকাশ করুন</button>
         </form>
         <div id="noticeListContainer"></div>
       </section>
@@ -1119,12 +1102,12 @@
             <div class="form-group"><label>শিক্ষাগত যোগ্যতা</label><input type="text" id="staffQualification"></div>
             <div class="form-group"><label>ঠিকানা</label><input type="text" id="staffAddress"></div>
           </div>
-          <button type="submit" class="btn">স্টাফ তথ্য সংরক্ষণ করুন</button>
+          <button type="submit" class="btn" id="staffSubmitBtn">স্টাফ তথ্য সংরক্ষণ করুন</button>
         </form>
         <div style="overflow-x:auto;">
           <table>
             <thead><tr><th>ছবি</th><th>নাম</th><th>পদবি</th><th>মোবাইল</th><th>যোগ্যতা</th><th>ঠিকানা</th><th>অ্যাকশন</th></tr></thead>
-            <tbody id="staffTableBody"></tbody>
+            <tbody id="staffTableBody"><tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো স্টাফের তথ্য পাওয়া যায়নি</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -1142,7 +1125,7 @@
             <div class="form-group"><label>মাদ্রাসার লোগো আপলোড</label><input type="file" id="setLogoFile" accept="image/*"></div>
             <div class="form-group"><label>মুহতামিম/পরিচালকের স্বাক্ষর আপলোড</label><input type="file" id="setSigFile" accept="image/*"></div>
           </div>
-          <button type="submit" class="btn">তথ্য সংরক্ষণ করুন</button>
+          <button type="submit" class="btn" id="settingsSubmitBtn">তথ্য সংরক্ষণ করুন</button>
         </form>
       </section>
 
@@ -1291,7 +1274,7 @@
     signature_url: ''
   };
 
-  let allStudents = [], allRoutines = [], allResults = [], allNotices = [], allUsersList = [], appNotifications = [];
+  let allStudents = [], allFees = [], allRoutines = [], allResults = [], allNotices = [], allHomeworks = [], allStaff = [], allUsersList = [], appNotifications = [];
   let currentAuthUserId = null, appInitialized = false, signingUpInProgress = false, notifChannel = null;
   let currentAuthMode = 'admin_login', currentUserRole = 'user';
   let cameraStream = null, activeCameraInputId = null, activeCameraStatusId = null, activeCameraPreviewId = null, activeCameraClearBtnId = null;
@@ -1542,8 +1525,14 @@
     const isAdmin = role === 'admin';
     const badge = document.getElementById('roleBadge');
     if (badge) { badge.textContent = isAdmin ? 'অ্যাডমিন' : 'ইউজার'; badge.classList.toggle('user-pill', !isAdmin); }
-    document.querySelectorAll('.admin-only').forEach(el => { el.style.display = isAdmin ? '' : 'none'; });
-    document.querySelectorAll('.user-only').forEach(el => { el.style.display = isAdmin ? 'none' : ''; });
+    document.querySelectorAll('.admin-only').forEach(el => {
+      if (el.tagName === 'TH' || el.tagName === 'TD') el.style.display = isAdmin ? 'table-cell' : 'none';
+      else el.style.display = isAdmin ? '' : 'none';
+    });
+    document.querySelectorAll('.user-only').forEach(el => {
+      if (el.tagName === 'TH' || el.tagName === 'TD') el.style.display = !isAdmin ? 'table-cell' : 'none';
+      else el.style.display = !isAdmin ? '' : 'none';
+    });
     const banner = document.getElementById('admissionRoleBanner');
     const submitBtn = document.getElementById('submitBtn');
     if (banner) banner.style.display = isAdmin ? 'none' : 'block';
@@ -1576,6 +1565,11 @@
     if (!file) { resetPhotoPickerUI(inputId, statusId, previewId, clearBtnId); return; }
     if (statusEl) statusEl.textContent = `ছবি প্রস্তুত হচ্ছে (${formatKB(file.size)})...`;
     const compressed = await compressImageToMaxSize(file, MAX_PHOTO_BYTES);
+    if (typeof DataTransfer !== 'undefined') {
+      const dt = new DataTransfer();
+      dt.items.add(compressed);
+      document.getElementById(inputId).files = dt.files;
+    }
     showPhotoPreview(previewId, compressed, clearBtnId);
     if (statusEl) statusEl.textContent = `✓ প্রস্তুত: ${file.name} (${formatKB(compressed.size)})`;
   }
@@ -1746,14 +1740,16 @@
     document.getElementById('appWrapper').style.display = 'block';
     document.getElementById('adminEmailDisplay').textContent = profile.full_name || user?.email || 'ব্যবহারকারী';
 
+    applyRolePermissions(profile.role);
+
     if (!appInitialized) {
       appInitialized = true;
       await loadSettings();
       await loadStudents();
       await Promise.all([loadResults(), loadFees(), loadRoutines(), loadNotices(), loadHomeworks(), loadStaff()]);
+      applyRolePermissions(profile.role);
     }
 
-    applyRolePermissions(profile.role);
     await loadAppNotifications();
     subscribeRealtimeNotifications();
     if (profile.role === 'admin') await loadUsersList();
@@ -1781,10 +1777,15 @@
     document.querySelectorAll('nav.side-nav button').forEach(b => b.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
     if (btn) btn.classList.add('active');
+    applyRolePermissions(currentUserRole);
     if (tabId === 'usersTab' && currentUserRole === 'admin') loadUsersList();
     if (tabId === 'myApplicationsTab') renderMyApplicationsTable();
     if (tabId === 'applicationsTab' && currentUserRole === 'admin') renderAdminApplicationsTable();
     if (tabId === 'idCardTab') generateIdCard();
+    if (tabId === 'feeTab') renderFeesTable();
+    if (tabId === 'routineTab') renderRoutineTable();
+    if (tabId === 'noticeTab') renderNoticesUI();
+    if (tabId === 'staffTab') renderStaffTable();
   }
 
   function jumpToTabByName(tabId) {
@@ -1874,15 +1875,17 @@
 
   async function loadSettings() {
     if (!sb) { syncLoginMadrasaBanner(); return; }
-    const { data } = await sb.from('institution_settings').select('*').eq('id', 1).single();
-    if (data) institutionData = { ...institutionData, ...data, logo_url: data.logo_url || institutionData.logo_url || cachedLogoUrl || '' };
+    const { data, error } = await sb.from('institution_settings').select('*').eq('id', 1).maybeSingle();
+    if (!error && data) {
+      institutionData = { ...institutionData, ...data, logo_url: data.logo_url || institutionData.logo_url || cachedLogoUrl || '' };
+    }
     if (!institutionData.logo_url) await resolveLogoFromStorageIfMissing();
     document.getElementById('headerMadrasaName').textContent = institutionData.madrasa_name;
     document.getElementById('headerAddress').textContent = institutionData.madrasa_address || '';
     syncLoginMadrasaBanner();
     document.getElementById('setMadrasaName').value = institutionData.madrasa_name || '';
     if (document.getElementById('setMadrasaNameAr')) document.getElementById('setMadrasaNameAr').value = institutionData.madrasa_name_ar || '';
-    document.getElementById('setMadrasaNameEn').value = institutionData.madrasa_name_en || '';
+    if (document.getElementById('setMadrasaNameEn')) document.getElementById('setMadrasaNameEn').value = institutionData.madrasa_name_en || '';
     document.getElementById('setMadrasaAddress').value = institutionData.madrasa_address || '';
     document.getElementById('setMuhtamimName').value = institutionData.muhtamim_name || '';
     if (document.getElementById('setMuhtamimMobile')) document.getElementById('setMuhtamimMobile').value = institutionData.muhtamim_mobile || '';
@@ -1891,23 +1894,45 @@
 
   document.getElementById('settingsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!sb || currentUserRole !== 'admin') return;
-    const logoFile = document.getElementById('setLogoFile').files[0], sigFile = document.getElementById('setSigFile').files[0];
+    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন তথ্য আপডেট করতে পারবেন।'); return; }
+    const btn = document.getElementById('settingsSubmitBtn');
+    btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
+
+    const logoFile = document.getElementById('setLogoFile').files[0];
+    const sigFile = document.getElementById('setSigFile').files[0];
     const logoUrl = logoFile ? await uploadFile(logoFile, 'logos') : institutionData.logo_url;
     const sigUrl = sigFile ? await uploadFile(sigFile, 'signatures') : institutionData.signature_url;
+
     const payload = {
       id: 1,
-      madrasa_name: document.getElementById('setMadrasaName').value,
-      madrasa_name_ar: document.getElementById('setMadrasaNameAr')?.value.trim() || '',
-      madrasa_name_en: document.getElementById('setMadrasaNameEn').value.trim(),
-      madrasa_address: document.getElementById('setMadrasaAddress').value,
-      muhtamim_name: document.getElementById('setMuhtamimName').value,
+      madrasa_name: document.getElementById('setMadrasaName').value.trim(),
+      madrasa_name_en: document.getElementById('setMadrasaNameEn')?.value.trim() || '',
+      madrasa_address: document.getElementById('setMadrasaAddress').value.trim(),
+      muhtamim_name: document.getElementById('setMuhtamimName').value.trim(),
       muhtamim_mobile: document.getElementById('setMuhtamimMobile')?.value.trim() || '',
-      logo_url: logoUrl, signature_url: sigUrl
+      logo_url: logoUrl,
+      signature_url: sigUrl
     };
-    const { error } = await sb.from('institution_settings').upsert(payload);
-    if (error) alert('ত্রুটি: ' + error.message);
-    else { if (logoUrl) { institutionData.logo_url = logoUrl; saveLogoCache(logoUrl); } alert('তথ্য সংরক্ষিত হয়েছে!'); loadSettings(); }
+
+    const arVal = document.getElementById('setMadrasaNameAr')?.value.trim() || '';
+    let { error } = await sb.from('institution_settings').upsert({ ...payload, madrasa_name_ar: arVal }).select();
+
+    if (error && String(error.message || '').includes('madrasa_name_ar')) {
+      const retry = await sb.from('institution_settings').upsert(payload).select();
+      error = retry.error;
+    }
+
+    btn.disabled = false; btn.textContent = 'তথ্য সংরক্ষণ করুন';
+    if (error) {
+      alert('তথ্য সংরক্ষণে ত্রুটি: ' + error.message);
+    } else {
+      institutionData.madrasa_name_ar = arVal;
+      if (logoUrl) { institutionData.logo_url = logoUrl; saveLogoCache(logoUrl); }
+      document.getElementById('setLogoFile').value = '';
+      document.getElementById('setSigFile').value = '';
+      alert('মাদ্রাসার তথ্য সফলভাবে আপডেট হয়েছে!');
+      await loadSettings();
+    }
   });
 
   document.getElementById('admissionForm').addEventListener('submit', async (e) => {
@@ -1939,7 +1964,7 @@
       nazim_decision: document.getElementById('nazimDecision').value, nazim_date: document.getElementById('nazimDate').value || null,
       ihtimam_date: document.getElementById('ihtimamDate').value || null, photo_url: photoUrl,
       application_status: isAdmin ? 'approved' : 'pending', submitted_by: currentAuthUserId
-    }]);
+    }]).select();
 
     btn.disabled = false; btn.textContent = isAdmin ? 'ভর্তি তথ্য সংরক্ষণ করুন' : 'ভর্তি আবেদন জমা দিন';
     if (error) { alert('ভর্তি সংরক্ষণ ত্রুটি: ' + error.message); }
@@ -1963,16 +1988,16 @@
   async function loadStudents() {
     if (!sb) return;
     const { data, error } = await sb.from('students').select('*').order('id', { ascending: false });
-    if (!error && data) {
-      allStudents = data;
-      const approved = allStudents.filter(s => s.application_status === 'approved' || !s.application_status);
-      const pendingCount = allStudents.filter(s => s.application_status === 'pending').length;
-      const navPendingApps = document.getElementById('navPendingAppsCount');
-      if (navPendingApps) { navPendingApps.textContent = toBnNum(pendingCount); navPendingApps.style.display = pendingCount > 0 ? 'inline-block' : 'none'; }
-      document.getElementById('dashTotalStudents').textContent = `${toBnNum(approved.length)} জন`;
-      document.getElementById('dashActiveClasses').textContent = `সক্রিয় শ্রেণি: ${toBnNum(new Set(approved.map(s => s.admission_class)).size)}টি`;
-      renderRecentStudents(); renderMyApplicationsTable(); renderAdminApplicationsTable(); renderStudentTable(); populateAllStudentDropdowns(); generateIdCard();
-    }
+    if (error) { console.error('loadStudents error:', error); return; }
+    allStudents = data || [];
+    const approved = allStudents.filter(s => s.application_status === 'approved' || !s.application_status);
+    const pendingCount = allStudents.filter(s => s.application_status === 'pending').length;
+    const navPendingApps = document.getElementById('navPendingAppsCount');
+    if (navPendingApps) { navPendingApps.textContent = toBnNum(pendingCount); navPendingApps.style.display = pendingCount > 0 ? 'inline-block' : 'none'; }
+    document.getElementById('dashTotalStudents').textContent = `${toBnNum(approved.length)} জন`;
+    document.getElementById('dashActiveClasses').textContent = `সক্রিয় শ্রেণি: ${toBnNum(new Set(approved.map(s => s.admission_class).filter(Boolean)).size)}টি`;
+    renderRecentStudents(); renderMyApplicationsTable(); renderAdminApplicationsTable(); renderStudentTable(); populateAllStudentDropdowns(); generateIdCard();
+    renderFeesTable();
   }
 
   function renderMyApplicationsTable() {
@@ -1985,7 +2010,7 @@
         <td>${s.id}</td><td><img class="thumb" src="${s.photo_url || ''}" alt=""></td><td><strong>${s.student_name}</strong></td>
         <td>${s.father_name}</td><td>${s.admission_class}</td><td>${s.application_date || '-'}</td>
         <td>${formatStatusBadge(s.application_status || 'pending')}</td>
-        <td><button class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button></td>
+        <td><button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button></td>
       </tr>
     `).join('');
   }
@@ -2003,10 +2028,10 @@
           <td>${s.id}</td><td><img class="thumb" src="${s.photo_url || ''}" alt=""></td><td><strong>${s.student_name}</strong></td>
           <td>${s.father_name}</td><td>${s.admission_class}</td><td>${s.guardian_mobile}</td><td>${formatStatusBadge(st)}</td>
           <td>
-            <button class="btn btn-sm btn-outline" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
-            ${st !== 'approved' ? `<button class="btn btn-sm" onclick="setApplicationStatus(${s.id}, 'approved')">অনুমোদন</button>` : ''}
-            ${st !== 'rejected' ? `<button class="btn btn-sm btn-warning" onclick="setApplicationStatus(${s.id}, 'rejected')">বাতিল</button>` : ''}
-            <button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">ডিলিট</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
+            ${st !== 'approved' ? `<button type="button" class="btn btn-sm" onclick="setApplicationStatus(${s.id}, 'approved')">অনুমোদন</button>` : ''}
+            ${st !== 'rejected' ? `<button type="button" class="btn btn-sm btn-warning" onclick="setApplicationStatus(${s.id}, 'rejected')">বাতিল</button>` : ''}
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">ডিলিট</button>
           </td>
         </tr>
       `;
@@ -2026,7 +2051,7 @@
         type: status === 'approved' ? 'admission_approved' : 'admission_rejected', targetTab: 'myApplicationsTab'
       });
     }
-    loadStudents();
+    await loadStudents();
   }
 
   function renderRecentStudents() {
@@ -2058,9 +2083,9 @@
         <td>${s.id}</td><td>${s.form_no || '-'}</td><td class="no-print"><img class="thumb" src="${s.photo_url || ''}" alt=""></td>
         <td><strong>${s.student_name}</strong></td><td>${s.father_name}</td><td>${s.admission_class}</td><td>${s.guardian_mobile}</td>
         <td class="no-print">
-          <button class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
-          <button class="btn btn-sm btn-outline" onclick="openStudentIdCard(${s.id})">আইডি কার্ড</button>
-          ${isAdmin ? `<button class="btn btn-sm btn-warning" onclick="openEditModal(${s.id})">এডিট</button><button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">ডিলিট</button>` : ''}
+          <button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="openStudentIdCard(${s.id})">আইডি কার্ড</button>
+          ${isAdmin ? `<button type="button" class="btn btn-sm btn-warning" onclick="openEditModal(${s.id})">এডিট</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">ডিলিট</button>` : ''}
         </td>
       </tr>
     `).join('');
@@ -2115,14 +2140,15 @@
       annual_result: document.getElementById('editAnnualResult').value, total_mark: document.getElementById('editTotalMark').value,
       average_mark: document.getElementById('editAverageMark').value, division_name: document.getElementById('editDivisionName').value,
       nazim_decision: document.getElementById('editNazimDecision').value, photo_url: photoUrl
-    }).eq('id', id);
-    if (error) alert('ত্রুটি: ' + error.message); else { alert('আপডেট হয়েছে!'); closeEditModal(); loadStudents(); }
+    }).eq('id', id).select();
+    if (error) alert('ত্রুটি: ' + error.message); else { alert('আপডেট হয়েছে!'); closeEditModal(); await loadStudents(); }
   });
 
   async function deleteStudent(id) {
     if (!sb || currentUserRole !== 'admin' || !confirm('মুছে ফেলতে চান?')) return;
-    await sb.from('students').delete().eq('id', id);
-    loadStudents();
+    const { error } = await sb.from('students').delete().eq('id', id);
+    if (error) alert('ডিলিট ত্রুটি: ' + error.message);
+    else await loadStudents();
   }
 
   function closeFormPreviewModal() { document.getElementById('formPreviewModal').classList.remove('open'); }
@@ -2235,19 +2261,22 @@
     if (!sb || currentUserRole !== 'admin') return;
     const vals = ['subQuran','subHadith','subArabic','subBangla','subGeneral'].map(id => Number(document.getElementById(id).value));
     const total = vals.reduce((a, b) => a + b, 0);
-    await sb.from('results').insert([{ student_id: Number(document.getElementById('resStudentId').value), exam_name: document.getElementById('resExamName').value, quran: vals[0], hadith: vals[1], arabic: vals[2], bangla: vals[3], general: vals[4], total_marks: total, grade: calcGrade(total) }]);
-    e.target.reset(); loadResults();
+    const { error } = await sb.from('results').insert([{ student_id: Number(document.getElementById('resStudentId').value), exam_name: document.getElementById('resExamName').value, quran: vals[0], hadith: vals[1], arabic: vals[2], bangla: vals[3], general: vals[4], total_marks: total, grade: calcGrade(total) }]).select();
+    if (error) { alert('রেজাল্ট সংরক্ষণ ত্রুটি: ' + error.message); return; }
+    e.target.reset();
+    await loadResults();
   });
 
   async function loadResults() {
     if (!sb) return;
-    const { data } = await sb.from('results').select('*').order('id', { ascending: false });
+    const { data, error } = await sb.from('results').select('*').order('id', { ascending: false });
+    if (error) { console.error('loadResults error:', error); return; }
     allResults = data || [];
     const isAdmin = currentUserRole === 'admin';
-    document.getElementById('resultTableBody').innerHTML = allResults.map(r => {
+    document.getElementById('resultTableBody').innerHTML = allResults.length ? allResults.map(r => {
       const s = allStudents.find(x => x.id === r.student_id) || {};
-      return `<tr><td>${s.student_name || 'ID: ' + r.student_id}</td><td>${s.admission_class || '-'}</td><td>${r.exam_name}</td><td>${r.total_marks} / 500</td><td><strong>${r.grade}</strong></td><td><button class="btn btn-sm" onclick="viewMarksheet(${r.id})">মার্কশিট</button>${isAdmin ? `<button class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${r.id}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
-    }).join('');
+      return `<tr><td>${s.student_name || 'ID: ' + r.student_id}</td><td>${s.admission_class || '-'}</td><td>${r.exam_name}</td><td>${r.total_marks} / 500</td><td><strong>${r.grade}</strong></td><td><button type="button" class="btn btn-sm" onclick="viewMarksheet(${r.id})">মার্কশিট</button>${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${r.id}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
+    }).join('') : '<tr><td colspan="6" style="text-align:center; color:#6b7280;">কোনো রেজাল্ট পাওয়া যায়নি</td></tr>';
   }
 
   function viewMarksheet(resId) {
@@ -2259,96 +2288,293 @@
 
   document.getElementById('feeForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!sb || currentUserRole !== 'admin') return;
-    await sb.from('fees').insert([{ student_id: Number(document.getElementById('feeStudentId').value), fee_type: document.getElementById('feeType').value, fee_month: document.getElementById('feeMonth').value, amount: Number(document.getElementById('feeAmount').value), paid_date: document.getElementById('feeDate').value }]);
-    e.target.reset(); document.getElementById('feeDate').value = new Date().toISOString().split('T')[0]; loadFees();
+    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন ফি জমা দিতে পারবেন।'); return; }
+    const btn = document.getElementById('feeSubmitBtn');
+    btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
+
+    const payload = {
+      student_id: Number(document.getElementById('feeStudentId').value),
+      fee_type: document.getElementById('feeType').value,
+      fee_month: document.getElementById('feeMonth').value.trim(),
+      amount: Number(document.getElementById('feeAmount').value),
+      paid_date: document.getElementById('feeDate').value
+    };
+
+    const { data, error } = await sb.from('fees').insert([payload]).select();
+    btn.disabled = false; btn.textContent = 'ফি জমা রেকর্ড করুন';
+
+    if (error) {
+      alert('ফি জমা সংরক্ষণে ত্রুটি: ' + error.message);
+      return;
+    }
+
+    if (Array.isArray(data) && data[0]) {
+      allFees = [data[0], ...allFees.filter(x => x.id !== data[0].id)];
+      renderFeesTable();
+    }
+    e.target.reset();
+    document.getElementById('feeDate').value = new Date().toISOString().split('T')[0];
+    alert('ফি সফলভাবে জমা হয়েছে!');
+    await loadFees();
   });
+
+  function renderFeesTable() {
+    const totalAmount = allFees.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const dashFeesEl = document.getElementById('dashTotalFees');
+    if (dashFeesEl) dashFeesEl.textContent = `${toBnNum(totalAmount.toLocaleString())} ৳`;
+
+    const tbody = document.getElementById('feeTableBody');
+    if (!tbody) return;
+    if (!allFees.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো ফি রেকর্ড পাওয়া যায়নি</td></tr>';
+      return;
+    }
+    tbody.innerHTML = allFees.map(f => {
+      const s = allStudents.find(x => Number(x.id) === Number(f.student_id)) || {};
+      return `
+        <tr>
+          <td>${f.paid_date || '-'}</td>
+          <td><strong>${s.student_name || 'ID: ' + f.student_id}</strong></td>
+          <td>${s.admission_class || '-'}</td>
+          <td>${f.fee_type || '-'}</td>
+          <td>${f.fee_month || '-'}</td>
+          <td><strong>${toBnNum(Number(f.amount || 0).toLocaleString())} ৳</strong></td>
+          <td><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('fees', ${f.id}, loadFees)">ডিলিট</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
 
   async function loadFees() {
     if (!sb) return;
-    const { data } = await sb.from('fees').select('*').order('id', { ascending: false });
-    const feesList = data || [];
-    const totalAmount = feesList.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-    document.getElementById('dashTotalFees').textContent = `${toBnNum(totalAmount.toLocaleString())} ৳`;
-    document.getElementById('feeTableBody').innerHTML = feesList.map(f => {
-      const s = allStudents.find(x => x.id === f.student_id) || {};
-      return `<tr><td>${f.paid_date}</td><td>${s.student_name || 'ID: ' + f.student_id}</td><td>${s.admission_class || '-'}</td><td>${f.fee_type}</td><td>${f.fee_month || '-'}</td><td><strong>${f.amount} ৳</strong></td><td><button class="btn btn-sm btn-danger" onclick="deleteRecord('fees', ${f.id}, loadFees)">ডিলিট</button></td></tr>`;
-    }).join('');
+    const { data, error } = await sb.from('fees').select('*').order('id', { ascending: false });
+    if (error) { console.error('loadFees error:', error); return; }
+    allFees = data || [];
+    renderFeesTable();
   }
 
   document.getElementById('routineForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!sb || currentUserRole !== 'admin') return;
-    await sb.from('class_routines').insert([{ day_name: document.getElementById('routineDay').value, class_name: document.getElementById('routineClass').value, period_time: document.getElementById('routineTime').value, subject_name: document.getElementById('routineSubject').value, teacher_name: document.getElementById('routineTeacher').value }]);
-    e.target.reset(); loadRoutines();
+    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন রুটিন যুক্ত করতে পারবেন।'); return; }
+    const btn = document.getElementById('routineSubmitBtn');
+    btn.disabled = true; btn.textContent = 'যুক্ত হচ্ছে...';
+
+    const payload = {
+      day_name: document.getElementById('routineDay').value,
+      class_name: document.getElementById('routineClass').value,
+      period_time: document.getElementById('routineTime').value.trim(),
+      subject_name: document.getElementById('routineSubject').value.trim(),
+      teacher_name: document.getElementById('routineTeacher').value.trim()
+    };
+
+    const { data, error } = await sb.from('class_routines').insert([payload]).select();
+    btn.disabled = false; btn.textContent = 'রুটিনে যুক্ত করুন';
+
+    if (error) {
+      alert('রুটিন যুক্ত করতে ত্রুটি: ' + error.message);
+      return;
+    }
+
+    if (Array.isArray(data) && data[0]) {
+      allRoutines = [...allRoutines.filter(x => x.id !== data[0].id), data[0]];
+      renderRoutineTable();
+    }
+    e.target.reset();
+    initClassDropdowns();
+    alert('রুটিনে সফলভাবে যুক্ত হয়েছে!');
+    await loadRoutines();
   });
 
   async function loadRoutines() {
     if (!sb) return;
-    const { data } = await sb.from('class_routines').select('*').order('id', { ascending: true });
-    allRoutines = data || []; renderRoutineTable();
+    const { data, error } = await sb.from('class_routines').select('*').order('id', { ascending: true });
+    if (error) { console.error('loadRoutines error:', error); return; }
+    allRoutines = data || [];
+    renderRoutineTable();
   }
 
   function renderRoutineTable() {
-    const cls = document.getElementById('filterRoutineClass').value, isAdmin = currentUserRole === 'admin';
+    const cls = document.getElementById('filterRoutineClass')?.value || 'ALL';
+    const isAdmin = currentUserRole === 'admin';
     const list = cls === 'ALL' ? allRoutines : allRoutines.filter(r => r.class_name === cls);
-    document.getElementById('routineTableBody').innerHTML = list.map(r => `<tr><td>${r.day_name}</td><td>${r.class_name}</td><td>${r.period_time}</td><td>${r.subject_name}</td><td><strong>${r.teacher_name}</strong></td>${isAdmin ? `<td><button class="btn btn-sm btn-danger" onclick="deleteRecord('class_routines', ${r.id}, loadRoutines)">ডিলিট</button></td>` : ''}</tr>`).join('');
+    const tbody = document.getElementById('routineTableBody');
+    if (!tbody) return;
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 5}" style="text-align:center; color:#6b7280;">কোনো রুটিন পাওয়া যায়নি</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td>${r.day_name}</td>
+        <td>${r.class_name}</td>
+        <td>${r.period_time}</td>
+        <td>${r.subject_name}</td>
+        <td><strong>${r.teacher_name}</strong></td>
+        ${isAdmin ? `<td><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('class_routines', ${r.id}, loadRoutines)">ডিলিট</button></td>` : ''}
+      </tr>
+    `).join('');
   }
 
   document.getElementById('noticeForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!sb || currentUserRole !== 'admin') return;
-    const titleVal = document.getElementById('noticeTitle').value, dateVal = document.getElementById('noticeDate').value, bodyVal = document.getElementById('noticeBody').value;
-    await sb.from('notices').insert([{ title: titleVal, notice_date: dateVal, body: bodyVal }]);
+    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন নোটিশ প্রকাশ করতে পারবেন।'); return; }
+    const btn = document.getElementById('noticeSubmitBtn');
+    btn.disabled = true; btn.textContent = 'প্রকাশ হচ্ছে...';
+
+    const titleVal = document.getElementById('noticeTitle').value.trim();
+    const dateVal = document.getElementById('noticeDate').value;
+    const bodyVal = document.getElementById('noticeBody').value.trim();
+
+    const { data, error } = await sb.from('notices').insert([{ title: titleVal, notice_date: dateVal, body: bodyVal }]).select();
+    btn.disabled = false; btn.textContent = 'নোটিশ প্রকাশ করুন';
+
+    if (error) {
+      alert('নোটিশ প্রকাশে ত্রুটি: ' + error.message);
+      return;
+    }
+
+    if (Array.isArray(data) && data[0]) {
+      allNotices = [data[0], ...allNotices.filter(x => x.id !== data[0].id)];
+      renderNoticesUI();
+    }
+
     await createAppNotification({ recipientRole: 'user', recipientUserId: null, title: `নতুন নোটিশ: ${titleVal}`, message: bodyVal.slice(0, 90), type: 'notice', targetTab: 'noticeTab' });
-    e.target.reset(); document.getElementById('noticeDate').value = new Date().toISOString().split('T')[0]; loadNotices();
+    e.target.reset();
+    document.getElementById('noticeDate').value = new Date().toISOString().split('T')[0];
+    alert('নোটিশ সফলভাবে প্রকাশিত হয়েছে!');
+    await loadNotices();
   });
+
+  function renderNoticesUI() {
+    const dashCount = document.getElementById('dashTotalNotices');
+    const dashLatest = document.getElementById('dashLatestNotice');
+    const dashContainer = document.getElementById('dashNoticeListContainer');
+    const noticeContainer = document.getElementById('noticeListContainer');
+
+    if (dashCount) dashCount.textContent = `${toBnNum(allNotices.length)}টি`;
+    if (dashLatest) dashLatest.textContent = `সর্বশেষ: ${allNotices[0]?.title || '-'}`;
+
+    if (dashContainer) {
+      dashContainer.innerHTML = allNotices.slice(0, 3).map(n => `
+        <div class="notice-card dash-notice">
+          <strong>${n.title}</strong> <small>(${n.notice_date || '-'})</small>
+          <p style="margin:6px 0 0;">${n.body}</p>
+        </div>
+      `).join('') || '<p style="color:#6b7280;">কোনো নোটিশ নেই।</p>';
+    }
+
+    const isAdmin = currentUserRole === 'admin';
+    if (noticeContainer) {
+      noticeContainer.innerHTML = allNotices.length ? allNotices.map(n => `
+        <div class="notice-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>${n.title} <small>(${n.notice_date || '-'})</small></strong>
+            ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('notices', ${n.id}, loadNotices)">মুছুন</button>` : ''}
+          </div>
+          <p style="margin:6px 0 0;">${n.body}</p>
+        </div>
+      `).join('') : '<p style="color:#6b7280; margin-top:14px;">কোনো নোটিশ প্রকাশিত হয়নি।</p>';
+    }
+  }
 
   async function loadNotices() {
     if (!sb) return;
-    const { data } = await sb.from('notices').select('*').order('id', { ascending: false });
+    const { data, error } = await sb.from('notices').select('*').order('id', { ascending: false });
+    if (error) { console.error('loadNotices error:', error); return; }
     allNotices = data || [];
-    document.getElementById('dashTotalNotices').textContent = `${toBnNum(allNotices.length)}টি`;
-    document.getElementById('dashLatestNotice').textContent = `সর্বশেষ: ${allNotices[0]?.title || '-'}`;
-    document.getElementById('dashNoticeListContainer').innerHTML = allNotices.slice(0, 3).map(n => `<div class="notice-card dash-notice"><strong>${n.title}</strong> <small>(${n.notice_date})</small><p style="margin:6px 0 0;">${n.body}</p></div>`).join('') || '<p style="color:#6b7280;">কোনো নোটিশ নেই।</p>';
-    const isAdmin = currentUserRole === 'admin';
-    document.getElementById('noticeListContainer').innerHTML = allNotices.map(n => `<div class="notice-card"><div style="display:flex; justify-content:space-between;"><strong>${n.title} <small>(${n.notice_date})</small></strong>${isAdmin ? `<button class="btn btn-sm btn-danger" onclick="deleteRecord('notices', ${n.id}, loadNotices)">মুছুন</button>` : ''}</div><p style="margin:6px 0 0;">${n.body}</p></div>`).join('');
+    renderNoticesUI();
   }
 
   document.getElementById('homeworkForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!sb || currentUserRole !== 'admin') return;
-    await sb.from('homeworks').insert([{ class_name: document.getElementById('hwClass').value, subject_name: document.getElementById('hwSubject').value, due_date: document.getElementById('hwDueDate').value, description: document.getElementById('hwDescription').value }]);
-    e.target.reset(); loadHomeworks();
+    const { error } = await sb.from('homeworks').insert([{ class_name: document.getElementById('hwClass').value, subject_name: document.getElementById('hwSubject').value, due_date: document.getElementById('hwDueDate').value, description: document.getElementById('hwDescription').value }]).select();
+    if (error) { alert('হোমওয়ার্ক সংরক্ষণ ত্রুটি: ' + error.message); return; }
+    e.target.reset();
+    await loadHomeworks();
   });
 
   async function loadHomeworks() {
     if (!sb) return;
-    const { data } = await sb.from('homeworks').select('*').order('id', { ascending: false });
+    const { data, error } = await sb.from('homeworks').select('*').order('id', { ascending: false });
+    if (error) { console.error('loadHomeworks error:', error); return; }
+    allHomeworks = data || [];
     const isAdmin = currentUserRole === 'admin';
-    document.getElementById('homeworkTableBody').innerHTML = (data || []).map(h => `<tr><td>${h.class_name}</td><td>${h.subject_name}</td><td>${h.description}</td><td>${h.due_date}</td>${isAdmin ? `<td><button class="btn btn-sm btn-danger" onclick="deleteRecord('homeworks', ${h.id}, loadHomeworks)">ডিলিট</button></td>` : ''}</tr>`).join('');
+    document.getElementById('homeworkTableBody').innerHTML = allHomeworks.length ? allHomeworks.map(h => `<tr><td>${h.class_name}</td><td>${h.subject_name}</td><td>${h.description}</td><td>${h.due_date}</td>${isAdmin ? `<td><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('homeworks', ${h.id}, loadHomeworks)">ডিলিট</button></td>` : ''}</tr>`).join('') : '<tr><td colspan="5" style="text-align:center; color:#6b7280;">কোনো হোমওয়ার্ক পাওয়া যায়নি</td></tr>';
   }
 
   document.getElementById('staffForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!sb || currentUserRole !== 'admin') return;
-    const photoUrl = await uploadFile(document.getElementById('staffPhoto').files[0], 'staff');
-    await sb.from('staff').insert([{ staff_name: document.getElementById('staffName').value, designation: document.getElementById('staffDesignation').value, mobile: document.getElementById('staffMobile').value, qualification: document.getElementById('staffQualification').value, address: document.getElementById('staffAddress').value, photo_url: photoUrl }]);
-    e.target.reset(); resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn'); loadStaff();
+    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন স্টাফ তথ্য যুক্ত করতে পারবেন।'); return; }
+    const btn = document.getElementById('staffSubmitBtn');
+    btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
+
+    const photoFile = document.getElementById('staffPhoto').files[0];
+    const photoUrl = photoFile ? await uploadFile(photoFile, 'staff') : null;
+
+    const payload = {
+      staff_name: document.getElementById('staffName').value.trim(),
+      designation: document.getElementById('staffDesignation').value.trim(),
+      mobile: document.getElementById('staffMobile').value.trim(),
+      qualification: document.getElementById('staffQualification').value.trim(),
+      address: document.getElementById('staffAddress').value.trim(),
+      photo_url: photoUrl
+    };
+
+    const { data, error } = await sb.from('staff').insert([payload]).select();
+    btn.disabled = false; btn.textContent = 'স্টাফ তথ্য সংরক্ষণ করুন';
+
+    if (error) {
+      alert('স্টাফ তথ্য সংরক্ষণে ত্রুটি: ' + error.message);
+      return;
+    }
+
+    if (Array.isArray(data) && data[0]) {
+      allStaff = [data[0], ...allStaff.filter(x => x.id !== data[0].id)];
+      renderStaffTable();
+    }
+    e.target.reset();
+    resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn');
+    alert('স্টাফের তথ্য সফলভাবে সংরক্ষিত হয়েছে!');
+    await loadStaff();
   });
+
+  function renderStaffTable() {
+    const dashStaffEl = document.getElementById('dashTotalStaff');
+    if (dashStaffEl) dashStaffEl.textContent = `${toBnNum(allStaff.length)} জন`;
+
+    const tbody = document.getElementById('staffTableBody');
+    if (!tbody) return;
+    if (!allStaff.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো স্টাফের তথ্য পাওয়া যায়নি</td></tr>';
+      return;
+    }
+    tbody.innerHTML = allStaff.map(st => `
+      <tr>
+        <td><img class="thumb" src="${st.photo_url || ''}" alt=""></td>
+        <td><strong>${st.staff_name}</strong></td>
+        <td>${st.designation}</td>
+        <td>${st.mobile}</td>
+        <td>${st.qualification || '-'}</td>
+        <td>${st.address || '-'}</td>
+        <td><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('staff', ${st.id}, loadStaff)">ডিলিট</button></td>
+      </tr>
+    `).join('');
+  }
 
   async function loadStaff() {
     if (!sb) return;
-    const { data } = await sb.from('staff').select('*').order('id', { ascending: false });
-    const staffList = data || [];
-    document.getElementById('dashTotalStaff').textContent = `${toBnNum(staffList.length)} জন`;
-    document.getElementById('staffTableBody').innerHTML = staffList.map(st => `<tr><td><img class="thumb" src="${st.photo_url || ''}" alt=""></td><td><strong>${st.staff_name}</strong></td><td>${st.designation}</td><td>${st.mobile}</td><td>${st.qualification || '-'}</td><td>${st.address || '-'}</td><td><button class="btn btn-sm btn-danger" onclick="deleteRecord('staff', ${st.id}, loadStaff)">ডিলিট</button></td></tr>`).join('');
+    const { data, error } = await sb.from('staff').select('*').order('id', { ascending: false });
+    if (error) { console.error('loadStaff error:', error); return; }
+    allStaff = data || [];
+    renderStaffTable();
   }
 
   async function deleteRecord(table, id, reloadFn) {
     if (!sb || currentUserRole !== 'admin' || !confirm('মুছে ফেলতে চান?')) return;
-    await sb.from(table).delete().eq('id', id);
-    reloadFn();
+    const { error } = await sb.from(table).delete().eq('id', id);
+    if (error) { alert('মুছে ফেলার ত্রুটি: ' + error.message); return; }
+    if (typeof reloadFn === 'function') await reloadFn();
   }
 
   function printElement(elementId) {
