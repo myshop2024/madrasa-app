@@ -488,43 +488,96 @@
     .list-print-header h3 { margin: 0; color: #000; font-size: 1.35rem; }
     .list-print-header p { margin: 3px 0; font-size: 0.92rem; color: #222; }
 
+    /* প্রশ্নপত্র A4 লেআউট (২৯৭ × ২১০ মিমি — ছোট হলে পাশাপাশি ২টি, বড় হলে ১টি) */
+    .qp-sheet-wrap {
+      margin-top: 16px;
+      overflow-x: auto;
+    }
+    .qp-a4-sheet {
+      width: 297mm;
+      min-height: 210mm;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #000;
+      border: 1px solid #cbd5e1;
+      padding: 8mm;
+      box-sizing: border-box;
+    }
+    .qp-a4-sheet.qp-split-mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8mm;
+      align-items: stretch;
+    }
+    .qp-a4-sheet.qp-single-mode {
+      display: block;
+    }
+    .qp-a4-sheet.qp-split-mode .question-paper-box:first-child {
+      position: relative;
+    }
+    .qp-a4-sheet.qp-split-mode .question-paper-box:first-child::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: -4.2mm;
+      border-right: 1px dashed #666;
+    }
     .question-paper-box {
       border: 1.5px solid #111;
-      padding: 16px 20px;
-      margin-top: 18px;
+      padding: 12px 16px;
       background: #fff;
       color: #000;
-      border-radius: 6px;
+      border-radius: 4px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+    .qp-a4-sheet.qp-split-mode .question-paper-box {
+      padding: 9px 11px;
     }
     .qp-header {
       text-align: center;
       border-bottom: 1.5px solid #111;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
     }
     .qp-header h3 {
       margin: 0;
       font-family: 'Tiro Bangla', 'Hind Siliguri', serif;
-      font-size: 1.38rem;
+      font-size: 1.28rem;
       color: #000;
+      line-height: 1.2;
     }
-    .qp-header p { margin: 2px 0; font-size: 0.9rem; font-weight: 600; }
+    .qp-a4-sheet.qp-split-mode .qp-header h3 {
+      font-size: 1.12rem;
+    }
+    .qp-header p { margin: 2px 0; font-size: 0.86rem; font-weight: 600; }
+    .qp-a4-sheet.qp-split-mode .qp-header p { font-size: 0.78rem; }
     .qp-meta-row {
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.92rem;
+      gap: 8px;
+      font-size: 0.88rem;
       font-weight: 700;
       border-bottom: 1px solid #333;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
+      padding-bottom: 5px;
+      margin-bottom: 9px;
+    }
+    .qp-a4-sheet.qp-split-mode .qp-meta-row {
+      font-size: 0.8rem;
+      margin-bottom: 7px;
     }
     .qp-questions-text {
       white-space: pre-line;
-      font-size: 0.96rem;
-      line-height: 1.7;
+      font-size: 0.94rem;
+      line-height: 1.62;
       color: #000;
+    }
+    .qp-a4-sheet.qp-split-mode .qp-questions-text {
+      font-size: 0.84rem;
+      line-height: 1.5;
     }
 
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
@@ -861,6 +914,25 @@
         padding: 0 !important;
         box-shadow: none !important;
         background: #fff !important;
+      }
+      .print-target.qp-a4-sheet {
+        width: 297mm !important;
+        height: 210mm !important;
+        min-height: 210mm !important;
+        padding: 6mm !important;
+        border: none !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .print-target.qp-a4-sheet.qp-split-mode {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6mm !important;
+        align-items: stretch !important;
+      }
+      .print-target.qp-a4-sheet.qp-split-mode .question-paper-box:first-child::after {
+        right: -3.2mm !important;
       }
       .print-target.print-doc-box {
         width: 100% !important;
@@ -1521,10 +1593,13 @@
 
         <div id="questionPaperPreviewContainer" style="display:none; margin-top:20px;">
           <div class="toolbar-actions no-print">
-            <button type="button" class="btn" style="margin-top:0;" onclick="printElement('questionPaperPreviewArea')">🖨️ প্রশ্নপত্র প্রিন্ট করুন (A4)</button>
-            <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="downloadListPDF('questionPaperPreviewArea', 'পরীক্ষার প্রশ্নপত্র')">📄 প্রশ্নপত্র PDF ডাউনলোড</button>
+            <button type="button" class="btn" style="margin-top:0;" onclick="printQuestionPaperA4()">🖨️ প্রশ্নপত্র প্রিন্ট করুন (A4 ২৯৭×২১০ মিমি)</button>
+            <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="downloadQuestionPaperPDF()">📄 প্রশ্নপত্র PDF ডাউনলোড</button>
+            <span id="qpLayoutModeLabel" style="font-size:0.84rem; font-weight:700; color:#0f5132;"></span>
           </div>
-          <div id="questionPaperPreviewArea" class="question-paper-box"></div>
+          <div class="qp-sheet-wrap">
+            <div id="questionPaperPreviewArea" class="qp-a4-sheet qp-split-mode"></div>
+          </div>
         </div>
       </section>
 
@@ -1747,6 +1822,7 @@
   let currentAuthUserId = null, appInitialized = false, signingUpInProgress = false, notifChannel = null;
   let currentAuthMode = 'admin_login', currentUserRole = 'user';
   let cameraStream = null, activeCameraInputId = null, activeCameraStatusId = null, activeCameraPreviewId = null, activeCameraClearBtnId = null;
+  let currentActiveQuestionPaper = null;
 
   function toBnNum(num) {
     const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -1857,12 +1933,6 @@
           table { width: 100%; border-collapse: collapse; margin-top: 10px; }
           th, td { border: 1px solid #444; padding: 7px 9px; text-align: left; font-size: 0.88rem; }
           th { background: #f1f5f9; }
-          .question-paper-box { border: 1.5px solid #111; padding: 14px 18px; background: #fff; color: #000; }
-          .qp-header { text-align: center; border-bottom: 1.5px solid #111; padding-bottom: 8px; margin-bottom: 10px; }
-          .qp-header h3 { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 1.38rem; color: #000; }
-          .qp-header p { margin: 2px 0; font-size: 0.9rem; font-weight: 600; }
-          .qp-meta-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.92rem; font-weight: 700; border-bottom: 1px solid #333; padding-bottom: 6px; margin-bottom: 12px; }
-          .qp-questions-text { white-space: pre-line; font-size: 0.96rem; line-height: 1.7; color: #000; }
           @page { size: A4 portrait; margin: 0.6in; }
         </style>
       </head>
@@ -3506,26 +3576,128 @@
     `).join('');
   }
 
+  function buildSingleQuestionCardHTML(q) {
+    return `
+      <div class="question-paper-box">
+        <div class="qp-header">
+          <h3>${institutionData.madrasa_name}</h3>
+          <p>${institutionData.madrasa_address}</p>
+          <p style="margin-top:3px; font-size:0.98rem;"><strong>${q.exam_name}</strong></p>
+        </div>
+        <div class="qp-meta-row">
+          <span>শ্রেণি: ${q.class_name}</span>
+          <span>${q.duration_text ? `সময়: ${q.duration_text}` : ''}</span>
+          <span>মোট নম্বর: ${q.total_marks}</span>
+        </div>
+        <div class="qp-questions-text">${q.questions_text}</div>
+      </div>
+    `;
+  }
+
+  function isLargeQuestionPaper(q) {
+    const text = String(q?.questions_text || '');
+    const lines = text.split(/\r?\n/);
+    let visualLines = 0;
+    for (const line of lines) {
+      visualLines += Math.max(1, Math.ceil(line.length / 52));
+    }
+    return visualLines > 21 || text.length > 900;
+  }
+
   function viewQuestionPaper(id) {
     const q = allQuestions.find(x => String(x.id) === String(id));
     if (!q) return;
+    currentActiveQuestionPaper = q;
     const box = document.getElementById('questionPaperPreviewContainer');
     const area = document.getElementById('questionPaperPreviewArea');
-    area.innerHTML = `
-      <div class="qp-header">
-        <h3>${institutionData.madrasa_name}</h3>
-        <p>${institutionData.madrasa_address}</p>
-        <p style="margin-top:4px; font-size:1.05rem;"><strong>${q.exam_name}</strong></p>
-      </div>
-      <div class="qp-meta-row">
-        <span>শ্রেণি: ${q.class_name}</span>
-        <span>${q.duration_text ? `সময়: ${q.duration_text}` : ''}</span>
-        <span>মোট নম্বর: ${q.total_marks}</span>
-      </div>
-      <div class="qp-questions-text">${q.questions_text}</div>
-    `;
+    const modeLabel = document.getElementById('qpLayoutModeLabel');
+    const isLarge = isLargeQuestionPaper(q);
+    const singleCard = buildSingleQuestionCardHTML(q);
+
+    area.classList.remove('qp-split-mode', 'qp-single-mode');
+    if (isLarge) {
+      area.classList.add('qp-single-mode');
+      area.innerHTML = singleCard;
+      if (modeLabel) modeLabel.textContent = 'বড় প্রশ্নপত্র: A4 (২৯৭ × ২১০ মিমি) পেজে ১টি প্রশ্নপত্র';
+    } else {
+      area.classList.add('qp-split-mode');
+      area.innerHTML = singleCard + singleCard;
+      if (modeLabel) modeLabel.textContent = 'ছোট প্রশ্নপত্র: A4 (২৯৭ × ২১০ মিমি) পেজে দুই ভাগে ২টি একই প্রশ্নপত্র';
+    }
+
     box.style.display = 'block';
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function printQuestionPaperA4() {
+    const area = document.getElementById('questionPaperPreviewArea');
+    if (!area || !currentActiveQuestionPaper) return;
+    const styleEl = document.createElement('style');
+    styleEl.id = 'tempLandscapePrintStyle';
+    styleEl.textContent = '@page { size: 297mm 210mm; margin: 0; }';
+    document.head.appendChild(styleEl);
+    area.classList.add('print-target');
+    window.print();
+    area.classList.remove('print-target');
+    styleEl.remove();
+  }
+
+  function downloadQuestionPaperPDF() {
+    const area = document.getElementById('questionPaperPreviewArea');
+    if (!area || !currentActiveQuestionPaper) return;
+    const q = currentActiveQuestionPaper;
+    const isSplit = area.classList.contains('qp-split-mode');
+    const pdfWin = window.open('', '_blank', 'width=1120,height=780');
+    if (!pdfWin) {
+      printQuestionPaperA4();
+      return;
+    }
+    pdfWin.document.open();
+    pdfWin.document.write(`
+      <!DOCTYPE html>
+      <html lang="bn">
+      <head>
+        <meta charset="UTF-8" />
+        <title>${q.exam_name} — ${q.class_name}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+        <style>
+          * { box-sizing: border-box; font-family: 'Noto Sans Bengali', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          body { margin: 0; padding: 0; background: #fff; color: #000; }
+          .qp-a4-sheet {
+            width: 297mm;
+            height: 210mm;
+            padding: 6mm;
+            background: #fff;
+            ${isSplit ? 'display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: stretch;' : 'display: block;'}
+          }
+          .question-paper-box {
+            border: 1.5px solid #111;
+            padding: ${isSplit ? '9px 11px' : '12px 16px'};
+            border-radius: 4px;
+            background: #fff;
+            color: #000;
+            position: relative;
+          }
+          ${isSplit ? `.question-paper-box:first-child::after { content: ''; position: absolute; top: 0; bottom: 0; right: -3.2mm; border-right: 1px dashed #666; }` : ''}
+          .qp-header { text-align: center; border-bottom: 1.5px solid #111; padding-bottom: 6px; margin-bottom: 8px; }
+          .qp-header h3 { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: ${isSplit ? '1.12rem' : '1.28rem'}; color: #000; line-height: 1.2; }
+          .qp-header p { margin: 2px 0; font-size: ${isSplit ? '0.78rem' : '0.86rem'}; font-weight: 600; }
+          .qp-meta-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: ${isSplit ? '0.8rem' : '0.88rem'}; font-weight: 700; border-bottom: 1px solid #333; padding-bottom: 5px; margin-bottom: ${isSplit ? '7px' : '9px'}; }
+          .qp-questions-text { white-space: pre-line; font-size: ${isSplit ? '0.84rem' : '0.94rem'}; line-height: ${isSplit ? '1.5' : '1.62'}; color: #000; }
+          @page { size: 297mm 210mm; margin: 0; }
+        </style>
+      </head>
+      <body>
+        ${area.outerHTML}
+        <script>
+          window.onload = function() {
+            setTimeout(function() { window.print(); }, 250);
+          };
+        <\/script>
+      </body>
+      </html>
+    `);
+    pdfWin.document.close();
   }
 
   async function deleteQuestionPaper(id) {
