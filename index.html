@@ -496,13 +496,14 @@
 
     #cameraVideo { width: 100%; max-height: 320px; background: #000; border-radius: 8px; object-fit: cover; }
 
-    /* ভর্তি ফরম প্রিন্ট ডিজাইন (ছবির আদলে) */
+    /* ভর্তি ফরম প্রিন্ট ডিজাইন (ছবির আদলে ও পুরো পেপারে ফিট) */
     .print-doc-box {
       border: 1.5px solid #111;
-      padding: 12px 16px;
+      padding: 10px 14px;
       margin-top: 8px;
       background: #fff;
       color: #000;
+      width: 100%;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -513,8 +514,8 @@
       gap: 10px;
     }
     .madrasa-form-logo {
-      width: 78px;
-      height: 78px;
+      width: 72px;
+      height: 72px;
       object-fit: contain;
       border: 1.5px solid #111;
       padding: 2px;
@@ -533,16 +534,16 @@
     .madrasa-form-center h2.main-title {
       margin: 0;
       font-family: 'Tiro Bangla', 'Hind Siliguri', 'Noto Sans Bengali', serif;
-      font-size: 1.85rem;
+      font-size: 1.72rem;
       font-weight: 700;
       color: #000;
       border: none;
       padding: 0;
-      line-height: 1.15;
+      line-height: 1.12;
     }
     .madrasa-form-center p.sub-addr {
-      margin: 2px 0 5px;
-      font-size: 0.96rem;
+      margin: 2px 0 4px;
+      font-size: 0.9rem;
       font-weight: 700;
       color: #000;
     }
@@ -550,11 +551,11 @@
       display: inline-block;
       background: #0b0f19;
       color: #fff;
-      padding: 3px 22px;
-      border-radius: 16px;
+      padding: 2px 20px;
+      border-radius: 15px;
       font-weight: 700;
-      font-size: 1.08rem;
-      margin: 2px 0 6px;
+      font-size: 1rem;
+      margin: 2px 0 5px;
     }
     .form-meta-bar {
       display: flex;
@@ -562,18 +563,18 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 700;
-      margin-top: 3px;
+      margin-top: 2px;
     }
     .form-check-box {
       display: inline-block;
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border: 1.5px solid #111;
       text-align: center;
-      line-height: 12px;
-      font-size: 11px;
+      line-height: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       vertical-align: middle;
       margin-right: 3px;
@@ -581,25 +582,25 @@
     }
     .form-fee-box {
       display: inline-block;
-      min-width: 72px;
+      min-width: 68px;
       border: 1.5px solid #111;
-      padding: 0 6px;
-      height: 20px;
-      line-height: 18px;
+      padding: 0 5px;
+      height: 18px;
+      line-height: 16px;
       text-align: center;
       vertical-align: middle;
       background: #fff;
     }
     .form-bismillah-salutation {
       text-align: center;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       font-weight: 700;
-      margin: 5px 0 4px;
+      margin: 4px 0 2px;
       color: #000;
     }
     .form-photo-box {
-      width: 96px;
-      height: 114px;
+      width: 88px;
+      height: 102px;
       border: 1.5px solid #111;
       display: flex;
       align-items: center;
@@ -615,81 +616,81 @@
       color: #fff;
       text-align: center;
       font-weight: 700;
-      padding: 4px 12px;
-      font-size: 0.98rem;
-      margin: 7px 0 6px;
+      padding: 3px 10px;
+      font-size: 0.9rem;
+      margin: 5px 0 4px;
       border-radius: 3px;
     }
     .fill-line {
       border-bottom: 1.2px dotted #222;
-      padding: 0 5px;
+      padding: 0 4px;
       font-weight: 600;
       display: inline-block;
-      min-width: 75px;
+      min-width: 65px;
     }
     .dept-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px 18px;
-      font-size: 0.89rem;
+      gap: 2px 16px;
+      font-size: 0.82rem;
       font-weight: 600;
     }
     .dept-grid-3 {
       display: grid;
-      grid-template-columns: 1.25fr 0.85fr 0.9fr;
-      gap: 4px 12px;
-      font-size: 0.89rem;
+      grid-template-columns: 1.25fr 0.85fr 1fr;
+      gap: 2px 10px;
+      font-size: 0.82rem;
       font-weight: 600;
     }
     .dept-row {
-      margin-bottom: 4px;
-      font-size: 0.89rem;
+      margin-bottom: 2px;
+      font-size: 0.82rem;
       font-weight: 600;
-      line-height: 1.45;
+      line-height: 1.35;
     }
     .oath-row-flex {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 14px;
-      margin: 4px 0 6px;
+      gap: 12px;
+      margin: 3px 0 4px;
     }
     .oath-text-col {
       flex: 1;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .oath-sig-col {
+      width: 165px;
+      flex-shrink: 0;
+      font-size: 0.8rem;
       font-weight: 600;
       line-height: 1.45;
     }
-    .oath-sig-col {
-      width: 175px;
-      flex-shrink: 0;
-      font-size: 0.85rem;
-      font-weight: 600;
-      line-height: 1.65;
-    }
     .talimat-sign-block {
       text-align: right;
-      font-size: 0.86rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      line-height: 1.6;
-      margin-top: 4px;
+      line-height: 1.4;
+      margin-top: 2px;
     }
     .ihtimam-sign-block {
       text-align: right;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      line-height: 1.65;
-      margin: 4px 0 8px;
+      line-height: 1.45;
+      margin: 2px 0 5px;
     }
     .form-footer-note {
       background: #0b0f19;
       color: #fff;
       text-align: center;
       font-weight: 700;
-      padding: 5px 10px;
-      font-size: 0.92rem;
+      padding: 4px 10px;
+      font-size: 0.85rem;
       border-radius: 3px;
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
     /* আইডি কার্ড ডিজাইন (ছবির টেমপ্লেটের আদলে) */
@@ -776,6 +777,16 @@
         padding: 0 !important;
         box-shadow: none !important;
         background: #fff !important;
+      }
+      .print-target.print-doc-box {
+        width: 100% !important;
+        min-height: 10.45in !important;
+        padding: 8px 12px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
       .print-target .list-print-header { display: block !important; }
       .print-target .no-print { display: none !important; }
@@ -1701,30 +1712,30 @@
           table { width: 100%; border-collapse: collapse; margin-top: 10px; }
           th, td { border: 1px solid #444; padding: 7px 9px; text-align: left; font-size: 0.88rem; }
           th { background: #f1f5f9; }
-          .print-doc-box { border: 1.5px solid #111; padding: 12px 16px; background: #fff; color: #000; }
+          .print-doc-box { border: 1.5px solid #111; padding: 8px 12px; background: #fff; color: #000; width: 100%; min-height: 10.45in; display: flex; flex-direction: column; justify-content: space-between; page-break-inside: avoid; break-inside: avoid; }
           .madrasa-form-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-          .madrasa-form-logo { width: 78px; height: 78px; object-fit: contain; border: 1.5px solid #111; padding: 2px; background: #fff; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+          .madrasa-form-logo { width: 72px; height: 72px; object-fit: contain; border: 1.5px solid #111; padding: 2px; background: #fff; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
           .madrasa-form-center { text-align: center; flex: 1; }
-          .madrasa-form-center h2.main-title { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 1.85rem; font-weight: 700; color: #000; line-height: 1.15; }
-          .madrasa-form-center p.sub-addr { margin: 2px 0 5px; font-size: 0.96rem; font-weight: 700; color: #000; }
-          .form-badge-title { display: inline-block; background: #0b0f19; color: #fff; padding: 3px 22px; border-radius: 16px; font-weight: 700; font-size: 1.08rem; margin: 2px 0 6px; }
-          .form-meta-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: 0.9rem; font-weight: 700; margin-top: 3px; }
-          .form-check-box { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #111; text-align: center; line-height: 12px; font-size: 11px; font-weight: 700; vertical-align: middle; margin-right: 3px; background: #fff; }
-          .form-fee-box { display: inline-block; min-width: 72px; border: 1.5px solid #111; padding: 0 6px; height: 20px; line-height: 18px; text-align: center; vertical-align: middle; background: #fff; }
-          .form-bismillah-salutation { text-align: center; font-size: 0.95rem; font-weight: 700; margin: 5px 0 4px; color: #000; }
-          .form-photo-box { width: 96px; height: 114px; border: 1.5px solid #111; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; background: #fff; }
+          .madrasa-form-center h2.main-title { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 1.72rem; font-weight: 700; color: #000; line-height: 1.12; }
+          .madrasa-form-center p.sub-addr { margin: 2px 0 4px; font-size: 0.9rem; font-weight: 700; color: #000; }
+          .form-badge-title { display: inline-block; background: #0b0f19; color: #fff; padding: 2px 20px; border-radius: 15px; font-weight: 700; font-size: 1rem; margin: 2px 0 5px; }
+          .form-meta-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; font-weight: 700; margin-top: 2px; }
+          .form-check-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #111; text-align: center; line-height: 11px; font-size: 10.5px; font-weight: 700; vertical-align: middle; margin-right: 3px; background: #fff; }
+          .form-fee-box { display: inline-block; min-width: 68px; border: 1.5px solid #111; padding: 0 5px; height: 18px; line-height: 16px; text-align: center; vertical-align: middle; background: #fff; }
+          .form-bismillah-salutation { text-align: center; font-size: 0.88rem; font-weight: 700; margin: 4px 0 2px; color: #000; }
+          .form-photo-box { width: 88px; height: 102px; border: 1.5px solid #111; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; background: #fff; }
           .form-photo-box img { width: 100%; height: 100%; object-fit: cover; }
-          .dept-banner { background: #0b0f19; color: #fff; text-align: center; font-weight: 700; padding: 4px 12px; font-size: 0.98rem; margin: 7px 0 6px; border-radius: 3px; }
-          .fill-line { border-bottom: 1.2px dotted #222; padding: 0 5px; font-weight: 600; display: inline-block; min-width: 75px; }
-          .dept-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; font-size: 0.89rem; font-weight: 600; }
-          .dept-grid-3 { display: grid; grid-template-columns: 1.25fr 0.85fr 0.9fr; gap: 4px 12px; font-size: 0.89rem; font-weight: 600; }
-          .dept-row { margin-bottom: 4px; font-size: 0.89rem; font-weight: 600; line-height: 1.45; }
-          .oath-row-flex { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin: 4px 0 6px; }
-          .oath-text-col { flex: 1; font-size: 0.88rem; font-weight: 600; line-height: 1.45; }
-          .oath-sig-col { width: 175px; flex-shrink: 0; font-size: 0.85rem; font-weight: 600; line-height: 1.65; }
-          .talimat-sign-block { text-align: right; font-size: 0.86rem; font-weight: 600; line-height: 1.6; margin-top: 4px; }
-          .ihtimam-sign-block { text-align: right; font-size: 0.88rem; font-weight: 600; line-height: 1.65; margin: 4px 0 8px; }
-          .form-footer-note { background: #0b0f19; color: #fff; text-align: center; font-weight: 700; padding: 5px 10px; font-size: 0.92rem; border-radius: 3px; margin-top: 6px; }
+          .dept-banner { background: #0b0f19; color: #fff; text-align: center; font-weight: 700; padding: 3px 10px; font-size: 0.9rem; margin: 5px 0 4px; border-radius: 3px; }
+          .fill-line { border-bottom: 1.2px dotted #222; padding: 0 4px; font-weight: 600; display: inline-block; min-width: 65px; }
+          .dept-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; font-size: 0.82rem; font-weight: 600; }
+          .dept-grid-3 { display: grid; grid-template-columns: 1.25fr 0.85fr 1fr; gap: 2px 10px; font-size: 0.82rem; font-weight: 600; }
+          .dept-row { margin-bottom: 2px; font-size: 0.82rem; font-weight: 600; line-height: 1.35; }
+          .oath-row-flex { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 3px 0 4px; }
+          .oath-text-col { flex: 1; font-size: 0.82rem; font-weight: 600; line-height: 1.35; }
+          .oath-sig-col { width: 165px; flex-shrink: 0; font-size: 0.8rem; font-weight: 600; line-height: 1.45; }
+          .talimat-sign-block { text-align: right; font-size: 0.8rem; font-weight: 600; line-height: 1.4; margin-top: 2px; }
+          .ihtimam-sign-block { text-align: right; font-size: 0.82rem; font-weight: 600; line-height: 1.45; margin: 2px 0 5px; }
+          .form-footer-note { background: #0b0f19; color: #fff; text-align: center; font-weight: 700; padding: 4px 10px; font-size: 0.85rem; border-radius: 3px; margin-top: 4px; }
           .notice-card { border: 1px solid #cbd5e1; border-left: 4px solid #0f5132; padding: 10px 12px; border-radius: 6px; margin-top: 10px; }
           @page { size: A4 portrait; margin: 0.6in; }
         </style>
@@ -2670,55 +2681,55 @@
           </div>
         </div>
         <div class="oath-sig-col">
-          <div>শিক্ষার্থীর স্বাক্ষর: <span class="fill-line" style="min-width:78px;"></span></div>
-          <div>তারিখ: <span class="fill-line" style="min-width:96px;">${s.application_date || ''}</span></div>
+          <div>শিক্ষার্থীর স্বাক্ষর: <span class="fill-line" style="min-width:74px;"></span></div>
+          <div>তারিখ: <span class="fill-line" style="min-width:92px;">${s.application_date || ''}</span></div>
         </div>
       </div>
 
       <div class="dept-banner">শিক্ষার্থীর পূরণের জন্য</div>
-      <div class="dept-row">শিক্ষার্থীর নাম : <span class="fill-line" style="min-width:260px;">${s.student_name || ''}</span></div>
+      <div class="dept-row">শিক্ষার্থীর নাম : <span class="fill-line" style="min-width:250px;">${s.student_name || ''}</span></div>
       <div class="dept-grid-2">
-        <div>পিতার নাম : <span class="fill-line" style="min-width:170px;">${s.father_name || ''}</span></div>
-        <div>গ্রাম: <span class="fill-line" style="min-width:170px;">${s.village || ''}</span></div>
-        <div>ডাকঘর : <span class="fill-line" style="min-width:175px;">${s.post_office || ''}</span></div>
-        <div>ইউনিয়ন: <span class="fill-line" style="min-width:162px;">${s.union_name || ''}</span></div>
-        <div>উপজেলা : <span class="fill-line" style="min-width:170px;">${s.upazila || ''}</span></div>
-        <div>জেলা : <span class="fill-line" style="min-width:176px;">${s.district || upazilaDistrict || ''}</span></div>
+        <div>পিতার নাম : <span class="fill-line" style="min-width:165px;">${s.father_name || ''}</span></div>
+        <div>গ্রাম: <span class="fill-line" style="min-width:165px;">${s.village || ''}</span></div>
+        <div>ডাকঘর : <span class="fill-line" style="min-width:170px;">${s.post_office || ''}</span></div>
+        <div>ইউনিয়ন: <span class="fill-line" style="min-width:158px;">${s.union_name || ''}</span></div>
+        <div>উপজেলা : <span class="fill-line" style="min-width:165px;">${s.upazila || ''}</span></div>
+        <div>জেলা : <span class="fill-line" style="min-width:170px;">${s.district || upazilaDistrict || ''}</span></div>
       </div>
-      <div class="dept-row">জন্ম তারিখ (জন্মনিবন্ধন অনুযায়ী) : <span class="fill-line" style="min-width:190px;">${s.dob || ''}</span></div>
+      <div class="dept-row">জন্ম তারিখ (জন্মনিবন্ধন অনুযায়ী) : <span class="fill-line" style="min-width:180px;">${s.dob || ''}</span></div>
       <div class="dept-grid-2">
-        <div>অভিভাবকের নাম : <span class="fill-line" style="min-width:140px;">${s.guardian_name || ''}</span></div>
-        <div>মোবাইল নং : <span class="fill-line" style="min-width:155px;">${s.guardian_mobile || ''}</span></div>
+        <div>অভিভাবকের নাম : <span class="fill-line" style="min-width:135px;">${s.guardian_name || ''}</span></div>
+        <div>মোবাইল নং : <span class="fill-line" style="min-width:150px;">${s.guardian_mobile || ''}</span></div>
       </div>
-      <div class="dept-row">অভিভাবকের পূর্ণ ঠিকানা : <span class="fill-line" style="min-width:235px;">${s.guardian_address || ''}</span></div>
-      <div class="dept-row">অভিভাবকের সাথে সম্পর্ক : <span class="fill-line" style="min-width:225px;">${s.guardian_relation || ''}</span></div>
+      <div class="dept-row">অভিভাবকের পূর্ণ ঠিকানা : <span class="fill-line" style="min-width:225px;">${s.guardian_address || ''}</span></div>
+      <div class="dept-row">অভিভাবকের সাথে সম্পর্ক : <span class="fill-line" style="min-width:215px;">${s.guardian_relation || ''}</span></div>
       <div class="dept-grid-2">
-        <div>কোন শ্রেণীতে পড়েছে : <span class="fill-line" style="min-width:130px;">${s.previous_class || ''}</span></div>
-        <div>কোন শ্রেণিতে পড়তে ইচ্ছুক : <span class="fill-line" style="min-width:115px;">${s.admission_class || ''}</span></div>
+        <div>কোন শ্রেণীতে পড়েছে : <span class="fill-line" style="min-width:125px;">${s.previous_class || ''}</span></div>
+        <div>কোন শ্রেণিতে পড়তে ইচ্ছুক : <span class="fill-line" style="min-width:110px;">${s.admission_class || ''}</span></div>
       </div>
-      <div class="dept-row">পূর্ববর্তী প্রতিষ্ঠানের নাম (নতুনের ক্ষেত্রে) : <span class="fill-line" style="min-width:185px;">${s.previous_madrasa || ''}</span></div>
+      <div class="dept-row">পূর্ববর্তী প্রতিষ্ঠানের নাম (নতুনের ক্ষেত্রে) : <span class="fill-line" style="min-width:175px;">${s.previous_madrasa || ''}</span></div>
 
       <div class="dept-banner">তা'লিমাত বিভাগের ব্যবহারের জন্য</div>
-      <div class="dept-row">পরীক্ষক (নতুনের জন্য) : <span class="fill-line" style="min-width:240px;">${s.examiner_name || ''}</span></div>
+      <div class="dept-row">পরীক্ষক (নতুনের জন্য) : <span class="fill-line" style="min-width:230px;">${s.examiner_name || ''}</span></div>
       <div class="dept-grid-2">
-        <div>প্রাপ্ত নম্বর : <span class="fill-line" style="min-width:115px;">${s.obtained_marks || ''}</span></div>
-        <div>পরীক্ষকের স্বাক্ষর ও তারিখ : <span class="fill-line" style="min-width:120px;">${s.examiner_sig_date || ''}</span></div>
+        <div>প্রাপ্ত নম্বর : <span class="fill-line" style="min-width:110px;">${s.obtained_marks || ''}</span></div>
+        <div>পরীক্ষকের স্বাক্ষর ও তারিখ : <span class="fill-line" style="min-width:115px;">${s.examiner_sig_date || ''}</span></div>
       </div>
       <div class="dept-grid-3">
-        <div>বার্ষিক পরীক্ষার ফলাফল (পুরাতনের জন্য) : <span class="fill-line" style="min-width:70px;">${s.annual_result || ''}</span></div>
-        <div>মোট মার্ক : <span class="fill-line" style="min-width:55px;">${s.total_mark || ''}</span></div>
-        <div>গড় : <span class="fill-line" style="min-width:45px;">${s.average_mark || ''}</span> &nbsp; বিভাগ : <span class="fill-line" style="min-width:45px;">${s.division_name || ''}</span></div>
+        <div>বার্ষিক পরীক্ষার ফলাফল (পুরাতনের জন্য) : <span class="fill-line" style="min-width:65px;">${s.annual_result || ''}</span></div>
+        <div>মোট মার্ক : <span class="fill-line" style="min-width:50px;">${s.total_mark || ''}</span></div>
+        <div>গড় : <span class="fill-line" style="min-width:42px;">${s.average_mark || ''}</span> &nbsp; বিভাগ : <span class="fill-line" style="min-width:42px;">${s.division_name || ''}</span></div>
       </div>
-      <div class="dept-row">নাযিমে তা'লিমাতের সিদ্ধান্ত : <span class="fill-line" style="min-width:235px;">${s.nazim_decision || ''}</span></div>
+      <div class="dept-row">নাযিমে তা'লিমাতের সিদ্ধান্ত : <span class="fill-line" style="min-width:225px;">${s.nazim_decision || ''}</span></div>
       <div class="talimat-sign-block">
-        <div>স্বাক্ষর: <span class="fill-line" style="min-width:110px;"></span></div>
-        <div>তারিখ: <span class="fill-line" style="min-width:110px;">${s.nazim_date || ''}</span></div>
+        <div>স্বাক্ষর: <span class="fill-line" style="min-width:105px;"></span></div>
+        <div>তারিখ: <span class="fill-line" style="min-width:105px;">${s.nazim_date || ''}</span></div>
       </div>
 
       <div class="dept-banner">ইহতেমাম বিভাগের ব্যবহারের জন্য</div>
       <div class="ihtimam-sign-block">
-        <div>পরিচালকের স্বাক্ষর: <span class="fill-line" style="min-width:115px;"></span></div>
-        <div>তারিখ: <span class="fill-line" style="min-width:115px;">${s.ihtimam_date || ''}</span></div>
+        <div>পরিচালকের স্বাক্ষর: <span class="fill-line" style="min-width:110px;"></span></div>
+        <div>তারিখ: <span class="fill-line" style="min-width:110px;">${s.ihtimam_date || ''}</span></div>
       </div>
 
       <div class="form-footer-note">বি: দ্র: ফরমের সাথে জন্মনিবন্ধনের ফটোকপি ও ১কপি ছবি জমা দিতে হবে।</div>
