@@ -329,7 +329,7 @@
 
     /* ======================================================
        পোর্ট্রেট আইডি কার্ড ডিজাইন: ২.১২৫ ইঞ্চি × ৩.৩৭৫ ইঞ্চি
-       উপরে লোগো -> সঠিক আরবি, বড় বাংলা ও ইংরেজি নাম
+       উপরে ক্যালিগ্রাফিক আরবি শিরোনাম, বড় বাংলা ও ইংরেজি নাম
        তার নিচে ও ছবির একটু উপরে "পরিচয়পত্র"
        ছবির নিচে বাড়তি গ্যাপ দিয়ে শিক্ষার্থীর নাম ও তথ্য
        ====================================================== */
@@ -392,7 +392,7 @@
     /* উপরের ডার্ক টিল ইসলামিক জ্যামিতিক প্যাটার্ন ব্যাকগ্রাউন্ড */
     .id-top-bg {
       position: relative;
-      height: 1.48in;
+      height: 1.50in;
       background:
         radial-gradient(circle at 82% 16%, rgba(255, 255, 255, 0.16) 0%, transparent 55%),
         repeating-linear-gradient(
@@ -410,25 +410,25 @@
           transparent 10px
         ),
         linear-gradient(155deg, #044e5c 0%, #077182 62%, #0a879b 100%);
-      padding: 3.5px 5px 0;
+      padding: 4px 5px 0;
       text-align: center;
       color: #ffffff;
     }
 
-    /* ডান দিকের উঁচু ও বামের ঢেউয়ের ওয়েভ বিভাজক */
+    /* ডান দিকের উঁচু ও বামের ঢেউয়ের ওয়েভ বিভাজক (মূল কার্ডের মতো) */
     .id-wave-cut {
       position: absolute;
-      left: -10%;
-      right: -10%;
-      bottom: -15px;
-      height: 30px;
+      left: -12%;
+      right: -12%;
+      bottom: -16px;
+      height: 32px;
       background: #d8effc;
-      border-top-left-radius: 58% 18px;
-      border-top-right-radius: 42% 28px;
+      border-top-left-radius: 62% 15px;
+      border-top-right-radius: 38% 30px;
       z-index: 1;
     }
 
-    /* লোগো উপরে, ক্যালিগ্রাফিক আরবি শিরোনাম, বড় বাংলা ও ইংরেজি নাম */
+    /* আরবি ক্যালিগ্রাফি, বড় বাংলা ও ইংরেজি নাম */
     .id-header-stack {
       position: relative;
       z-index: 2;
@@ -436,11 +436,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      gap: 1px;
+      gap: 1.5px;
     }
     .id-logo-box {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: #ffffff;
       border: 1.2px solid #f59e0b;
@@ -450,6 +450,7 @@
       overflow: hidden;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
       flex-shrink: 0;
+      margin-bottom: 1px;
     }
     .id-logo-box img {
       width: 100%;
@@ -458,11 +459,11 @@
     }
     .id-name-ar {
       font-family: 'Aref Ruqaa', serif;
-      font-size: 10.2px;
+      font-size: 11.4px;
       font-weight: 700;
       color: #fff3b0;
-      line-height: 1.08;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      line-height: 1.06;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.48);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -471,12 +472,12 @@
     .id-name-bn {
       margin: 0;
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-      font-size: 10.2px;
+      font-size: 10.6px;
       font-weight: 700;
       color: #ffffff;
       line-height: 1.08;
       letter-spacing: 0.04px;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38);
       max-width: 100%;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -485,11 +486,11 @@
     }
     .id-name-en {
       font-family: 'Poppins', 'Noto Sans Bengali', sans-serif;
-      font-size: 6.5px;
+      font-size: 6.4px;
       font-weight: 700;
       color: #fef08a;
       line-height: 1.08;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.25px;
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
@@ -502,7 +503,7 @@
       position: relative;
       z-index: 3;
       text-align: center;
-      margin-top: -0.55in;
+      margin-top: -0.56in;
       margin-bottom: 2px;
     }
     .id-card-badge {
@@ -533,12 +534,12 @@
     }
     .id-avatar-arc {
       position: absolute;
-      inset: -3.5px;
+      inset: -3.8px;
       border-radius: 50%;
-      border: 3.8px solid #f59e0b;
+      border: 4px solid #f59e0b;
       border-bottom-color: transparent;
       border-right-color: transparent;
-      transform: rotate(-35deg);
+      transform: rotate(-38deg);
     }
     .id-photo {
       width: 0.66in;
@@ -564,7 +565,7 @@
     .id-student-name {
       margin: 0 0 5px;
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-      font-size: 12.8px;
+      font-size: 13px;
       font-weight: 700;
       color: #054a58;
       line-height: 1.15;
@@ -1083,7 +1084,7 @@
       <section id="idCardTab" class="section">
         <h2>মাদ্রাসার আইডি কার্ড (২.১২৫ × ৩.৩৭৫ ইঞ্চি — ডাউনলোড ও A4 প্রিন্ট)</h2>
         <div class="info-banner">
-          সঠিক আরবি, বড় বাংলা ও ইংরেজি নামসহ মাদ্রাসার লোগো ও শিক্ষার্থীর তথ্য দিয়ে আইডি কার্ড তৈরি করা হয়েছে। আপনি <strong>একক কার্ড ডাউনলোড</strong>, <strong>A4 পাতায় (বাম পাশের ওপর থেকে পরপর সাজিয়ে) একসাথে ডাউনলোড</strong> অথবা <strong>A4 প্রিন্ট</strong> করতে পারবেন।
+          মূল কার্ডের মতো বড় আরবি ও বাংলা নাম, স্পষ্ট গোল্ডেন আর্ক এবং সাজানো তথ্যের লেআউট ঠিক করা হয়েছে। আপনি <strong>কার্ড ডাউনলোড</strong>, <strong>A4 পেপারে (বাম পাশের ওপর থেকে পরপর সাজিয়ে) একসাথে ডাউনলোড</strong> অথবা <strong>A4 প্রিন্ট</strong> করতে পারবেন।
         </div>
 
         <div class="id-toolbar">
@@ -2693,7 +2694,7 @@
             <circle cx="${cardW / 2}" cy="442" r="99"/>
           </clipPath>
           <clipPath id="logoClip">
-            <circle cx="${cardW / 2}" cy="46" r="24"/>
+            <circle cx="${cardW / 2}" cy="44" r="22"/>
           </clipPath>
         </defs>
 
@@ -2703,35 +2704,35 @@
         <!-- মাঝের ওয়াটারমার্ক -->
         ${logoDataUrl ? `<image href="${logoDataUrl}" x="${cardW / 2 - 165}" y="530" width="330" height="330" opacity="0.12" preserveAspectRatio="xMidYMid meet"/>` : ''}
 
-        <!-- উপরের টিল হেডার -->
-        <path d="M0 28 Q0 0 28 0 L${cardW - 28} 0 Q${cardW} 0 ${cardW} 28 L${cardW} 388 Q${cardW * 0.72} 348 ${cardW * 0.48} 388 Q${cardW * 0.22} 425 0 388 Z" fill="url(#tealGrad)"/>
+        <!-- উপরের টিল হেডার (মূল কার্ডের ওয়েভের মতো বাম নিচু ও ডান উঁচু) -->
+        <path d="M0 28 Q0 0 28 0 L${cardW - 28} 0 Q${cardW} 0 ${cardW} 28 L${cardW} 375 Q${cardW * 0.72} 348 ${cardW * 0.44} 392 Q${cardW * 0.2} 422 0 402 Z" fill="url(#tealGrad)"/>
 
         <!-- লোগো -->
-        ${logoDataUrl ? `<image href="${logoDataUrl}" x="${cardW / 2 - 24}" y="22" width="48" height="48" clip-path="url(#logoClip)"/>` : ''}
+        ${logoDataUrl ? `<image href="${logoDataUrl}" x="${cardW / 2 - 22}" y="22" width="44" height="44" clip-path="url(#logoClip)"/>` : ''}
 
         <!-- আরবি, বাংলা ও ইংরেজি নাম -->
-        <text x="${cardW / 2}" y="98" text-anchor="middle" fill="#fff3b0" font-family="'Aref Ruqaa', serif" font-size="30" font-weight="700">${madrasaAr}</text>
-        <text x="${cardW / 2}" y="135" text-anchor="middle" fill="#ffffff" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="30" font-weight="700">${madrasaBn}</text>
-        <text x="${cardW / 2}" y="162" text-anchor="middle" fill="#fef08a" font-family="'Poppins', sans-serif" font-size="18" font-weight="700">${madrasaEn}</text>
+        <text x="${cardW / 2}" y="98" text-anchor="middle" fill="#fff3b0" font-family="'Aref Ruqaa', serif" font-size="33" font-weight="700">${madrasaAr}</text>
+        <text x="${cardW / 2}" y="136" text-anchor="middle" fill="#ffffff" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="31" font-weight="700">${madrasaBn}</text>
+        <text x="${cardW / 2}" y="163" text-anchor="middle" fill="#fef08a" font-family="'Poppins', sans-serif" font-size="18" font-weight="700">${madrasaEn}</text>
 
         <!-- পরিচয়পত্র ব্যাজ -->
         <rect x="${cardW / 2 - 64}" y="182" width="128" height="30" rx="14" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
         <text x="${cardW / 2}" y="203" text-anchor="middle" fill="#052f38" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="21" font-weight="700">পরিচয়পত্র</text>
 
         <!-- গোল্ডেন আর্ক ও বৃত্তাকার ছবি -->
-        <path d="M ${cardW / 2 - 108} 442 A 108 108 0 0 1 ${cardW / 2 + 65} 342" fill="none" stroke="#f59e0b" stroke-width="11" stroke-linecap="round"/>
+        <path d="M ${cardW / 2 - 110} 442 A 110 110 0 0 1 ${cardW / 2 + 66} 340" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round"/>
         <circle cx="${cardW / 2}" cy="442" r="102" fill="#ffffff" stroke="#08788a" stroke-width="6"/>
         ${photoDataUrl ? `<image href="${photoDataUrl}" x="${cardW / 2 - 99}" y="343" width="198" height="198" clip-path="url(#photoClip)" preserveAspectRatio="xMidYMid cover"/>` : ''}
 
         <!-- শিক্ষার্থীর নাম ও তথ্য -->
-        <text x="${cardW / 2}" y="596" text-anchor="middle" fill="#054a58" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="38" font-weight="700">${studentName}</text>
+        <text x="${cardW / 2}" y="598" text-anchor="middle" fill="#054a58" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="38" font-weight="700">${studentName}</text>
 
         <g font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="27" font-weight="600" fill="#0f172a">
-          <text x="34" y="646">পিতা</text><text x="195" y="646">:</text><text x="215" y="646">${fatherName}</text>
-          <text x="34" y="688">জামাত</text><text x="195" y="688">:</text><text x="215" y="688">${className}</text>
-          <text x="34" y="730">আইডি নং</text><text x="195" y="730">:</text><text x="215" y="730">${idText}</text>
-          <text x="34" y="772">শিক্ষাবর্ষ</text><text x="195" y="772">:</text><text x="215" y="772">${yearText}</text>
-          <text x="34" y="814">মোবাইল</text><text x="195" y="814">:</text><text x="215" y="814">${mobileText}</text>
+          <text x="34" y="648">পিতা</text><text x="195" y="648">:</text><text x="215" y="648">${fatherName}</text>
+          <text x="34" y="690">জামাত</text><text x="195" y="690">:</text><text x="215" y="690">${className}</text>
+          <text x="34" y="732">আইডি নং</text><text x="195" y="732">:</text><text x="215" y="732">${idText}</text>
+          <text x="34" y="774">শিক্ষাবর্ষ</text><text x="195" y="774">:</text><text x="215" y="774">${yearText}</text>
+          <text x="34" y="816">মোবাইল</text><text x="195" y="816">:</text><text x="215" y="816">${mobileText}</text>
         </g>
 
         <!-- নিচের টিল বার -->
@@ -2806,7 +2807,6 @@
     const gapX = 64;
     const gapY = 52;
     const cols = 3;
-    const rows = 3;
 
     const cardImages = [];
     for (const student of approved) {
