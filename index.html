@@ -2822,48 +2822,47 @@
 
   async function ensureImageReadyForCanvas(img) {
     if (!img.src) return;
-    if (img.complete && img.naturalWidth > 0) return;
+    if (img.complete && img.naturalWidth > 0 && img.src.startsWith('data:')) return;
 
     await new Promise(resolve => {
       const finish = () => resolve();
+      if (img.complete && img.naturalWidth > 0) { finish(); return; }
       img.addEventListener('load', finish, { once: true });
-      img.addEventListener('error', () => {
-        if (img.hasAttribute('crossorigin')) {
-          const origSrc = img.src;
-          img.removeAttribute('crossorigin');
-          img.addEventListener('load', finish, { once: true });
-          img.addEventListener('error', finish, { once: true });
-          img.src = '';
-          img.src = origSrc;
-        } else {
-          finish();
-        }
-      }, { once: true });
-      setTimeout(finish, 2500);
+      img.addEventListener('error', finish, { once: true });
+      setTimeout(finish, 2000);
     });
 
-    if (!(img.complete && img.naturalWidth > 0) && img.src && !img.src.startsWith('data:')) {
-      try {
-        const resp = await fetch(img.src, { mode: 'cors' });
-        if (resp.ok) {
-          const blob = await resp.blob();
-          const dataUrl = await new Promise(res => {
-            const r = new FileReader();
-            r.onload = () => res(r.result);
-            r.onerror = () => res('');
-            r.readAsDataURL(blob);
-          });
-          if (dataUrl) {
-            await new Promise(res => {
-              img.removeAttribute('crossorigin');
-              img.onload = res;
-              img.onerror = res;
-              img.src = dataUrl;
-              setTimeout(res, 1500);
-            });
+    if (img.src && !img.src.startsWith('data:')) {
+      const candidates = [
+        img.src,
+        `https://images.weserv.nl/?url=${encodeURIComponent(img.src.replace(/^https?:\/\//i, ''))}&output=jpg`
+      ];
+      for (const candidateUrl of candidates) {
+        try {
+          const resp = await fetch(candidateUrl, { mode: 'cors' });
+          if (resp.ok) {
+            const blob = await resp.blob();
+            if (blob && blob.size > 0) {
+              const dataUrl = await new Promise(res => {
+                const r = new FileReader();
+                r.onload = () => res(r.result);
+                r.onerror = () => res('');
+                r.readAsDataURL(blob);
+              });
+              if (dataUrl) {
+                await new Promise(res => {
+                  img.removeAttribute('crossorigin');
+                  img.onload = res;
+                  img.onerror = res;
+                  img.src = dataUrl;
+                  setTimeout(res, 1500);
+                });
+                if (img.complete && img.naturalWidth > 0) break;
+              }
+            }
           }
-        }
-      } catch (_err) {}
+        } catch (_err) {}
+      }
     }
   }
 
@@ -2899,7 +2898,7 @@
       scale: 3,
       useCORS: true,
       allowTaint: true,
-      backgroundColor: '#ffffff'
+      backgroundColor: '#d8f0fc'
     });
     triggerJpgBlobDownload(canvas, filename);
   }
@@ -2910,17 +2909,10 @@
     const s = approved.find(x => x.id === selectedId);
     if (!s) { alert('কোনো শিক্ষার্থী নির্বাচন করা হয়নি।'); return; }
 
-    const tempHolder = document.createElement('div');
-    tempHolder.style.position = 'fixed';
-    tempHolder.style.left = '-9999px';
-    tempHolder.style.top = '0';
-    tempHolder.innerHTML = `<div class="id-card" id="tempSingleIdCard">${buildPortraitIdCardHTML(s)}</div>`;
-    document.body.appendChild(tempHolder);
-
-    const cardNode = document.getElementById('tempSingleIdCard');
+    generateIdCard();
+    const previewCard = document.getElementById('idCardPrintArea');
     const safeName = String(s.student_name || 'Student').replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_');
-    await renderElementToJpgDownload(cardNode, `ID_Card_${s.id}_${safeName}.jpg`);
-    document.body.removeChild(tempHolder);
+    await renderElementToJpgDownload(previewCard, `ID_Card_${s.id}_${safeName}.jpg`);
   }
 
   async function downloadAllIdCards() {
@@ -2928,26 +2920,23 @@
     const approved = allStudents.filter(s => (s.application_status !== 'pending' && s.application_status !== 'rejected') && (cls === 'ALL' || s.admission_class === cls));
     if (!approved.length) { alert('কোনো শিক্ষার্থী পাওয়া যায়নি।'); return; }
 
-    const tempHolder = document.createElement('div');
-    tempHolder.style.position = 'fixed';
-    tempHolder.style.left = '-9999px';
-    tempHolder.style.top = '0';
+    const selectEl = document.getElementById('idCardStudentSelect');
+    const prevSelected = selectEl ? selectEl.value : '';
+    const previewCard = document.getElementById('idCardPrintArea');
 
-    let html = '';
-    for (let i = 0; i < approved.length; i += CARDS_PER_A4_PAGE) {
-      html += `<div class="a4-page-sheet">${approved.slice(i, i + CARDS_PER_A4_PAGE).map(st => `<div class="id-card">${buildPortraitIdCardHTML(st)}</div>`).join('')}</div>`;
-    }
-    tempHolder.innerHTML = html;
-    document.body.appendChild(tempHolder);
-
-    const sheets = Array.from(tempHolder.querySelectorAll('.a4-page-sheet'));
-    for (let idx = 0; idx < sheets.length; idx++) {
-      const pageSuffix = sheets.length > 1 ? `_Page_${idx + 1}` : '';
-      await renderElementToJpgDownload(sheets[idx], `All_ID_Cards_${cls}${pageSuffix}.jpg`);
+    for (let i = 0; i < approved.length; i++) {
+      const st = approved[i];
+      if (selectEl) selectEl.value = st.id;
+      generateIdCard();
+      const safeName = String(st.student_name || 'Student').replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_');
+      await renderElementToJpgDownload(previewCard, `ID_Card_${st.id}_${safeName}.jpg`);
       await new Promise(r => setTimeout(r, 250));
     }
 
-    document.body.removeChild(tempHolder);
+    if (selectEl) {
+      selectEl.value = prevSelected;
+      generateIdCard();
+    }
   }
 
   function printSingleIdCardA4() {
