@@ -496,7 +496,7 @@
 
     #cameraVideo { width: 100%; max-height: 320px; background: #000; border-radius: 8px; object-fit: cover; }
 
-    .print-doc-box { border: 2px solid #111; padding: 20px 24px; margin-top: 10px; background: #fff; color: #111; }
+    .print-doc-box { border: 2px solid #111; padding: 16px 20px; margin-top: 10px; background: #fff; color: #111; }
     .madrasa-form-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: relative; }
     .madrasa-form-logo { width: 68px; height: 68px; object-fit: contain; border: 1px solid #ccc; padding: 2px; }
     .madrasa-form-center { text-align: center; flex: 1; }
@@ -522,48 +522,68 @@
 
     .dept-banner {
       background: #111; color: #fff; text-align: center; font-weight: 700;
-      padding: 4px 10px; font-size: 0.98rem; margin: 10px 0 8px; border-radius: 2px;
+      padding: 4px 10px; font-size: 0.94rem; margin: 8px 0 6px; border-radius: 2px;
     }
     .fill-line { border-bottom: 1px dotted #333; padding: 0 6px; font-weight: 600; }
-    .dept-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 0.9rem; }
-    .dept-row { margin-bottom: 6px; font-size: 0.9rem; }
+    .dept-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 18px; font-size: 0.88rem; }
+    .dept-row { margin-bottom: 5px; font-size: 0.88rem; line-height: 1.45; }
+    .oath-box {
+      border: 1px solid #444; background: #fafafa; padding: 7px 10px;
+      font-size: 0.84rem; line-height: 1.45; border-radius: 4px; margin: 6px 0;
+    }
+    .form-sig-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      margin-top: 14px; padding-top: 10px; font-size: 0.84rem; text-align: center;
+    }
+    .form-sig-line { border-top: 1px solid #333; padding-top: 3px; font-weight: 600; }
 
+    /* আইডি কার্ড ডিজাইন (ছবির টেমপ্লেটের আদলে) */
     .id-toolbar { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
     .id-card-wrapper { display: flex; justify-content: center; margin-top: 16px; padding: 14px; background: #eef2f6; border-radius: 10px; }
     .id-card {
-      position: relative; width: 2.125in; height: 3.375in; border-radius: 10px; overflow: hidden;
-      background: #d8effc; border: 1px solid #7ab2d1; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      position: relative; width: 2.125in; height: 3.375in; border-radius: 12px; overflow: hidden;
+      background: #d8f0fc; border: 1px solid #7ab2d1; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
       display: flex; flex-direction: column; justify-content: space-between; color: #0b3b49;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
     .id-card-watermark {
-      position: absolute; left: 50%; top: 63%; transform: translate(-50%, -50%);
-      width: 1.15in; height: 1.15in; opacity: 0.12; pointer-events: none; z-index: 1;
+      position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%);
+      width: 1.15in; height: 1.15in; opacity: 0.11; pointer-events: none; z-index: 1;
       display: flex; align-items: center; justify-content: center;
     }
     .id-card-watermark img { width: 100%; height: 100%; object-fit: contain; }
     .id-top-bg {
-      position: relative; height: 1.50in;
-      background: linear-gradient(155deg, #044e5c 0%, #077182 62%, #0a879b 100%);
+      position: relative; height: 1.52in;
+      background-color: #066375;
+      background-image:
+        repeating-linear-gradient(60deg, rgba(255,255,255,0.055) 0px, rgba(255,255,255,0.055) 1px, transparent 1px, transparent 10px),
+        repeating-linear-gradient(-60deg, rgba(255,255,255,0.055) 0px, rgba(255,255,255,0.055) 1px, transparent 1px, transparent 10px),
+        linear-gradient(135deg, #044c5b 0%, #077487 58%, #09889c 100%);
       padding: 4px 5px 0; text-align: center; color: #ffffff;
     }
-    .id-wave-cut {
-      position: absolute; left: -12%; right: -12%; bottom: -16px; height: 32px;
-      background: #d8effc; border-top-left-radius: 62% 15px; border-top-right-radius: 38% 30px; z-index: 1;
+    .id-top-diag-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(162deg, transparent 54%, rgba(3, 56, 68, 0.36) 54.4%);
+      pointer-events: none; z-index: 0;
     }
-    .id-header-stack { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1.5px; }
+    .id-wave-cut {
+      position: absolute; left: -10%; right: -10%; bottom: -17px; height: 34px;
+      background: #d8f0fc; border-top-left-radius: 56% 18px; border-top-right-radius: 44% 32px; z-index: 1;
+    }
+    .id-header-stack { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1px; }
     .id-logo-box { width: 15px; height: 15px; border-radius: 50%; background: #ffffff; border: 1.2px solid #f59e0b; overflow: hidden; }
     .id-logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .id-name-ar { font-family: 'Aref Ruqaa', serif; font-size: 11.4px; font-weight: 700; color: #fff3b0; line-height: 1.06; }
-    .id-name-bn { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 10.6px; font-weight: 700; color: #ffffff; line-height: 1.08; }
-    .id-name-en { font-family: 'Poppins', sans-serif; font-size: 6.4px; font-weight: 700; color: #fef08a; line-height: 1.08; }
-    .id-card-title-row { position: relative; z-index: 3; text-align: center; margin-top: -0.56in; margin-bottom: 2px; }
-    .id-card-badge { display: inline-block; background: #f59e0b; color: #052f38; font-size: 7.4px; font-weight: 700; padding: 1px 8px; border-radius: 8px; }
+    .id-name-ar { font-family: 'Aref Ruqaa', serif; font-size: 11px; font-weight: 700; color: #fff3b0; line-height: 1.05; }
+    .id-name-bn { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 10.2px; font-weight: 700; color: #ffffff; line-height: 1.08; }
+    .id-name-en { font-family: 'Poppins', sans-serif; font-size: 6.2px; font-weight: 700; color: #fef08a; line-height: 1.06; }
+    .id-card-title-row { position: relative; z-index: 3; text-align: center; margin-top: -0.58in; margin-bottom: 2px; }
+    .id-card-badge { display: inline-block; background: #f59e0b; color: #052f38; font-size: 7.2px; font-weight: 700; padding: 1px 8px; border-radius: 8px; }
     .id-avatar-wrap { position: relative; z-index: 3; margin: 0 auto; width: 0.72in; height: 0.72in; display: flex; align-items: center; justify-content: center; }
-    .id-avatar-arc { position: absolute; inset: -3.8px; border-radius: 50%; border: 4px solid #f59e0b; border-bottom-color: transparent; border-right-color: transparent; transform: rotate(-38deg); }
+    .id-avatar-arc { position: absolute; inset: -4px; border-radius: 50%; border: 4px solid #f59e0b; border-bottom-color: transparent; border-right-color: transparent; transform: rotate(-38deg); }
     .id-photo { width: 0.66in; height: 0.66in; border-radius: 50%; object-fit: cover; border: 2px solid #08788a; background: #ffffff; }
     .id-body { position: relative; z-index: 3; padding: 7px 9px 1px; text-align: center; flex: 1; display: flex; flex-direction: column; }
-    .id-student-name { margin: 0 0 3px; font-size: 12.6px; font-weight: 700; color: #054a58; }
-    .id-details { text-align: left; font-size: 8.8px; font-weight: 600; line-height: 1.22; color: #0f172a; }
+    .id-student-name { margin: 0 0 3px; font-size: 12.2px; font-weight: 700; color: #054a58; }
+    .id-details { text-align: left; font-size: 8.6px; font-weight: 600; line-height: 1.22; color: #0f172a; }
     .id-info-row { display: flex; align-items: baseline; margin-bottom: 0.6px; }
     .id-info-label { width: 50px; flex-shrink: 0; }
     .id-info-colon { width: 6px; flex-shrink: 0; font-weight: 700; }
@@ -571,18 +591,19 @@
     .id-sig-footer { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; padding: 0 9px 1px; margin-top: auto; }
     .id-muhtamim-sig-img { max-height: 14px; max-width: 56px; object-fit: contain; }
     .id-muhtamim-sig-line { font-size: 6.4px; font-weight: 700; color: #054a58; border-top: 0.8px solid #054a58; padding-top: 0.5px; }
-    .id-bottom-area { position: relative; z-index: 3; height: 12px; }
-    .id-bottom-bar { position: relative; height: 10px; background: linear-gradient(90deg, #065a69 0%, #0b8396 100%); border-top-left-radius: 12px; margin-left: 34px; margin-top: 2px; }
-    .id-bottom-left-accent { position: absolute; left: -34px; bottom: 0; width: 26px; height: 10px; background: #17b8d4; border-top-right-radius: 10px; }
-    .id-leaf-cluster { position: absolute; right: 4px; bottom: 1px; font-size: 12px; line-height: 1; }
+    .id-bottom-area { position: relative; z-index: 3; height: 13px; }
+    .id-bottom-bar { position: relative; height: 11px; background: linear-gradient(90deg, #065a69 0%, #0b8396 100%); border-top-left-radius: 14px; margin-left: 36px; margin-top: 2px; }
+    .id-bottom-left-accent { position: absolute; left: -36px; bottom: 0; width: 28px; height: 11px; background: #14bce0; border-top-right-radius: 12px; }
+    .id-leaf-cluster { position: absolute; right: 4px; bottom: 1px; font-size: 12.5px; line-height: 1; }
 
     #batchIdCardContainer { display: none; margin-top: 20px; }
     .a4-page-sheet {
-      width: 210mm; min-height: 297mm; margin: 0 auto 18px; background: #ffffff;
-      border: 1px solid #cbd5e1; padding: 6mm 6.5mm; display: grid;
+      width: 100%; max-width: 198mm; min-height: 285mm; margin: 0 auto 14px; background: #ffffff;
+      border: 1px solid #cbd5e1; padding: 4mm; display: grid;
       grid-template-columns: repeat(3, 2.125in); grid-template-rows: repeat(3, 3.375in); gap: 4mm 5.5mm;
+      justify-content: center;
     }
-    .a4-page-sheet.single-card-sheet { display: flex; align-items: flex-start; justify-content: flex-start; padding: 8mm; }
+    .a4-page-sheet.single-card-sheet { display: flex; align-items: flex-start; justify-content: flex-start; padding: 6mm; }
 
     .notice-card { border-left: 4px solid var(--primary); background: #f8fafc; padding: 12px 15px; border-radius: 6px; margin-top: 12px; border: 1px solid #e2e8f0; border-left-width: 4px; }
     .notice-card.dash-notice { border-left-color: var(--purple); background: #faf5ff; border-color: #ede9fe; border-left-width: 4px; }
@@ -590,10 +611,20 @@
     @media print {
       body * { visibility: hidden; }
       .print-target, .print-target * { visibility: visible; }
-      .print-target { position: absolute; left: 0; top: 0; width: 100%; margin: 0; box-shadow: none; background: #fff; }
+      .print-target {
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+      }
       .print-target .list-print-header { display: block !important; }
       .print-target .no-print { display: none !important; }
-      @page { size: A4 portrait; margin: 8mm; }
+      @page { size: A4 portrait; margin: 0.6in; }
     }
   </style>
 </head>
@@ -888,6 +919,7 @@
           <h2 style="margin:0; flex:1;">আমার আবেদন</h2>
           <div class="toolbar-actions no-print">
             <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('myApplicationsPrintArea', 'আমার ভর্তি আবেদনসমূহ')">🖨️ প্রিন্ট (A4)</button>
+            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('myApplicationsPrintArea', 'আমার ভর্তি আবেদনসমূহ')">📄 PDF ডাউনলোড</button>
             <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadMyApplicationsCSV()">⬇️ ডাউনলোড (CSV)</button>
           </div>
         </div>
@@ -923,6 +955,7 @@
           </select>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="loadStudents()">রিফ্রেশ</button>
           <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('adminApplicationsPrintArea', 'ভর্তি আবেদন তালিকা')">🖨️ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('adminApplicationsPrintArea', 'ভর্তি আবেদন তালিকা')">📄 PDF ডাউনলোড</button>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadAdminApplicationsCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
         <div id="adminApplicationsPrintArea" style="overflow-x:auto;">
@@ -952,6 +985,7 @@
           <select id="filterClass" class="class-filter-select" onchange="renderStudentTable()"></select>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="loadStudents()">রিফ্রেশ</button>
           <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printStudentList()">🖨️ তালিকা প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadStudentListPDF()">📄 PDF ডাউনলোড</button>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadStudentsCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
         <div id="studentListPrintArea" style="overflow-x:auto; margin-top:12px;">
@@ -1014,6 +1048,7 @@
           <h3>প্রকাশিত রেজাল্ট তালিকা</h3>
           <div class="toolbar-actions no-print">
             <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('resultListPrintArea', 'প্রকাশিত পরীক্ষার রেজাল্ট তালিকা')">🖨️ প্রিন্ট (A4)</button>
+            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('resultListPrintArea', 'প্রকাশিত পরীক্ষার রেজাল্ট তালিকা')">📄 PDF ডাউনলোড</button>
             <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadResultsCSV()">⬇️ ডাউনলোড (CSV)</button>
           </div>
         </div>
@@ -1030,6 +1065,7 @@
         </div>
         <div id="marksheetPrintContainer" style="display:none; margin-top:20px;">
           <button class="btn" onclick="printElement('marksheetPrintArea')">মার্কশিট প্রিন্ট করুন (A4)</button>
+          <button class="btn btn-outline" onclick="downloadListPDF('marksheetPrintArea', 'পরীক্ষার মার্কশিট')">📄 PDF ডাউনলোড</button>
           <div id="marksheetPrintArea" class="print-doc-box"></div>
         </div>
       </section>
@@ -1064,6 +1100,7 @@
             <label style="margin:0;">শ্রেণি নির্বাচন:</label>
             <select id="filterFeeClass" class="class-filter-select" onchange="renderFeesTable()"></select>
             <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printFeeList()">🖨️ প্রিন্ট (A4)</button>
+            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadFeeListPDF()">📄 PDF ডাউনলোড</button>
             <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadFeesCSV()">⬇️ ডাউনলোড (CSV)</button>
             <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadClassFeeSummaryCSV()">📊 শ্রেণি সারসংক্ষেপ CSV</button>
           </div>
@@ -1105,6 +1142,7 @@
           <label style="margin:0;">শ্রেণি অনুযায়ী রুটিন দেখুন:</label>
           <select id="filterRoutineClass" class="class-filter-select" onchange="renderRoutineTable()"></select>
           <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('routineListPrintArea', 'ক্লাস রুটিন তালিকা')">🖨️ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('routineListPrintArea', 'ক্লাস রুটিন তালিকা')">📄 PDF ডাউনলোড</button>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadRoutinesCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
         <div id="routineListPrintArea" style="overflow-x:auto;">
@@ -1135,6 +1173,7 @@
         </form>
         <div class="toolbar-actions no-print" style="margin-top:14px;">
           <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('noticeListPrintArea', 'মাদ্রাসার নোটিশ তালিকা')">🖨️ নোটিশ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('noticeListPrintArea', 'মাদ্রাসার নোটিশ তালিকা')">📄 PDF ডাউনলোড</button>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadNoticesCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
         <div id="noticeListPrintArea">
@@ -1163,6 +1202,7 @@
         </form>
         <div class="toolbar-actions no-print" style="margin-top:16px;">
           <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('homeworkListPrintArea', 'হোমওয়ার্ক ও এসাইনমেন্ট তালিকা')">🖨️ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('homeworkListPrintArea', 'হোমওয়ার্ক ও এসাইনমেন্ট তালিকা')">📄 PDF ডাউনলোড</button>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadHomeworksCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
         <div id="homeworkListPrintArea" style="overflow-x:auto;">
@@ -1205,6 +1245,7 @@
         </form>
         <div class="toolbar-actions no-print" style="margin-top:16px;">
           <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('staffListPrintArea', 'শিক্ষক ও স্টাফদের তালিকা')">🖨️ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('staffListPrintArea', 'শিক্ষক ও স্টাফদের তালিকা')">📄 PDF ডাউনলোড</button>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadStaffCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
         <div id="staffListPrintArea" style="overflow-x:auto;">
@@ -1254,6 +1295,7 @@
           </select>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="loadUsersList()">রিফ্রেশ</button>
           <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('usersListPrintArea', 'ইউজারদের তালিকা')">🖨️ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('usersListPrintArea', 'ইউজারদের তালিকা')">📄 PDF ডাউনলোড</button>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadUsersCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
         <div id="usersListPrintArea" style="overflow-x:auto;">
@@ -1282,6 +1324,7 @@
       <h3 style="margin:0;">শিক্ষার্থীর ভর্তি ফরম</h3>
       <div style="display:flex; gap:8px; align-items:center;">
         <button type="button" class="btn btn-sm" style="margin:0;" onclick="printElement('admissionPrintArea')">🖨️ ফরম প্রিন্ট করুন (A4)</button>
+        <button type="button" class="btn btn-sm btn-outline" style="margin:0;" onclick="downloadListPDF('admissionPrintArea', 'শিক্ষার্থীর ভর্তি ফরম')">📄 PDF ডাউনলোড</button>
         <button type="button" class="close-btn" onclick="closeFormPreviewModal()">&times;</button>
       </div>
     </div>
@@ -1461,6 +1504,95 @@
       if (subEl) subEl.textContent = subtitleText;
     }
     printElement(containerId);
+  }
+
+  function downloadListPDF(containerId, subtitleText) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const madrasaTitle = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
+    const madrasaAddr = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭';
+    const clone = container.cloneNode(true);
+    clone.querySelectorAll('.no-print').forEach(el => el.remove());
+    clone.querySelectorAll('.list-print-header').forEach(el => { el.style.display = 'block'; });
+    clone.querySelectorAll('.madrasa-stylish-name').forEach(el => {
+      el.textContent = madrasaTitle;
+      el.style.background = 'none';
+      el.style.webkitTextFillColor = '#000';
+      el.style.color = '#000';
+    });
+    if (subtitleText) {
+      const subEl = clone.querySelector('.list-print-header p strong');
+      if (subEl) subEl.textContent = subtitleText;
+    }
+
+    const pdfWin = window.open('', '_blank', 'width=900,height=700');
+    if (!pdfWin) {
+      printListSection(containerId, subtitleText);
+      return;
+    }
+    pdfWin.document.open();
+    pdfWin.document.write(`
+      <!DOCTYPE html>
+      <html lang="bn">
+      <head>
+        <meta charset="UTF-8" />
+        <title>${subtitleText || madrasaTitle}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+        <style>
+          * { box-sizing: border-box; font-family: 'Noto Sans Bengali', sans-serif; }
+          body { margin: 0; padding: 0; color: #111; background: #fff; font-size: 0.9rem; }
+          .list-print-header { text-align: center; border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 12px; }
+          .list-print-header h3 { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 1.35rem; color: #000; }
+          .list-print-header p { margin: 3px 0; font-size: 0.9rem; color: #222; }
+          table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+          th, td { border: 1px solid #444; padding: 7px 9px; text-align: left; font-size: 0.88rem; }
+          th { background: #f1f5f9; }
+          .print-doc-box { border: 2px solid #111; padding: 16px 20px; background: #fff; }
+          .madrasa-form-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+          .madrasa-form-logo { width: 64px; height: 64px; object-fit: contain; border: 1px solid #ccc; padding: 2px; }
+          .madrasa-form-center { text-align: center; flex: 1; }
+          .madrasa-form-center h2.main-title { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 1.55rem; font-weight: 700; color: #000; }
+          .madrasa-form-center p.sub-addr { margin: 2px 0 6px; font-size: 0.88rem; font-weight: 600; }
+          .form-badge-title { display: inline-block; background: #111; color: #fff; padding: 3px 16px; border-radius: 14px; font-weight: 700; font-size: 0.96rem; margin: 2px 0 6px; }
+          .form-photo-box { width: 88px; height: 106px; border: 1.5px solid #111; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+          .form-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+          .dept-banner { background: #111; color: #fff; text-align: center; font-weight: 700; padding: 4px 10px; font-size: 0.92rem; margin: 8px 0 6px; border-radius: 2px; }
+          .fill-line { border-bottom: 1px dotted #333; padding: 0 6px; font-weight: 600; }
+          .dept-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 18px; font-size: 0.88rem; }
+          .dept-row { margin-bottom: 5px; font-size: 0.88rem; line-height: 1.45; }
+          .oath-box { border: 1px solid #444; background: #fafafa; padding: 7px 10px; font-size: 0.84rem; line-height: 1.45; border-radius: 4px; margin: 6px 0; }
+          .form-sig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; padding-top: 10px; font-size: 0.84rem; text-align: center; }
+          .form-sig-line { border-top: 1px solid #333; padding-top: 3px; font-weight: 600; }
+          .notice-card { border: 1px solid #cbd5e1; border-left: 4px solid #0f5132; padding: 10px 12px; border-radius: 6px; margin-top: 10px; }
+          @page { size: A4 portrait; margin: 0.6in; }
+        </style>
+      </head>
+      <body>
+        ${clone.outerHTML}
+        <script>
+          window.onload = function() {
+            setTimeout(function() { window.print(); }, 250);
+          };
+        <\/script>
+      </body>
+      </html>
+    `);
+    pdfWin.document.close();
+  }
+
+  function downloadStudentListPDF() {
+    const cls = document.getElementById('filterClass')?.value || 'ALL';
+    document.getElementById('listPrintMadrasaName').textContent = institutionData.madrasa_name;
+    document.getElementById('listPrintMadrasaAddress').textContent = institutionData.madrasa_address;
+    const subText = cls === 'ALL' ? 'সকল শ্রেণির শিক্ষার্থীদের তালিকা' : `শ্রেণিভিত্তিক তালিকা — ${cls}`;
+    document.getElementById('listPrintSubtitle').textContent = subText;
+    downloadListPDF('studentListPrintArea', subText);
+  }
+
+  function downloadFeeListPDF() {
+    const cls = document.getElementById('filterFeeClass')?.value || 'ALL';
+    const subText = cls === 'ALL' ? 'আদায়কৃত ফি ও বেতনের তালিকা (সকল শ্রেণি)' : `আদায়কৃত ফি ও বেতনের তালিকা — শ্রেণি: ${cls}`;
+    downloadListPDF('feeListPrintArea', subText);
   }
 
   async function createAppNotification({ recipientRole, recipientUserId = null, title, message, type = 'info', targetTab = null }) {
@@ -2346,6 +2478,7 @@
   function viewAdmissionForm(id) {
     const s = allStudents.find(item => item.id === id);
     if (!s) return;
+    const oathApplicant = s.oath_applicant_name || s.student_name || '';
     document.getElementById('admissionPrintArea').innerHTML = `
       <div class="madrasa-form-top">
         ${institutionData.logo_url ? `<img class="madrasa-form-logo" src="${institutionData.logo_url}" alt="Logo">` : '<div class="madrasa-form-logo">লোগো</div>'}
@@ -2353,18 +2486,59 @@
           <h2 class="main-title">${institutionData.madrasa_name}</h2>
           <p class="sub-addr">${institutionData.madrasa_address}</p>
           <div class="form-badge-title">ভর্তি ফরম</div>
+          <div class="dept-row" style="margin-top:4px;">
+            ফরম নং : <span class="fill-line">${s.form_no || ''}</span> &nbsp;|&nbsp;
+            ধরন : <span class="fill-line">${s.student_category || ''}</span> &nbsp;|&nbsp;
+            ভর্তি ফি : <span class="fill-line">${s.admission_fee || ''}</span> &nbsp;|&nbsp;
+            তারিখ : <span class="fill-line">${s.application_date || ''}</span>
+          </div>
         </div>
         <div class="form-photo-box">${s.photo_url ? `<img src="${s.photo_url}" alt="ছবি">` : 'ছবি'}</div>
       </div>
+
+      <div class="oath-box">
+        <strong>অঙ্গীকারনামা:</strong> আমি <span class="fill-line">${oathApplicant}</span> এই মর্মে অঙ্গীকার করছি যে, মাদ্রাসার যাবতীয় নিয়ম-কানুন ও শৃঙ্খলা মেনে চলব এবং কোনো প্রকার বিশৃঙ্খলায় জড়াব না।
+      </div>
+
       <div class="dept-banner">শিক্ষার্থীর তথ্য</div>
-      <div class="dept-row">শিক্ষার্থীর নাম : <span class="fill-line">${s.student_name}</span></div>
       <div class="dept-grid-2">
+        <div>শিক্ষার্থীর নাম : <span class="fill-line">${s.student_name || ''}</span></div>
         <div>পিতার নাম : <span class="fill-line">${s.father_name || ''}</span></div>
         <div>মাতার নাম : <span class="fill-line">${s.mother_name || ''}</span></div>
-        <div>গ্রাম : <span class="fill-line">${s.village || ''}</span></div>
-        <div>মোবাইল নং : <span class="fill-line">${s.guardian_mobile || ''}</span></div>
-        <div>শ্রেণি : <span class="fill-line">${s.admission_class || ''}</span></div>
         <div>জন্ম তারিখ : <span class="fill-line">${s.dob || ''}</span></div>
+        <div>গ্রাম : <span class="fill-line">${s.village || ''}</span></div>
+        <div>ডাকঘর : <span class="fill-line">${s.post_office || ''}</span></div>
+        <div>ইউনিয়ন : <span class="fill-line">${s.union_name || ''}</span></div>
+        <div>উপজেলা ও জেলা : <span class="fill-line">${[s.upazila, s.district].filter(Boolean).join(', ')}</span></div>
+        <div>অভিভাবকের নাম : <span class="fill-line">${s.guardian_name || ''}</span></div>
+        <div>মোবাইল নং : <span class="fill-line">${s.guardian_mobile || ''}</span></div>
+        <div>সম্পর্ক : <span class="fill-line">${s.guardian_relation || ''}</span></div>
+        <div>অভিভাবকের ঠিকানা : <span class="fill-line">${s.guardian_address || ''}</span></div>
+        <div>পূর্ববর্তী শ্রেণি : <span class="fill-line">${s.previous_class || ''}</span></div>
+        <div>ভর্তির শ্রেণি : <span class="fill-line">${s.admission_class || ''}</span></div>
+      </div>
+      <div class="dept-row" style="margin-top:5px;">পূর্ববর্তী প্রতিষ্ঠানের নাম : <span class="fill-line">${s.previous_madrasa || ''}</span></div>
+
+      <div class="dept-banner">তা'লিমাত বিভাগের ব্যবহারের জন্য</div>
+      <div class="dept-grid-2">
+        <div>পরীক্ষক : <span class="fill-line">${s.examiner_name || ''}</span></div>
+        <div>প্রাপ্ত নম্বর : <span class="fill-line">${s.obtained_marks || ''}</span></div>
+        <div>স্বাক্ষর ও তারিখ : <span class="fill-line">${s.examiner_sig_date || ''}</span></div>
+        <div>বার্ষিক ফলাফল : <span class="fill-line">${s.annual_result || ''}</span></div>
+        <div>মোট মার্ক : <span class="fill-line">${s.total_mark || ''}</span></div>
+        <div>গড় : <span class="fill-line">${s.average_mark || ''}</span></div>
+        <div>বিভাগ : <span class="fill-line">${s.division_name || ''}</span></div>
+        <div>সিদ্ধান্তের তারিখ : <span class="fill-line">${s.nazim_date || ''}</span></div>
+      </div>
+      <div class="dept-row" style="margin-top:5px;">নাযিমে তা'লিমাতের সিদ্ধান্ত : <span class="fill-line">${s.nazim_decision || ''}</span></div>
+
+      <div class="dept-banner">ইহতেমাম বিভাগের ব্যবহারের জন্য</div>
+      <div class="dept-row">ইহতেমাম অনুমোদনের তারিখ : <span class="fill-line">${s.ihtimam_date || ''}</span></div>
+
+      <div class="form-sig-grid">
+        <div class="form-sig-line">অভিভাবকের স্বাক্ষর</div>
+        <div class="form-sig-line">নাযিমে তা'লিমাত</div>
+        <div class="form-sig-line">${institutionData.muhtamim_name ? `মুহতামিম (${institutionData.muhtamim_name})` : 'মুহতামিম / পরিচালক'}</div>
       </div>
     `;
     document.getElementById('formPreviewModal').classList.add('open');
@@ -2375,6 +2549,7 @@
     return `
       ${institutionData.logo_url ? `<div class="id-card-watermark"><img src="${institutionData.logo_url}" alt=""></div>` : ''}
       <div class="id-top-bg">
+        <div class="id-top-diag-overlay"></div>
         <div class="id-header-stack">
           ${institutionData.logo_url ? `<div class="id-logo-box"><img src="${institutionData.logo_url}" alt="Logo"></div>` : ''}
           <span class="id-name-ar" dir="rtl">${institutionData.madrasa_name_ar || ''}</span>
