@@ -168,8 +168,8 @@
     }
     .login-card p.sub { margin: 0 0 18px; text-align: center; color: #6b7280; font-size: 0.86rem; }
 
-    .login-error { background: #fee2e2; color: #991b1b; padding: 8px 12px; border-radius: 6px; font-size: 0.86rem; margin-bottom: 12px; display: none; }
-    .login-success { background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 6px; font-size: 0.86rem; margin-bottom: 12px; display: none; }
+    .login-error { background: #fee2e2; color: #991b1b; padding: 10px 12px; border-radius: 6px; font-size: 0.86rem; margin-bottom: 12px; display: none; line-height: 1.45; }
+    .login-success { background: #dcfce7; color: #166534; padding: 11px 13px; border-radius: 6px; font-size: 0.88rem; margin-bottom: 12px; display: none; line-height: 1.5; border: 1px solid #86efac; }
 
     @media (max-width: 600px) {
       .top-right-auth-bar {
@@ -927,7 +927,7 @@
       </div>
     </div>
 
-    <!-- মূল লগইন / সাইন-আপ বক্স (ভেতরের ট্যাব বার সরানো হয়েছে) -->
+    <!-- মূল লগইন / সাইন-আপ বক্স -->
     <div class="login-card">
       <h2 id="authTitle">অ্যাডমিন লগইন</h2>
       <p class="sub" id="authSubtitle">অ্যাডমিন প্যানেলে প্রবেশ করতে তথ্য দিন</p>
@@ -976,7 +976,7 @@
           <label>পাসওয়ার্ড নিশ্চিত করুন *</label>
           <input type="password" id="signupConfirmPassword" minlength="6" placeholder="••••••••" required>
         </div>
-        <button type="submit" class="btn" id="signupBtn" style="width:100%; margin-top:0;">নতুন ইউজার অ্যাকাউন্ট তৈরি করুন</button>
+        <button type="submit" class="btn" id="signupBtn" style="width:100%; margin-top:0;">সাইন-আপ করুন</button>
       </form>
     </div>
   </div>
@@ -1483,11 +1483,19 @@
         </form>
       </section>
 
-      <!-- ১২. সাইন-আপ করা ইউজারদের তালিকা (অ্যাডমিন) -->
+      <!-- ১২. সাইন-আপ করা ইউজারদের তালিকা ও অ্যাডমিন অনুমোদন (অ্যাডমিন) -->
       <section id="usersTab" class="section">
-        <h2>সাইন-আপ করা ইউজারদের তালিকা</h2>
+        <h2>সাইন-আপ করা ইউজারদের তালিকা ও অনুমোদন</h2>
+        <div class="info-banner">
+          নতুন সাইন-আপ করা ইউজাররা অ্যাডমিন অনুমোদন না পাওয়া পর্যন্ত লগইন করতে পারবেন না। এখান থেকে <strong>অনুমোদন করুন</strong> বাটনে ক্লিক করলে তারা লগইন পারমিশন পাবেন।
+        </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
           <input type="text" id="userSearchInput" placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন..." oninput="renderUsersTable()" style="max-width:300px;">
+          <select id="userApprovalFilter" onchange="renderUsersTable()">
+            <option value="ALL">সকল স্ট্যাটাস</option>
+            <option value="pending">অ্যাডমিন অনুমোদন অপেক্ষমাণ</option>
+            <option value="approved">অনুমোদিত</option>
+          </select>
           <select id="userRoleFilter" onchange="renderUsersTable()">
             <option value="ALL">সকল রোল</option>
             <option value="user">ইউজার</option>
@@ -1505,7 +1513,7 @@
                 <th>পরিচয়</th>
                 <th>মোবাইল</th>
                 <th>রোল</th>
-                <th>স্ট্যাটাস</th>
+                <th>অনুমোদন স্ট্যাটাস</th>
                 <th>অ্যাকশন</th>
               </tr>
             </thead>
@@ -1646,6 +1654,7 @@
   let allUsersList = [];
   let currentAuthUserId = null;
   let appInitialized = false;
+  let signingUpInProgress = false;
 
   let currentAuthMode = 'admin_login';
   let currentUserRole = 'user';
@@ -1671,6 +1680,13 @@
     }
     if (status === 'rejected') {
       return '<span class="status-tag status-inactive">বাতিল</span>';
+    }
+    return '<span class="status-tag status-active">অনুমোদিত</span>';
+  }
+
+  function formatApprovalBadge(isApproved) {
+    if (isApproved === false) {
+      return '<span class="status-tag status-pending">অ্যাডমিন অনুমোদন অপেক্ষমাণ</span>';
     }
     return '<span class="status-tag status-active">অনুমোদিত</span>';
   }
@@ -1791,7 +1807,7 @@
       loginForm.style.display = 'block';
       signupForm.style.display = 'none';
       authTitle.textContent = 'ইউজার লগইন';
-      if (authSubtitle) authSubtitle.textContent = 'ইউজার প্রোফাইলে প্রবেশ করতে তথ্য দিন';
+      if (authSubtitle) authSubtitle.textContent = 'অ্যাডমিন অনুমোদিত ইউজার অ্যাকাউন্টে প্রবেশ করুন';
       emailLabel.textContent = 'ইউজার ইমেইল *';
       emailInput.placeholder = 'user@example.com';
       loginBtn.textContent = 'ইউজার লগইন করুন';
@@ -1800,24 +1816,37 @@
       loginForm.style.display = 'none';
       signupForm.style.display = 'block';
       authTitle.textContent = 'নতুন ইউজার সাইন-আপ';
-      if (authSubtitle) authSubtitle.textContent = 'নতুন অ্যাকাউন্ট তৈরি করতে নিচের ফরম পূরণ করুন';
+      if (authSubtitle) authSubtitle.textContent = 'সাইন-আপ করলে অ্যাডমিনের অনুমোদনের জন্য পাঠানো হবে';
     }
   }
 
   async function fetchUserProfile(user) {
     const fallbackRole = user?.user_metadata?.role === 'user' ? 'user' : 'admin';
-    if (!user?.id) return { role: fallbackRole, is_active: true };
+    if (!user?.id) return { role: fallbackRole, is_active: true, is_approved: fallbackRole === 'admin' };
 
     const { data, error } = await sb
       .from('user_profiles')
-      .select('role, is_active, full_name')
+      .select('role, is_active, is_approved, full_name')
       .eq('id', user.id)
       .single();
 
     if (error || !data) {
-      return { role: fallbackRole, is_active: true, full_name: user?.user_metadata?.full_name || '' };
+      return {
+        role: fallbackRole,
+        is_active: true,
+        is_approved: fallbackRole === 'admin',
+        full_name: user?.user_metadata?.full_name || ''
+      };
     }
-    return data;
+
+    const approvedFlag = data.is_approved === undefined || data.is_approved === null
+      ? (data.role === 'admin')
+      : Boolean(data.is_approved);
+
+    return {
+      ...data,
+      is_approved: approvedFlag
+    };
   }
 
   function applyRolePermissions(role) {
@@ -2070,6 +2099,12 @@
         showAuthError('আপনার অ্যাকাউন্টটি সাময়িকভাবে নিষ্ক্রিয় করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।');
         return;
       }
+      if (profile.role !== 'admin' && profile.is_approved === false) {
+        await sb.auth.signOut();
+        showLogin();
+        showAuthError('আপনার অ্যাকাউন্টটি এখনো অ্যাডমিন কর্তৃক অনুমোদিত হয়নি। অনুগ্রহ করে অ্যাডমিন অনুমোদনের জন্য অপেক্ষা করুন।');
+        return;
+      }
       if (currentAuthMode === 'admin_login' && profile.role !== 'admin') {
         await sb.auth.signOut();
         showAuthError('এটি সাধারণ ইউজার অ্যাকাউন্ট। অনুগ্রহ করে "ইউজার লগইন" অপশন থেকে প্রবেশ করুন।');
@@ -2096,39 +2131,50 @@
     }
 
     const btn = document.getElementById('signupBtn');
-    btn.disabled = true; btn.textContent = 'অ্যাকাউন্ট তৈরি হচ্ছে...';
+    btn.disabled = true;
+    btn.textContent = 'সাইন-আপ পাঠানো হচ্ছে...';
+    signingUpInProgress = true;
 
     const { data, error } = await sb.auth.signUp({
       email,
       password,
       options: {
-        data: { role: 'user', full_name: fullName, user_type: userType, mobile }
+        data: { role: 'user', full_name: fullName, user_type: userType, mobile, is_approved: false }
       }
     });
 
-    btn.disabled = false; btn.textContent = 'নতুন ইউজার অ্যাকাউন্ট তৈরি করুন';
-
     if (error) {
+      signingUpInProgress = false;
+      btn.disabled = false;
+      btn.textContent = 'সাইন-আপ করুন';
       showAuthError('সাইন-আপ ত্রুটি: ' + error.message);
       return;
     }
 
     if (data.user) {
       await sb.from('user_profiles').upsert({
-        id: data.user.id, email, full_name: fullName,
-        user_type: userType, mobile, role: 'user', is_active: true
+        id: data.user.id,
+        email,
+        full_name: fullName,
+        user_type: userType,
+        mobile,
+        role: 'user',
+        is_active: true,
+        is_approved: false
       }, { onConflict: 'id' });
     }
 
-    e.target.reset();
+    // সাইনআপ করলেই সরাসরি লগইনের জন্য প্রস্তুত না করে সাইন-আউট করে অ্যাডমিন অনুমোদনে পাঠানো হবে
+    await sb.auth.signOut();
+    signingUpInProgress = false;
+    btn.disabled = false;
+    btn.textContent = 'সাইন-আপ করুন';
 
-    if (data.session) {
-      const profile = await fetchUserProfile(data.session.user);
-      await showApp(data.session.user, profile);
-    } else {
-      switchAuthMode('user_login');
-      showAuthSuccess('অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে! এখন ইমেইল ও পাসওয়ার্ড দিয়ে ইউজার লগইন করুন।');
-    }
+    e.target.reset();
+    switchAuthMode('user_login');
+    showAuthSuccess(
+      `ধন্যবাদ, ${fullName}! আপনার সাইন-আপ আবেদনটি অ্যাডমিনের অনুমোদনের জন্য অ্যাডমিন প্রোফাইলে পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করার পর লগইন পারমিশন পাবেন—অনুগ্রহ করে অ্যাডমিন অনুমোদনের জন্য অপেক্ষা করুন।`
+    );
   });
 
   async function logoutAdmin() {
@@ -2143,12 +2189,19 @@
   }
 
   async function showApp(user, preloadedProfile = null) {
+    if (signingUpInProgress) return;
     currentAuthUserId = user?.id || null;
     const profile = preloadedProfile || await fetchUserProfile(user);
     if (profile.is_active === false) {
       await sb.auth.signOut();
       showLogin();
       showAuthError('আপনার অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।');
+      return;
+    }
+    if (profile.role !== 'admin' && profile.is_approved === false) {
+      await sb.auth.signOut();
+      showLogin();
+      showAuthError('আপনার অ্যাকাউন্টটি এখনো অ্যাডমিন কর্তৃক অনুমোদিত হয়নি। অ্যাডমিন অনুমোদনের পর লগইন পারমিশন পাবেন।');
       return;
     }
 
@@ -2221,7 +2274,7 @@
     return sb.storage.from('madrasa_files').getPublicUrl(fileName).data.publicUrl;
   }
 
-  // ১২. ইউজার তালিকা (অ্যাডমিন)
+  // ১২. ইউজার তালিকা ও অ্যাডমিন অনুমোদন
   async function loadUsersList() {
     if (currentUserRole !== 'admin') return;
     const { data, error } = await sb.from('user_profiles').select('*').order('created_at', { ascending: false });
@@ -2230,17 +2283,25 @@
         `<tr><td colspan="7" style="color:#b91c1c;">ইউজার তালিকা লোড করা যায়নি: ${error.message}</td></tr>`;
       return;
     }
-    allUsersList = data || [];
+    allUsersList = (data || []).map(u => ({
+      ...u,
+      is_approved: u.is_approved === undefined || u.is_approved === null ? (u.role === 'admin') : Boolean(u.is_approved)
+    }));
     renderUsersTable();
   }
 
   function renderUsersTable() {
     const query = (document.getElementById('userSearchInput')?.value || '').trim().toLowerCase();
     const roleFilter = document.getElementById('userRoleFilter')?.value || 'ALL';
+    const approvalFilter = document.getElementById('userApprovalFilter')?.value || 'ALL';
+
     const filtered = allUsersList.filter(u => {
       const matchRole = roleFilter === 'ALL' || u.role === roleFilter;
+      const matchApproval = approvalFilter === 'ALL'
+        || (approvalFilter === 'pending' && !u.is_approved)
+        || (approvalFilter === 'approved' && u.is_approved);
       const hay = `${u.full_name || ''} ${u.email || ''} ${u.mobile || ''} ${u.user_type || ''}`.toLowerCase();
-      return matchRole && (!query || hay.includes(query));
+      return matchRole && matchApproval && (!query || hay.includes(query));
     });
 
     const tbody = document.getElementById('usersTableBody');
@@ -2260,8 +2321,11 @@
             <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>অ্যাডমিন</option>
           </select>
         </td>
-        <td><span class="status-tag ${u.is_active ? 'status-active' : 'status-inactive'}">${u.is_active ? 'সক্রিয়' : 'নিষ্ক্রিয়'}</span></td>
+        <td>${formatApprovalBadge(u.is_approved)}</td>
         <td>
+          ${!u.is_approved
+            ? `<button type="button" class="btn btn-sm" onclick="toggleUserApproval('${u.id}', true)">✓ অনুমোদন করুন</button>`
+            : `<button type="button" class="btn btn-sm btn-outline" onclick="toggleUserApproval('${u.id}', false)">অনুমোদন বাতিল</button>`}
           <button type="button" class="btn btn-sm ${u.is_active ? 'btn-warning' : ''}" onclick="toggleUserActive('${u.id}', ${!u.is_active})">
             ${u.is_active ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}
           </button>
@@ -2270,9 +2334,21 @@
     `).join('');
   }
 
+  async function toggleUserApproval(userId, nextApproved) {
+    if (currentUserRole !== 'admin') return;
+    const { error } = await sb.from('user_profiles').update({ is_approved: nextApproved }).eq('id', userId);
+    if (error) {
+      alert('অনুমোদন স্ট্যাটাস আপডেট ত্রুটি: ' + error.message);
+    } else {
+      alert(nextApproved ? 'ইউজারকে লগইন পারমিশন দেওয়া হয়েছে (অনুমোদিত)!' : 'ইউজারের লগইন অনুমোদন স্থগিত করা হয়েছে।');
+      loadUsersList();
+    }
+  }
+
   async function updateUserRole(userId, newRole) {
     if (currentUserRole !== 'admin') return;
-    const { error } = await sb.from('user_profiles').update({ role: newRole }).eq('id', userId);
+    const payload = newRole === 'admin' ? { role: 'admin', is_approved: true } : { role: 'user' };
+    const { error } = await sb.from('user_profiles').update(payload).eq('id', userId);
     if (error) { alert('রোল আপডেট ত্রুটি: ' + error.message); loadUsersList(); }
     else { alert('ইউজারের রোল আপডেট হয়েছে!'); loadUsersList(); }
   }
@@ -3488,6 +3564,7 @@
     if (session) await showApp(session.user);
     else showLogin();
     sb.auth.onAuthStateChange(async (_event, session) => {
+      if (signingUpInProgress) return;
       if (session) await showApp(session.user);
       else {
         await loadSettings();
