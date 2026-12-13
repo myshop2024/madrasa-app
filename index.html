@@ -391,6 +391,28 @@
     }
     .section-header-flex h3 { margin: 0; }
 
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .class-fee-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .class-fee-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .class-fee-card:hover { background: #f0fdf4; border-color: var(--primary); }
+    .class-fee-card-title { font-size: 0.84rem; font-weight: 700; color: #1f2937; }
+    .class-fee-card-amount { font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-top: 3px; }
+    .class-fee-card-count { font-size: 0.76rem; color: #6b7280; margin-top: 2px; }
+
     .section {
       display: none; background: rgba(255, 255, 255, 0.93);
       padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
@@ -862,14 +884,25 @@
       </section>
 
       <section id="myApplicationsTab" class="section">
-        <h2>আমার আবেদন</h2>
-        <div class="info-banner">এখানে আপনি নিজের জমা দেওয়া ভর্তি আবেদনসমূহ এবং সেগুলোর অনুমোদনের অবস্থা দেখতে পারবেন।</div>
-        <div style="overflow-x:auto;">
+        <div class="section-header-flex" style="margin-top:0;">
+          <h2 style="margin:0; flex:1;">আমার আবেদন</h2>
+          <div class="toolbar-actions no-print">
+            <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('myApplicationsPrintArea', 'আমার ভর্তি আবেদনসমূহ')">🖨️ প্রিন্ট (A4)</button>
+            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadMyApplicationsCSV()">⬇️ ডাউনলোড (CSV)</button>
+          </div>
+        </div>
+        <div class="info-banner" style="margin-top:12px;">এখানে আপনি নিজের জমা দেওয়া ভর্তি আবেদনসমূহ এবং সেগুলোর অনুমোদনের অবস্থা দেখতে পারবেন।</div>
+        <div id="myApplicationsPrintArea" style="overflow-x:auto;">
+          <div class="list-print-header">
+            <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+            <p><strong>আমার ভর্তি আবেদনসমূহ</strong></p>
+          </div>
           <table>
             <thead>
               <tr>
-                <th>আবেদন আইডি</th><th>ছবি</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th>
-                <th>কাঙ্ক্ষিত শ্রেণি</th><th>আবেদনের তারিখ</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th>
+                <th>আবেদন আইডি</th><th class="no-print">ছবি</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th>
+                <th>কাঙ্ক্ষিত শ্রেণি</th><th>আবেদনের তারিখ</th><th>স্ট্যাটাস</th><th class="no-print">অ্যাকশন</th>
               </tr>
             </thead>
             <tbody id="myApplicationsTableBody">
@@ -881,7 +914,7 @@
 
       <section id="applicationsTab" class="section">
         <h2>আবেদন সমূহ (অনুমোদনের জন্য)</h2>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+        <div class="toolbar-actions no-print" style="margin-bottom:10px;">
           <select id="appStatusFilter" onchange="renderAdminApplicationsTable()">
             <option value="pending">অপেক্ষমাণ আবেদন</option>
             <option value="ALL">সকল আবেদন</option>
@@ -889,13 +922,20 @@
             <option value="rejected">বাতিলকৃত আবেদন</option>
           </select>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="loadStudents()">রিফ্রেশ</button>
+          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('adminApplicationsPrintArea', 'ভর্তি আবেদন তালিকা')">🖨️ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadAdminApplicationsCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
-        <div style="overflow-x:auto;">
+        <div id="adminApplicationsPrintArea" style="overflow-x:auto;">
+          <div class="list-print-header">
+            <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+            <p><strong>ভর্তি আবেদন তালিকা</strong></p>
+          </div>
           <table>
             <thead>
               <tr>
-                <th>আইডি</th><th>ছবি</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th>
-                <th>কাঙ্ক্ষিত শ্রেণি</th><th>মোবাইল নং</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th>
+                <th>আইডি</th><th class="no-print">ছবি</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th>
+                <th>কাঙ্ক্ষিত শ্রেণি</th><th>মোবাইল নং</th><th>স্ট্যাটাস</th><th class="no-print">অ্যাকশন</th>
               </tr>
             </thead>
             <tbody id="adminApplicationsTableBody">
@@ -907,11 +947,12 @@
 
       <section id="listTab" class="section">
         <h2>শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা</h2>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <div class="toolbar-actions no-print">
           <label style="margin:0;">শ্রেণি নির্বাচন:</label>
           <select id="filterClass" class="class-filter-select" onchange="renderStudentTable()"></select>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="loadStudents()">রিফ্রেশ</button>
-          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printStudentList()">🖨️ তালিকা প্রিন্ট করুন</button>
+          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printStudentList()">🖨️ তালিকা প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadStudentsCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
         <div id="studentListPrintArea" style="overflow-x:auto; margin-top:12px;">
           <div class="list-print-header">
@@ -968,15 +1009,27 @@
           </div>
           <button type="submit" class="btn">রেজাল্ট সংরক্ষণ করুন</button>
         </form>
-        <h3>প্রকাশিত রেজাল্ট তালিকা</h3>
-        <div style="overflow-x:auto;">
+
+        <div class="section-header-flex">
+          <h3>প্রকাশিত রেজাল্ট তালিকা</h3>
+          <div class="toolbar-actions no-print">
+            <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('resultListPrintArea', 'প্রকাশিত পরীক্ষার রেজাল্ট তালিকা')">🖨️ প্রিন্ট (A4)</button>
+            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadResultsCSV()">⬇️ ডাউনলোড (CSV)</button>
+          </div>
+        </div>
+        <div id="resultListPrintArea" style="overflow-x:auto;">
+          <div class="list-print-header">
+            <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+            <p><strong>প্রকাশিত পরীক্ষার রেজাল্ট তালিকা</strong></p>
+          </div>
           <table>
-            <thead><tr><th>শিক্ষার্থী</th><th>শ্রেণি</th><th>পরীক্ষা</th><th>মোট নম্বর</th><th>গ্রেড</th><th>অ্যাকশন</th></tr></thead>
+            <thead><tr><th>শিক্ষার্থী</th><th>শ্রেণি</th><th>পরীক্ষা</th><th>মোট নম্বর</th><th>গ্রেড</th><th class="no-print">অ্যাকশন</th></tr></thead>
             <tbody id="resultTableBody"></tbody>
           </table>
         </div>
         <div id="marksheetPrintContainer" style="display:none; margin-top:20px;">
-          <button class="btn" onclick="printElement('marksheetPrintArea')">মার্কশিট প্রিন্ট করুন</button>
+          <button class="btn" onclick="printElement('marksheetPrintArea')">মার্কশিট প্রিন্ট করুন (A4)</button>
           <div id="marksheetPrintArea" class="print-doc-box"></div>
         </div>
       </section>
@@ -1001,10 +1054,29 @@
           </div>
           <button type="submit" class="btn" id="feeSubmitBtn">ফি জমা রেকর্ড করুন</button>
         </form>
-        <h3>আদায়কৃত ফি-এর তালিকা</h3>
-        <div style="overflow-x:auto;">
+
+        <h3>শ্রেণি ভিত্তিক ফি জমা সারসংক্ষেপ</h3>
+        <div id="classFeeSummaryGrid" class="class-fee-summary-grid"></div>
+
+        <div class="section-header-flex">
+          <h3>আদায়কৃত ফি-এর তালিকা</h3>
+          <div class="toolbar-actions no-print">
+            <label style="margin:0;">শ্রেণি নির্বাচন:</label>
+            <select id="filterFeeClass" class="class-filter-select" onchange="renderFeesTable()"></select>
+            <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printFeeList()">🖨️ প্রিন্ট (A4)</button>
+            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadFeesCSV()">⬇️ ডাউনলোড (CSV)</button>
+            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadClassFeeSummaryCSV()">📊 শ্রেণি সারসংক্ষেপ CSV</button>
+          </div>
+        </div>
+
+        <div id="feeListPrintArea" style="overflow-x:auto;">
+          <div class="list-print-header">
+            <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+            <p><strong id="feePrintSubtitle">আদায়কৃত ফি ও বেতনের তালিকা</strong></p>
+          </div>
           <table>
-            <thead><tr><th>তারিখ</th><th>শিক্ষার্থী</th><th>শ্রেণি</th><th>ফি-এর ধরন</th><th>মাস/বিবরণ</th><th>পরিমাণ (৳)</th><th>অ্যাকশন</th></tr></thead>
+            <thead><tr><th>তারিখ</th><th>শিক্ষার্থী</th><th>শ্রেণি</th><th>ফি-এর ধরন</th><th>মাস/বিবরণ</th><th>পরিমাণ (৳)</th><th class="no-print">অ্যাকশন</th></tr></thead>
             <tbody id="feeTableBody"><tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো ফি রেকর্ড পাওয়া যায়নি</td></tr></tbody>
           </table>
         </div>
@@ -1029,13 +1101,20 @@
           </div>
           <button type="submit" class="btn" id="routineSubmitBtn">রুটিনে যুক্ত করুন</button>
         </form>
-        <div style="margin-top:18px; display:flex; gap:10px; align-items:center;">
+        <div class="toolbar-actions no-print" style="margin-top:18px;">
           <label style="margin:0;">শ্রেণি অনুযায়ী রুটিন দেখুন:</label>
           <select id="filterRoutineClass" class="class-filter-select" onchange="renderRoutineTable()"></select>
+          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('routineListPrintArea', 'ক্লাস রুটিন তালিকা')">🖨️ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadRoutinesCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
-        <div style="overflow-x:auto;">
+        <div id="routineListPrintArea" style="overflow-x:auto;">
+          <div class="list-print-header">
+            <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+            <p><strong>ক্লাস রুটিন তালিকা</strong></p>
+          </div>
           <table>
-            <thead><tr><th>বার</th><th>শ্রেণি</th><th>সময়</th><th>বিষয়</th><th>শিক্ষক</th><th class="admin-only">অ্যাকশন</th></tr></thead>
+            <thead><tr><th>বার</th><th>শ্রেণি</th><th>সময়</th><th>বিষয়</th><th>শিক্ষক</th><th class="admin-only no-print">অ্যাকশন</th></tr></thead>
             <tbody id="routineTableBody"><tr><td colspan="6" style="text-align:center; color:#6b7280;">কোনো রুটিন পাওয়া যায়নি</td></tr></tbody>
           </table>
         </div>
@@ -1054,7 +1133,18 @@
           </div>
           <button type="submit" class="btn" id="noticeSubmitBtn">নোটিশ প্রকাশ করুন</button>
         </form>
-        <div id="noticeListContainer"></div>
+        <div class="toolbar-actions no-print" style="margin-top:14px;">
+          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('noticeListPrintArea', 'মাদ্রাসার নোটিশ তালিকা')">🖨️ নোটিশ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadNoticesCSV()">⬇️ ডাউনলোড (CSV)</button>
+        </div>
+        <div id="noticeListPrintArea">
+          <div class="list-print-header">
+            <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+            <p><strong>মাদ্রাসার নোটিশ তালিকা</strong></p>
+          </div>
+          <div id="noticeListContainer"></div>
+        </div>
       </section>
 
       <section id="homeworkTab" class="section">
@@ -1071,9 +1161,18 @@
           </div>
           <button type="submit" class="btn">হোমওয়ার্ক যুক্ত করুন</button>
         </form>
-        <div style="overflow-x:auto;">
+        <div class="toolbar-actions no-print" style="margin-top:16px;">
+          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('homeworkListPrintArea', 'হোমওয়ার্ক ও এসাইনমেন্ট তালিকা')">🖨️ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadHomeworksCSV()">⬇️ ডাউনলোড (CSV)</button>
+        </div>
+        <div id="homeworkListPrintArea" style="overflow-x:auto;">
+          <div class="list-print-header">
+            <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+            <p><strong>হোমওয়ার্ক ও এসাইনমেন্ট তালিকা</strong></p>
+          </div>
           <table>
-            <thead><tr><th>শ্রেণি</th><th>বিষয়</th><th>বিবরণ</th><th>শেষ তারিখ</th><th class="admin-only">অ্যাকশন</th></tr></thead>
+            <thead><tr><th>শ্রেণি</th><th>বিষয়</th><th>বিবরণ</th><th>শেষ তারিখ</th><th class="admin-only no-print">অ্যাকশন</th></tr></thead>
             <tbody id="homeworkTableBody"></tbody>
           </table>
         </div>
@@ -1104,9 +1203,18 @@
           </div>
           <button type="submit" class="btn" id="staffSubmitBtn">স্টাফ তথ্য সংরক্ষণ করুন</button>
         </form>
-        <div style="overflow-x:auto;">
+        <div class="toolbar-actions no-print" style="margin-top:16px;">
+          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('staffListPrintArea', 'শিক্ষক ও স্টাফদের তালিকা')">🖨️ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadStaffCSV()">⬇️ ডাউনলোড (CSV)</button>
+        </div>
+        <div id="staffListPrintArea" style="overflow-x:auto;">
+          <div class="list-print-header">
+            <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+            <p><strong>শিক্ষক ও স্টাফদের তালিকা</strong></p>
+          </div>
           <table>
-            <thead><tr><th>ছবি</th><th>নাম</th><th>পদবি</th><th>মোবাইল</th><th>যোগ্যতা</th><th>ঠিকানা</th><th>অ্যাকশন</th></tr></thead>
+            <thead><tr><th class="no-print">ছবি</th><th>নাম</th><th>পদবি</th><th>মোবাইল</th><th>যোগ্যতা</th><th>ঠিকানা</th><th class="no-print">অ্যাকশন</th></tr></thead>
             <tbody id="staffTableBody"><tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো স্টাফের তথ্য পাওয়া যায়নি</td></tr></tbody>
           </table>
         </div>
@@ -1132,7 +1240,7 @@
       <section id="usersTab" class="section">
         <h2>সাইন-আপ করা ইউজারদের তালিকা ও অনুমোদন</h2>
         <div class="info-banner">নতুন সাইন-আপ করা ইউজাররা অ্যাডমিন অনুমোদন না পাওয়া পর্যন্ত লগইন করতে পারবেন না।</div>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+        <div class="toolbar-actions no-print" style="margin-bottom:10px;">
           <input type="text" id="userSearchInput" placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন..." oninput="renderUsersTable()" style="max-width:300px;">
           <select id="userApprovalFilter" onchange="renderUsersTable()">
             <option value="ALL">সকল স্ট্যাটাস</option>
@@ -1145,11 +1253,18 @@
             <option value="admin">অ্যাডমিন</option>
           </select>
           <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="loadUsersList()">রিফ্রেশ</button>
+          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('usersListPrintArea', 'ইউজারদের তালিকা')">🖨️ প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadUsersCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
-        <div style="overflow-x:auto;">
+        <div id="usersListPrintArea" style="overflow-x:auto;">
+          <div class="list-print-header">
+            <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+            <p><strong>ইউজারদের তালিকা</strong></p>
+          </div>
           <table>
             <thead>
-              <tr><th>নাম</th><th>ইমেইল</th><th>পরিচয়</th><th>মোবাইল</th><th>রোল</th><th>অনুমোদন স্ট্যাটাস</th><th>অ্যাকশন</th></tr>
+              <tr><th>নাম</th><th>ইমেইল</th><th>পরিচয়</th><th>মোবাইল</th><th>রোল</th><th>অনুমোদন স্ট্যাটাস</th><th class="no-print">অ্যাকশন</th></tr>
             </thead>
             <tbody id="usersTableBody">
               <tr><td colspan="7" style="text-align:center; color:#6b7280;">তালিকা লোড হচ্ছে...</td></tr>
@@ -1166,7 +1281,7 @@
     <div class="modal-header">
       <h3 style="margin:0;">শিক্ষার্থীর ভর্তি ফরম</h3>
       <div style="display:flex; gap:8px; align-items:center;">
-        <button type="button" class="btn btn-sm" style="margin:0;" onclick="printElement('admissionPrintArea')">🖨️ ফরম প্রিন্ট করুন</button>
+        <button type="button" class="btn btn-sm" style="margin:0;" onclick="printElement('admissionPrintArea')">🖨️ ফরম প্রিন্ট করুন (A4)</button>
         <button type="button" class="close-btn" onclick="closeFormPreviewModal()">&times;</button>
       </div>
     </div>
@@ -1312,6 +1427,40 @@
     const okBox = document.getElementById('loginSuccess');
     okBox.textContent = msg;
     okBox.style.display = 'block';
+  }
+
+  function downloadCSV(filename, headers, rows) {
+    const escapeCell = (val) => {
+      const str = String(val ?? '').replace(/"/g, '""');
+      return `"${str}"`;
+    };
+    const csvLines = [
+      headers.map(escapeCell).join(','),
+      ...rows.map(r => r.map(escapeCell).join(','))
+    ];
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function printListSection(containerId, subtitleText) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.querySelectorAll('.madrasa-stylish-name').forEach(el => {
+      el.textContent = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
+    });
+    if (subtitleText) {
+      const subEl = container.querySelector('.list-print-header p strong');
+      if (subEl) subEl.textContent = subtitleText;
+    }
+    printElement(containerId);
   }
 
   async function createAppNotification({ recipientRole, recipientUserId = null, title, message, type = 'info', targetTab = null }) {
@@ -1812,16 +1961,20 @@
     renderUsersTable();
   }
 
-  function renderUsersTable() {
+  function getFilteredUsers() {
     const query = (document.getElementById('userSearchInput')?.value || '').trim().toLowerCase();
     const roleFilter = document.getElementById('userRoleFilter')?.value || 'ALL';
     const approvalFilter = document.getElementById('userApprovalFilter')?.value || 'ALL';
-    const filtered = allUsersList.filter(u => {
+    return allUsersList.filter(u => {
       const matchRole = roleFilter === 'ALL' || u.role === roleFilter;
       const matchApproval = approvalFilter === 'ALL' || (approvalFilter === 'pending' && !u.is_approved) || (approvalFilter === 'approved' && u.is_approved);
       const hay = `${u.full_name || ''} ${u.email || ''} ${u.mobile || ''} ${u.user_type || ''}`.toLowerCase();
       return matchRole && matchApproval && (!query || hay.includes(query));
     });
+  }
+
+  function renderUsersTable() {
+    const filtered = getFilteredUsers();
     const tbody = document.getElementById('usersTableBody');
     if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো ইউজার পাওয়া যায়নি</td></tr>'; return; }
     tbody.innerHTML = filtered.map(u => `
@@ -1834,12 +1987,20 @@
           </select>
         </td>
         <td>${formatApprovalBadge(u.is_approved)}</td>
-        <td>
+        <td class="no-print">
           ${!u.is_approved ? `<button type="button" class="btn btn-sm" onclick="toggleUserApproval('${u.id}', true)">✓ অনুমোদন করুন</button>` : `<button type="button" class="btn btn-sm btn-outline" onclick="toggleUserApproval('${u.id}', false)">অনুমোদন বাতিল</button>`}
           <button type="button" class="btn btn-sm ${u.is_active ? 'btn-warning' : ''}" onclick="toggleUserActive('${u.id}', ${!u.is_active})">${u.is_active ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}</button>
         </td>
       </tr>
     `).join('');
+  }
+
+  function downloadUsersCSV() {
+    const rows = getFilteredUsers().map(u => [
+      u.full_name || '', u.email || '', u.user_type || '', u.mobile || '',
+      u.role === 'admin' ? 'অ্যাডমিন' : 'ইউজার', u.is_approved ? 'অনুমোদিত' : 'অপেক্ষমাণ'
+    ]);
+    downloadCSV('users_list.csv', ['নাম', 'ইমেইল', 'পরিচয়', 'মোবাইল', 'রোল', 'অনুমোদন স্ট্যাটাস'], rows);
   }
 
   async function toggleUserApproval(userId, nextApproved) {
@@ -2000,34 +2161,47 @@
     renderFeesTable();
   }
 
+  function getMyApplications() {
+    return allStudents.filter(s => currentAuthUserId && s.submitted_by === currentAuthUserId);
+  }
+
   function renderMyApplicationsTable() {
     const tbody = document.getElementById('myApplicationsTableBody');
     if (!tbody) return;
-    const mine = allStudents.filter(s => currentAuthUserId && s.submitted_by === currentAuthUserId);
+    const mine = getMyApplications();
     if (!mine.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#6b7280;">কোনো আবেদন পাওয়া যায়নি।</td></tr>'; return; }
     tbody.innerHTML = mine.map(s => `
       <tr>
-        <td>${s.id}</td><td><img class="thumb" src="${s.photo_url || ''}" alt=""></td><td><strong>${s.student_name}</strong></td>
+        <td>${s.id}</td><td class="no-print"><img class="thumb" src="${s.photo_url || ''}" alt=""></td><td><strong>${s.student_name}</strong></td>
         <td>${s.father_name}</td><td>${s.admission_class}</td><td>${s.application_date || '-'}</td>
         <td>${formatStatusBadge(s.application_status || 'pending')}</td>
-        <td><button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button></td>
+        <td class="no-print"><button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button></td>
       </tr>
     `).join('');
+  }
+
+  function downloadMyApplicationsCSV() {
+    const rows = getMyApplications().map(s => [s.id, s.student_name, s.father_name, s.admission_class, s.application_date || '', s.application_status || 'pending']);
+    downloadCSV('my_applications.csv', ['আবেদন আইডি', 'শিক্ষার্থীর নাম', 'পিতার নাম', 'কাঙ্ক্ষিত শ্রেণি', 'আবেদনের তারিখ', 'স্ট্যাটাস'], rows);
+  }
+
+  function getFilteredAdminApplications() {
+    const statusFilter = document.getElementById('appStatusFilter')?.value || 'pending';
+    return allStudents.filter(s => statusFilter === 'ALL' || (s.application_status || 'approved') === statusFilter);
   }
 
   function renderAdminApplicationsTable() {
     const tbody = document.getElementById('adminApplicationsTableBody');
     if (!tbody || currentUserRole !== 'admin') return;
-    const statusFilter = document.getElementById('appStatusFilter')?.value || 'pending';
-    const list = allStudents.filter(s => statusFilter === 'ALL' || (s.application_status || 'approved') === statusFilter);
+    const list = getFilteredAdminApplications();
     if (!list.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#6b7280;">কোনো আবেদন পাওয়া যায়নি।</td></tr>'; return; }
     tbody.innerHTML = list.map(s => {
       const st = s.application_status || 'approved';
       return `
         <tr>
-          <td>${s.id}</td><td><img class="thumb" src="${s.photo_url || ''}" alt=""></td><td><strong>${s.student_name}</strong></td>
+          <td>${s.id}</td><td class="no-print"><img class="thumb" src="${s.photo_url || ''}" alt=""></td><td><strong>${s.student_name}</strong></td>
           <td>${s.father_name}</td><td>${s.admission_class}</td><td>${s.guardian_mobile}</td><td>${formatStatusBadge(st)}</td>
-          <td>
+          <td class="no-print">
             <button type="button" class="btn btn-sm btn-outline" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
             ${st !== 'approved' ? `<button type="button" class="btn btn-sm" onclick="setApplicationStatus(${s.id}, 'approved')">অনুমোদন</button>` : ''}
             ${st !== 'rejected' ? `<button type="button" class="btn btn-sm btn-warning" onclick="setApplicationStatus(${s.id}, 'rejected')">বাতিল</button>` : ''}
@@ -2036,6 +2210,11 @@
         </tr>
       `;
     }).join('');
+  }
+
+  function downloadAdminApplicationsCSV() {
+    const rows = getFilteredAdminApplications().map(s => [s.id, s.student_name, s.father_name, s.admission_class, s.guardian_mobile || '', s.application_status || 'approved']);
+    downloadCSV('admission_applications.csv', ['আইডি', 'শিক্ষার্থীর নাম', 'পিতার নাম', 'কাঙ্ক্ষিত শ্রেণি', 'মোবাইল নং', 'স্ট্যাটাস'], rows);
   }
 
   async function setApplicationStatus(id, status) {
@@ -2073,9 +2252,14 @@
     document.querySelectorAll('.student-dropdown').forEach(sel => { const prev = sel.value; sel.innerHTML = options; if (prev) sel.value = prev; });
   }
 
+  function getFilteredStudents() {
+    const selectedClass = document.getElementById('filterClass')?.value || 'ALL';
+    return allStudents.filter(s => (s.application_status !== 'pending' && s.application_status !== 'rejected') && (selectedClass === 'ALL' || s.admission_class === selectedClass));
+  }
+
   function renderStudentTable() {
-    const selectedClass = document.getElementById('filterClass').value, isAdmin = currentUserRole === 'admin';
-    const filtered = allStudents.filter(s => (s.application_status !== 'pending' && s.application_status !== 'rejected') && (selectedClass === 'ALL' || s.admission_class === selectedClass));
+    const isAdmin = currentUserRole === 'admin';
+    const filtered = getFilteredStudents();
     const tbody = document.getElementById('studentTableBody');
     if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#6b7280;">কোনো শিক্ষার্থী পাওয়া যায়নি</td></tr>'; return; }
     tbody.innerHTML = filtered.map(s => `
@@ -2089,6 +2273,12 @@
         </td>
       </tr>
     `).join('');
+  }
+
+  function downloadStudentsCSV() {
+    const cls = document.getElementById('filterClass')?.value || 'ALL';
+    const rows = getFilteredStudents().map(s => [s.id, s.form_no || '', s.student_name, s.father_name, s.admission_class, s.guardian_mobile || '']);
+    downloadCSV(`students_${cls}.csv`, ['আইডি', 'ফরম নং', 'শিক্ষার্থীর নাম', 'পিতার নাম', 'শ্রেণি', 'মোবাইল নং'], rows);
   }
 
   function printStudentList() {
@@ -2275,8 +2465,16 @@
     const isAdmin = currentUserRole === 'admin';
     document.getElementById('resultTableBody').innerHTML = allResults.length ? allResults.map(r => {
       const s = allStudents.find(x => x.id === r.student_id) || {};
-      return `<tr><td>${s.student_name || 'ID: ' + r.student_id}</td><td>${s.admission_class || '-'}</td><td>${r.exam_name}</td><td>${r.total_marks} / 500</td><td><strong>${r.grade}</strong></td><td><button type="button" class="btn btn-sm" onclick="viewMarksheet(${r.id})">মার্কশিট</button>${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${r.id}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
+      return `<tr><td>${s.student_name || 'ID: ' + r.student_id}</td><td>${s.admission_class || '-'}</td><td>${r.exam_name}</td><td>${r.total_marks} / 500</td><td><strong>${r.grade}</strong></td><td class="no-print"><button type="button" class="btn btn-sm" onclick="viewMarksheet(${r.id})">মার্কশিট</button>${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${r.id}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
     }).join('') : '<tr><td colspan="6" style="text-align:center; color:#6b7280;">কোনো রেজাল্ট পাওয়া যায়নি</td></tr>';
+  }
+
+  function downloadResultsCSV() {
+    const rows = allResults.map(r => {
+      const s = allStudents.find(x => x.id === r.student_id) || {};
+      return [s.student_name || ('ID: ' + r.student_id), s.admission_class || '', r.exam_name, r.total_marks, r.grade];
+    });
+    downloadCSV('results_list.csv', ['শিক্ষার্থী', 'শ্রেণি', 'পরীক্ষা', 'মোট নম্বর', 'গ্রেড'], rows);
   }
 
   function viewMarksheet(resId) {
@@ -2318,31 +2516,97 @@
     await loadFees();
   });
 
+  function getEnrichedFees() {
+    return allFees.map(f => {
+      const s = allStudents.find(x => Number(x.id) === Number(f.student_id)) || {};
+      return {
+        ...f,
+        student_name: s.student_name || ('ID: ' + f.student_id),
+        class_name: s.admission_class || 'অনির্ধারিত'
+      };
+    });
+  }
+
+  function getClassFeeSummaryList() {
+    const enriched = getEnrichedFees();
+    return CLASSES.map(cls => {
+      const items = enriched.filter(item => item.class_name === cls);
+      const total = items.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      return { class_name: cls, count: items.length, total };
+    });
+  }
+
+  function selectFeeClassFilter(cls) {
+    const sel = document.getElementById('filterFeeClass');
+    if (sel) { sel.value = cls; renderFeesTable(); }
+  }
+
+  function renderClassFeeSummary() {
+    const grid = document.getElementById('classFeeSummaryGrid');
+    if (!grid) return;
+    const summaryList = getClassFeeSummaryList();
+    grid.innerHTML = summaryList.map(item => `
+      <div class="class-fee-card" onclick="selectFeeClassFilter('${item.class_name}')">
+        <div class="class-fee-card-title">${item.class_name}</div>
+        <div class="class-fee-card-amount">${toBnNum(item.total.toLocaleString())} ৳</div>
+        <div class="class-fee-card-count">জমা সংখ্যা: ${toBnNum(item.count)}টি</div>
+      </div>
+    `).join('');
+  }
+
   function renderFeesTable() {
     const totalAmount = allFees.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     const dashFeesEl = document.getElementById('dashTotalFees');
     if (dashFeesEl) dashFeesEl.textContent = `${toBnNum(totalAmount.toLocaleString())} ৳`;
 
+    renderClassFeeSummary();
+
+    const selectedClass = document.getElementById('filterFeeClass')?.value || 'ALL';
+    const enriched = getEnrichedFees();
+    const filtered = selectedClass === 'ALL' ? enriched : enriched.filter(f => f.class_name === selectedClass);
+
     const tbody = document.getElementById('feeTableBody');
     if (!tbody) return;
-    if (!allFees.length) {
+    if (!filtered.length) {
       tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো ফি রেকর্ড পাওয়া যায়নি</td></tr>';
       return;
     }
-    tbody.innerHTML = allFees.map(f => {
-      const s = allStudents.find(x => Number(x.id) === Number(f.student_id)) || {};
-      return `
-        <tr>
-          <td>${f.paid_date || '-'}</td>
-          <td><strong>${s.student_name || 'ID: ' + f.student_id}</strong></td>
-          <td>${s.admission_class || '-'}</td>
-          <td>${f.fee_type || '-'}</td>
-          <td>${f.fee_month || '-'}</td>
-          <td><strong>${toBnNum(Number(f.amount || 0).toLocaleString())} ৳</strong></td>
-          <td><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('fees', ${f.id}, loadFees)">ডিলিট</button></td>
-        </tr>
-      `;
-    }).join('');
+    const filteredTotal = filtered.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    tbody.innerHTML = filtered.map(f => `
+      <tr>
+        <td>${f.paid_date || '-'}</td>
+        <td><strong>${f.student_name}</strong></td>
+        <td>${f.class_name}</td>
+        <td>${f.fee_type || '-'}</td>
+        <td>${f.fee_month || '-'}</td>
+        <td><strong>${toBnNum(Number(f.amount || 0).toLocaleString())} ৳</strong></td>
+        <td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('fees', ${f.id}, loadFees)">ডিলিট</button></td>
+      </tr>
+    `).join('') + `
+      <tr>
+        <td colspan="5" style="text-align:right; font-weight:700; background:#f8fafc;">মোট আদায়কৃত (${selectedClass === 'ALL' ? 'সকল শ্রেণি' : selectedClass}):</td>
+        <td colspan="2" style="font-weight:700; color:#0f5132; background:#f8fafc;">${toBnNum(filteredTotal.toLocaleString())} ৳</td>
+      </tr>
+    `;
+  }
+
+  function printFeeList() {
+    const cls = document.getElementById('filterFeeClass')?.value || 'ALL';
+    const subText = cls === 'ALL' ? 'আদায়কৃত ফি ও বেতনের তালিকা (সকল শ্রেণি)' : `আদায়কৃত ফি ও বেতনের তালিকা — শ্রেণি: ${cls}`;
+    printListSection('feeListPrintArea', subText);
+  }
+
+  function downloadFeesCSV() {
+    const cls = document.getElementById('filterFeeClass')?.value || 'ALL';
+    const enriched = getEnrichedFees();
+    const filtered = cls === 'ALL' ? enriched : enriched.filter(f => f.class_name === cls);
+    const rows = filtered.map(f => [f.paid_date || '', f.student_name, f.class_name, f.fee_type || '', f.fee_month || '', Number(f.amount || 0)]);
+    downloadCSV(`fees_${cls}.csv`, ['তারিখ', 'শিক্ষার্থী', 'শ্রেণি', 'ফি-এর ধরন', 'মাস/বিবরণ', 'পরিমাণ (৳)'], rows);
+  }
+
+  function downloadClassFeeSummaryCSV() {
+    const rows = getClassFeeSummaryList().map(item => [item.class_name, item.count, item.total]);
+    downloadCSV('class_wise_fee_summary.csv', ['শ্রেণি', 'জমা সংখ্যা', 'মোট আদায় (৳)'], rows);
   }
 
   async function loadFees() {
@@ -2393,10 +2657,14 @@
     renderRoutineTable();
   }
 
-  function renderRoutineTable() {
+  function getFilteredRoutines() {
     const cls = document.getElementById('filterRoutineClass')?.value || 'ALL';
+    return cls === 'ALL' ? allRoutines : allRoutines.filter(r => r.class_name === cls);
+  }
+
+  function renderRoutineTable() {
     const isAdmin = currentUserRole === 'admin';
-    const list = cls === 'ALL' ? allRoutines : allRoutines.filter(r => r.class_name === cls);
+    const list = getFilteredRoutines();
     const tbody = document.getElementById('routineTableBody');
     if (!tbody) return;
     if (!list.length) {
@@ -2410,9 +2678,15 @@
         <td>${r.period_time}</td>
         <td>${r.subject_name}</td>
         <td><strong>${r.teacher_name}</strong></td>
-        ${isAdmin ? `<td><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('class_routines', ${r.id}, loadRoutines)">ডিলিট</button></td>` : ''}
+        ${isAdmin ? `<td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('class_routines', ${r.id}, loadRoutines)">ডিলিট</button></td>` : ''}
       </tr>
     `).join('');
+  }
+
+  function downloadRoutinesCSV() {
+    const cls = document.getElementById('filterRoutineClass')?.value || 'ALL';
+    const rows = getFilteredRoutines().map(r => [r.day_name, r.class_name, r.period_time, r.subject_name, r.teacher_name]);
+    downloadCSV(`routine_${cls}.csv`, ['বার', 'শ্রেণি', 'সময়', 'বিষয়', 'শিক্ষক'], rows);
   }
 
   document.getElementById('noticeForm').addEventListener('submit', async (e) => {
@@ -2469,12 +2743,17 @@
         <div class="notice-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <strong>${n.title} <small>(${n.notice_date || '-'})</small></strong>
-            ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('notices', ${n.id}, loadNotices)">মুছুন</button>` : ''}
+            ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger no-print" onclick="deleteRecord('notices', ${n.id}, loadNotices)">মুছুন</button>` : ''}
           </div>
           <p style="margin:6px 0 0;">${n.body}</p>
         </div>
       `).join('') : '<p style="color:#6b7280; margin-top:14px;">কোনো নোটিশ প্রকাশিত হয়নি।</p>';
     }
+  }
+
+  function downloadNoticesCSV() {
+    const rows = allNotices.map(n => [n.notice_date || '', n.title || '', n.body || '']);
+    downloadCSV('notices_list.csv', ['তারিখ', 'শিরোনাম', 'বিস্তারিত'], rows);
   }
 
   async function loadNotices() {
@@ -2500,7 +2779,12 @@
     if (error) { console.error('loadHomeworks error:', error); return; }
     allHomeworks = data || [];
     const isAdmin = currentUserRole === 'admin';
-    document.getElementById('homeworkTableBody').innerHTML = allHomeworks.length ? allHomeworks.map(h => `<tr><td>${h.class_name}</td><td>${h.subject_name}</td><td>${h.description}</td><td>${h.due_date}</td>${isAdmin ? `<td><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('homeworks', ${h.id}, loadHomeworks)">ডিলিট</button></td>` : ''}</tr>`).join('') : '<tr><td colspan="5" style="text-align:center; color:#6b7280;">কোনো হোমওয়ার্ক পাওয়া যায়নি</td></tr>';
+    document.getElementById('homeworkTableBody').innerHTML = allHomeworks.length ? allHomeworks.map(h => `<tr><td>${h.class_name}</td><td>${h.subject_name}</td><td>${h.description}</td><td>${h.due_date}</td>${isAdmin ? `<td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('homeworks', ${h.id}, loadHomeworks)">ডিলিট</button></td>` : ''}</tr>`).join('') : '<tr><td colspan="5" style="text-align:center; color:#6b7280;">কোনো হোমওয়ার্ক পাওয়া যায়নি</td></tr>';
+  }
+
+  function downloadHomeworksCSV() {
+    const rows = allHomeworks.map(h => [h.class_name, h.subject_name, h.description, h.due_date]);
+    downloadCSV('homeworks_list.csv', ['শ্রেণি', 'বিষয়', 'বিবরণ', 'শেষ তারিখ'], rows);
   }
 
   document.getElementById('staffForm').addEventListener('submit', async (e) => {
@@ -2551,15 +2835,20 @@
     }
     tbody.innerHTML = allStaff.map(st => `
       <tr>
-        <td><img class="thumb" src="${st.photo_url || ''}" alt=""></td>
+        <td class="no-print"><img class="thumb" src="${st.photo_url || ''}" alt=""></td>
         <td><strong>${st.staff_name}</strong></td>
         <td>${st.designation}</td>
         <td>${st.mobile}</td>
         <td>${st.qualification || '-'}</td>
         <td>${st.address || '-'}</td>
-        <td><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('staff', ${st.id}, loadStaff)">ডিলিট</button></td>
+        <td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('staff', ${st.id}, loadStaff)">ডিলিট</button></td>
       </tr>
     `).join('');
+  }
+
+  function downloadStaffCSV() {
+    const rows = allStaff.map(st => [st.staff_name, st.designation, st.mobile, st.qualification || '', st.address || '']);
+    downloadCSV('staff_list.csv', ['নাম', 'পদবি', 'মোবাইল', 'যোগ্যতা', 'ঠিকানা'], rows);
   }
 
   async function loadStaff() {
