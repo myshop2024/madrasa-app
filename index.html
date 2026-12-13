@@ -731,14 +731,17 @@
     .id-logo-box { width: 15px; height: 15px; border-radius: 50%; background: #ffffff; border: 1.2px solid #f59e0b; overflow: hidden; }
     .id-logo-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* আইডি কার্ডে আরবীতে লেখা মাদ্রাসার নামের সুন্দর ক্যালিগ্রাফিক ফন্ট */
+    /* আইডি কার্ডে আরবীতে লেখা মাদ্রাসার নামের স্পষ্ট ও সংযুক্ত ফন্ট */
     .id-name-ar {
       font-family: 'Amiri', 'Aref Ruqaa', serif;
-      font-size: 12.2px;
+      font-size: 11px;
       font-weight: 700;
       color: #fff3b0;
-      line-height: 1.15;
-      letter-spacing: 0.2px;
+      line-height: 1.45;
+      letter-spacing: 0;
+      word-spacing: 1px;
+      direction: rtl;
+      unicode-bidi: isolate;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
@@ -749,14 +752,20 @@
     .id-avatar-wrap { position: relative; z-index: 3; margin: 0 auto; width: 0.72in; height: 0.72in; display: flex; align-items: center; justify-content: center; }
     .id-avatar-arc { position: absolute; inset: -4px; border-radius: 50%; border: 4px solid #f59e0b; border-bottom-color: transparent; border-right-color: transparent; transform: rotate(-38deg); }
     .id-photo {
-      width: 0.66in;
-      height: 0.66in;
+      width: 63px;
+      height: 63px;
+      min-width: 63px;
+      min-height: 63px;
+      max-width: 63px;
+      max-height: 63px;
+      aspect-ratio: 1 / 1;
       border-radius: 50%;
       object-fit: cover;
       object-position: center top;
       border: 2px solid #08788a;
       background: #ffffff;
       display: block;
+      flex-shrink: 0;
     }
     .id-body { position: relative; z-index: 3; padding: 7px 9px 1px; text-align: center; flex: 1; display: flex; flex-direction: column; }
     .id-student-name { margin: 0 0 3px; font-size: 12.2px; font-weight: 700; color: #054a58; }
@@ -2898,7 +2907,29 @@
       scale: 3,
       useCORS: true,
       allowTaint: true,
-      backgroundColor: '#d8f0fc'
+      backgroundColor: '#d8f0fc',
+      onclone: (clonedDoc) => {
+        clonedDoc.querySelectorAll('.id-photo').forEach(el => {
+          el.style.width = '63px';
+          el.style.height = '63px';
+          el.style.minWidth = '63px';
+          el.style.minHeight = '63px';
+          el.style.maxWidth = '63px';
+          el.style.maxHeight = '63px';
+          el.style.aspectRatio = '1 / 1';
+          el.style.borderRadius = '50%';
+          el.style.objectFit = 'cover';
+          el.style.objectPosition = 'center top';
+        });
+        clonedDoc.querySelectorAll('.id-name-ar').forEach(el => {
+          el.style.fontFamily = "'Amiri', 'Aref Ruqaa', serif";
+          el.style.fontSize = '11px';
+          el.style.lineHeight = '1.45';
+          el.style.letterSpacing = '0px';
+          el.style.direction = 'rtl';
+          el.style.unicodeBidi = 'isolate';
+        });
+      }
     });
     triggerJpgBlobDownload(canvas, filename);
   }
