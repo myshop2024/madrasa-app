@@ -488,6 +488,45 @@
     .list-print-header h3 { margin: 0; color: #000; font-size: 1.35rem; }
     .list-print-header p { margin: 3px 0; font-size: 0.92rem; color: #222; }
 
+    .question-paper-box {
+      border: 1.5px solid #111;
+      padding: 16px 20px;
+      margin-top: 18px;
+      background: #fff;
+      color: #000;
+      border-radius: 6px;
+    }
+    .qp-header {
+      text-align: center;
+      border-bottom: 1.5px solid #111;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .qp-header h3 {
+      margin: 0;
+      font-family: 'Tiro Bangla', 'Hind Siliguri', serif;
+      font-size: 1.38rem;
+      color: #000;
+    }
+    .qp-header p { margin: 2px 0; font-size: 0.9rem; font-weight: 600; }
+    .qp-meta-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-bottom: 1px solid #333;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .qp-questions-text {
+      white-space: pre-line;
+      font-size: 0.96rem;
+      line-height: 1.7;
+      color: #000;
+    }
+
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
     .modal-overlay.open { display: flex; }
     .modal-box { background: #fff; width: 100%; max-width: 860px; max-height: 90vh; overflow-y: auto; border-radius: 10px; padding: 20px; }
@@ -732,7 +771,6 @@
     .id-logo-box { width: 15px; height: 15px; border-radius: 50%; background: #ffffff; border: 1.2px solid #f59e0b; overflow: hidden; }
     .id-logo-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* আইডি কার্ডে আরবীতে লেখা মাদ্রাসার নামের স্পষ্ট ও সংযুক্ত ফন্ট */
     .id-name-ar {
       font-family: 'Amiri', 'Aref Ruqaa', serif;
       font-size: 11px;
@@ -997,7 +1035,7 @@
           <span>৮. নোটিশ বোর্ড</span>
           <span class="nav-pill-count" id="navNoticeBadge">নতুন</span>
         </button>
-        <button data-tab="homeworkTab" onclick="switchTab('homeworkTab', this)"><span>৯. হোমওয়ার্ক</span></button>
+        <button data-tab="questionTab" onclick="switchTab('questionTab', this)"><span>৯. প্রশ্ন তৈরি করুন</span></button>
         <button class="admin-only" data-tab="staffTab" onclick="switchTab('staffTab', this)"><span>১০. স্টাফ তথ্যভাণ্ডার</span></button>
         <button class="admin-only" data-tab="settingsTab" onclick="switchTab('settingsTab', this)"><span>১১. মুহতামিম ও মাদ্রাসা তথ্য</span></button>
         <button class="admin-only" data-tab="usersTab" onclick="switchTab('usersTab', this)">
@@ -1050,6 +1088,7 @@
           <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTabByName('listTab')">শিক্ষার্থী তালিকা দেখুন</button>
           <button type="button" class="btn btn-outline admin-only" style="margin-top:0;" onclick="jumpToTabByName('feeTab')">ফি/বেতন জমা নিন</button>
           <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTabByName('routineTab')">ক্লাস রুটিন দেখুন</button>
+          <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTabByName('questionTab')">প্রশ্ন তৈরি করুন</button>
         </div>
 
         <div class="section-header-flex">
@@ -1426,35 +1465,66 @@
         </div>
       </section>
 
-      <section id="homeworkTab" class="section">
-        <h2>এসাইনমেন্ট ও হোমওয়ার্ক</h2>
-        <form id="homeworkForm" class="admin-only">
+      <section id="questionTab" class="section">
+        <h2>প্রশ্ন তৈরি করুন (সকল বিষয়)</h2>
+        <form id="questionForm" class="admin-only">
           <div class="form-grid">
-            <div class="form-group"><label>শ্রেণি *</label><select id="hwClass" class="class-select" required></select></div>
-            <div class="form-group"><label>বিষয় *</label><input type="text" id="hwSubject" required></div>
-            <div class="form-group"><label>জমা দেওয়ার শেষ তারিখ *</label><input type="date" id="hwDueDate" required></div>
+            <div class="form-group">
+              <label>কোন শ্রেণি *</label>
+              <select id="qpClass" class="class-select" required></select>
+            </div>
+            <div class="form-group">
+              <label>কোন পরীক্ষা *</label>
+              <input type="text" id="qpExamName" placeholder="যেমন: প্রথম সাময়িক / অর্ধবার্ষিক / বার্ষিক পরীক্ষা ২০২৬" required>
+            </div>
+            <div class="form-group">
+              <label>মোট নম্বর *</label>
+              <input type="text" id="qpTotalMarks" placeholder="যেমন: ১০০" required>
+            </div>
+            <div class="form-group">
+              <label>সময় (ঐচ্ছিক)</label>
+              <input type="text" id="qpDuration" placeholder="যেমন: ৩ ঘণ্টা">
+            </div>
           </div>
-          <div class="form-group" style="margin-top:10px;">
-            <label>হোমওয়ার্কের বিবরণ *</label>
-            <textarea id="hwDescription" rows="3" required></textarea>
+          <div class="form-group" style="margin-top:12px;">
+            <label>সকল বিষয়ের প্রশ্নসমূহ (বিষয় অনুযায়ী প্রশ্ন লিখুন) *</label>
+            <textarea id="qpAllSubjectsText" rows="9" placeholder="যেমন:&#10;১. কুরআন ও তাজবীদ:&#10;(ক) মাখরাজ কাকে বলে? মাখরাজ কয়টি ও কী কী? (১০)&#10;&#10;২. হাদিস ও ফিকহ:&#10;(ক) ওযুর ফরজ কয়টি ও কী কী? (১০)&#10;&#10;৩. আরবি / বাংলা / ইংরেজি / গণিত:&#10;..." required></textarea>
           </div>
-          <button type="submit" class="btn">হোমওয়ার্ক যুক্ত করুন</button>
+          <button type="submit" class="btn" id="qpSubmitBtn">প্রশ্ন সংরক্ষণ করুন</button>
         </form>
-        <div class="toolbar-actions no-print" style="margin-top:16px;">
-          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('homeworkListPrintArea', 'হোমওয়ার্ক ও এসাইনমেন্ট তালিকা')">🖨️ প্রিন্ট (A4)</button>
-          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('homeworkListPrintArea', 'হোমওয়ার্ক ও এসাইনমেন্ট তালিকা')">📄 PDF ডাউনলোড</button>
-          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadHomeworksCSV()">⬇️ ডাউনলোড (CSV)</button>
+
+        <div class="toolbar-actions no-print" style="margin-top:18px;">
+          <label style="margin:0;">শ্রেণি অনুযায়ী প্রশ্ন দেখুন:</label>
+          <select id="filterQuestionClass" class="class-filter-select" onchange="renderQuestionsTable()"></select>
+          <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('questionListPrintArea', 'তৈরিকৃত প্রশ্নপত্র তালিকা')">🖨️ তালিকা প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('questionListPrintArea', 'তৈরিকৃত প্রশ্নপত্র তালিকা')">📄 PDF ডাউনলোড</button>
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadQuestionsCSV()">⬇️ ডাউনলোড (CSV)</button>
         </div>
-        <div id="homeworkListPrintArea" style="overflow-x:auto;">
+
+        <div id="questionListPrintArea" style="overflow-x:auto;">
           <div class="list-print-header">
             <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
             <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
-            <p><strong>হোমওয়ার্ক ও এসাইনমেন্ট তালিকা</strong></p>
+            <p><strong>তৈরিকৃত প্রশ্নপত্র তালিকা</strong></p>
           </div>
           <table>
-            <thead><tr><th>শ্রেণি</th><th>বিষয়</th><th>বিবরণ</th><th>শেষ তারিখ</th><th class="admin-only no-print">অ্যাকশন</th></tr></thead>
-            <tbody id="homeworkTableBody"></tbody>
+            <thead>
+              <tr>
+                <th>শ্রেণি</th><th>পরীক্ষা</th><th>মোট নম্বর</th><th>সময়</th><th class="no-print">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="questionTableBody">
+              <tr><td colspan="5" style="text-align:center; color:#6b7280;">কোনো প্রশ্ন তৈরি করা হয়নি</td></tr>
+            </tbody>
           </table>
+        </div>
+
+        <div id="questionPaperPreviewContainer" style="display:none; margin-top:20px;">
+          <div class="toolbar-actions no-print">
+            <button type="button" class="btn" style="margin-top:0;" onclick="printElement('questionPaperPreviewArea')">🖨️ প্রশ্নপত্র প্রিন্ট করুন (A4)</button>
+            <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="downloadListPDF('questionPaperPreviewArea', 'পরীক্ষার প্রশ্নপত্র')">📄 প্রশ্নপত্র PDF ডাউনলোড</button>
+          </div>
+          <div id="questionPaperPreviewArea" class="question-paper-box"></div>
         </div>
       </section>
 
@@ -1653,6 +1723,7 @@
   const sb = hasValidSupabase ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
   const LOGO_CACHE_KEY = 'madrasa_cached_logo_url_v1';
+  const QUESTIONS_LOCAL_KEY = 'madrasa_question_papers_v1';
   const MAX_PHOTO_BYTES = 300 * 1024;
   const CARDS_PER_A4_PAGE = 9;
   const CLASSES = ['নূরানী', 'নাযেরা', 'হিফজুল কুরআন', 'ইবতেদায়ী ১ম', 'ইবতেদায়ী ২য়', 'ইবতেদায়ী ৩য়', 'ইবতেদায়ী ৪র্থ', 'ইবতেদায়ী ৫ম', 'মিযান', 'নাহবেমীর', 'হেদায়াতুন্নাহু', 'কাফিয়া', 'শরহে বেকায়া'];
@@ -1672,7 +1743,7 @@
     signature_url: ''
   };
 
-  let allStudents = [], allFees = [], allRoutines = [], allResults = [], allNotices = [], allHomeworks = [], allStaff = [], allUsersList = [], appNotifications = [];
+  let allStudents = [], allFees = [], allRoutines = [], allResults = [], allNotices = [], allQuestions = [], allStaff = [], allUsersList = [], appNotifications = [];
   let currentAuthUserId = null, appInitialized = false, signingUpInProgress = false, notifChannel = null;
   let currentAuthMode = 'admin_login', currentUserRole = 'user';
   let cameraStream = null, activeCameraInputId = null, activeCameraStatusId = null, activeCameraPreviewId = null, activeCameraClearBtnId = null;
@@ -1786,31 +1857,12 @@
           table { width: 100%; border-collapse: collapse; margin-top: 10px; }
           th, td { border: 1px solid #444; padding: 7px 9px; text-align: left; font-size: 0.88rem; }
           th { background: #f1f5f9; }
-          .print-doc-box { border: 1.5px solid #111; padding: 8px 12px; background: #fff; color: #000; width: 100%; min-height: 10.45in; display: flex; flex-direction: column; justify-content: space-between; page-break-inside: avoid; break-inside: avoid; }
-          .madrasa-form-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-          .madrasa-form-logo { width: 72px; height: 72px; object-fit: contain; border: 1.5px solid #111; padding: 2px; background: #fff; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
-          .madrasa-form-center { text-align: center; flex: 1; }
-          .madrasa-form-center h2.main-title { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 1.72rem; font-weight: 700; color: #000; line-height: 1.12; }
-          .madrasa-form-center p.sub-addr { margin: 2px 0 4px; font-size: 0.9rem; font-weight: 700; color: #000; }
-          .form-badge-title { display: inline-block; background: #0b0f19; color: #fff; padding: 2px 20px; border-radius: 15px; font-weight: 700; font-size: 1rem; margin: 2px 0 5px; }
-          .form-meta-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; font-weight: 700; margin-top: 2px; }
-          .form-check-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #111; text-align: center; line-height: 11px; font-size: 10.5px; font-weight: 700; vertical-align: middle; margin-right: 3px; background: #fff; }
-          .form-fee-box { display: inline-block; min-width: 68px; border: 1.5px solid #111; padding: 0 5px; height: 18px; line-height: 16px; text-align: center; vertical-align: middle; background: #fff; }
-          .form-bismillah-salutation { text-align: center; font-size: 0.88rem; font-weight: 700; margin: 4px 0 2px; color: #000; }
-          .form-photo-box { width: 88px; height: 102px; border: 1.5px solid #111; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; background: #fff; }
-          .form-photo-box img { width: 100%; height: 100%; object-fit: cover; }
-          .dept-banner { background: #0b0f19; color: #fff; text-align: center; font-weight: 700; padding: 3px 10px; font-size: 0.9rem; margin: 5px 0 4px; border-radius: 3px; }
-          .fill-line { border-bottom: 1.2px dotted #222; padding: 0 4px; font-weight: 600; display: inline-block; min-width: 65px; }
-          .dept-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; font-size: 0.82rem; font-weight: 600; }
-          .dept-grid-3 { display: grid; grid-template-columns: 1.25fr 0.85fr 1fr; gap: 2px 10px; font-size: 0.82rem; font-weight: 600; }
-          .dept-row { margin-bottom: 2px; font-size: 0.82rem; font-weight: 600; line-height: 1.35; }
-          .oath-row-flex { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 3px 0 4px; }
-          .oath-text-col { flex: 1; font-size: 0.82rem; font-weight: 600; line-height: 1.35; }
-          .oath-sig-col { width: 165px; flex-shrink: 0; font-size: 0.8rem; font-weight: 600; line-height: 1.45; }
-          .talimat-sign-block { text-align: right; font-size: 0.8rem; font-weight: 600; line-height: 1.4; margin-top: 2px; }
-          .ihtimam-sign-block { text-align: right; font-size: 0.82rem; font-weight: 600; line-height: 1.45; margin: 2px 0 5px; }
-          .form-footer-note { background: #0b0f19; color: #fff; text-align: center; font-weight: 700; padding: 4px 10px; font-size: 0.85rem; border-radius: 3px; margin-top: 4px; }
-          .notice-card { border: 1px solid #cbd5e1; border-left: 4px solid #0f5132; padding: 10px 12px; border-radius: 6px; margin-top: 10px; }
+          .question-paper-box { border: 1.5px solid #111; padding: 14px 18px; background: #fff; color: #000; }
+          .qp-header { text-align: center; border-bottom: 1.5px solid #111; padding-bottom: 8px; margin-bottom: 10px; }
+          .qp-header h3 { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 1.38rem; color: #000; }
+          .qp-header p { margin: 2px 0; font-size: 0.9rem; font-weight: 600; }
+          .qp-meta-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.92rem; font-weight: 700; border-bottom: 1px solid #333; padding-bottom: 6px; margin-bottom: 12px; }
+          .qp-questions-text { white-space: pre-line; font-size: 0.96rem; line-height: 1.7; color: #000; }
           @page { size: A4 portrait; margin: 0.6in; }
         </style>
       </head>
@@ -2274,14 +2326,14 @@
       appInitialized = true;
       await loadSettings();
       await loadStudents();
-      await Promise.all([loadResults(), loadFees(), loadRoutines(), loadNotices(), loadHomeworks(), loadStaff()]);
+      await Promise.all([loadResults(), loadFees(), loadRoutines(), loadNotices(), loadQuestions(), loadStaff()]);
       applyRolePermissions(profile.role);
     }
 
     await loadAppNotifications();
     subscribeRealtimeNotifications();
     if (profile.role === 'admin') await loadUsersList();
-    renderRecentStudents(); renderMyApplicationsTable(); renderAdminApplicationsTable(); renderStudentTable(); renderRoutineTable();
+    renderRecentStudents(); renderMyApplicationsTable(); renderAdminApplicationsTable(); renderStudentTable(); renderRoutineTable(); renderQuestionsTable();
   }
 
   function initClassDropdowns() {
@@ -2313,6 +2365,7 @@
     if (tabId === 'feeTab') renderFeesTable();
     if (tabId === 'routineTab') renderRoutineTable();
     if (tabId === 'noticeTab') renderNoticesUI();
+    if (tabId === 'questionTab') renderQuestionsTable();
     if (tabId === 'staffTab') renderStaffTable();
   }
 
@@ -3362,27 +3415,135 @@
     renderNoticesUI();
   }
 
-  document.getElementById('homeworkForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!sb || currentUserRole !== 'admin') return;
-    const { error } = await sb.from('homeworks').insert([{ class_name: document.getElementById('hwClass').value, subject_name: document.getElementById('hwSubject').value, due_date: document.getElementById('hwDueDate').value, description: document.getElementById('hwDescription').value }]).select();
-    if (error) { alert('হোমওয়ার্ক সংরক্ষণ ত্রুটি: ' + error.message); return; }
-    e.target.reset();
-    await loadHomeworks();
-  });
-
-  async function loadHomeworks() {
-    if (!sb) return;
-    const { data, error } = await sb.from('homeworks').select('*').order('id', { ascending: false });
-    if (error) { console.error('loadHomeworks error:', error); return; }
-    allHomeworks = data || [];
-    const isAdmin = currentUserRole === 'admin';
-    document.getElementById('homeworkTableBody').innerHTML = allHomeworks.length ? allHomeworks.map(h => `<tr><td>${h.class_name}</td><td>${h.subject_name}</td><td>${h.description}</td><td>${h.due_date}</td>${isAdmin ? `<td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('homeworks', ${h.id}, loadHomeworks)">ডিলিট</button></td>` : ''}</tr>`).join('') : '<tr><td colspan="5" style="text-align:center; color:#6b7280;">কোনো হোমওয়ার্ক পাওয়া যায়নি</td></tr>';
+  function saveLocalQuestions() {
+    try { localStorage.setItem(QUESTIONS_LOCAL_KEY, JSON.stringify(allQuestions)); } catch (_e) {}
   }
 
-  function downloadHomeworksCSV() {
-    const rows = allHomeworks.map(h => [h.class_name, h.subject_name, h.description, h.due_date]);
-    downloadCSV('homeworks_list.csv', ['শ্রেণি', 'বিষয়', 'বিবরণ', 'শেষ তারিখ'], rows);
+  function loadLocalQuestions() {
+    try {
+      const raw = localStorage.getItem(QUESTIONS_LOCAL_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (_e) { return []; }
+  }
+
+  document.getElementById('questionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন প্রশ্ন তৈরি করতে পারবেন।'); return; }
+    const btn = document.getElementById('qpSubmitBtn');
+    btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
+
+    const payload = {
+      id: Date.now(),
+      class_name: document.getElementById('qpClass').value,
+      exam_name: document.getElementById('qpExamName').value.trim(),
+      total_marks: document.getElementById('qpTotalMarks').value.trim(),
+      duration_text: document.getElementById('qpDuration').value.trim(),
+      questions_text: document.getElementById('qpAllSubjectsText').value.trim()
+    };
+
+    if (sb) {
+      const { data, error } = await sb.from('question_papers').insert([payload]).select();
+      if (!error && Array.isArray(data) && data[0]) {
+        payload.id = data[0].id;
+      }
+    }
+
+    allQuestions = [payload, ...allQuestions.filter(q => q.id !== payload.id)];
+    saveLocalQuestions();
+
+    btn.disabled = false; btn.textContent = 'প্রশ্ন সংরক্ষণ করুন';
+    e.target.reset();
+    initClassDropdowns();
+    renderQuestionsTable();
+    viewQuestionPaper(payload.id);
+    alert('প্রশ্নপত্র সফলভাবে সংরক্ষিত হয়েছে!');
+  });
+
+  async function loadQuestions() {
+    const localItems = loadLocalQuestions();
+    if (!sb) {
+      allQuestions = localItems;
+      renderQuestionsTable();
+      return;
+    }
+    const { data, error } = await sb.from('question_papers').select('*').order('id', { ascending: false });
+    if (error) {
+      allQuestions = localItems;
+    } else {
+      const dbItems = data || [];
+      const dbIds = new Set(dbItems.map(x => String(x.id)));
+      allQuestions = [...dbItems, ...localItems.filter(x => !dbIds.has(String(x.id)))];
+      saveLocalQuestions();
+    }
+    renderQuestionsTable();
+  }
+
+  function getFilteredQuestions() {
+    const cls = document.getElementById('filterQuestionClass')?.value || 'ALL';
+    return cls === 'ALL' ? allQuestions : allQuestions.filter(q => q.class_name === cls);
+  }
+
+  function renderQuestionsTable() {
+    const isAdmin = currentUserRole === 'admin';
+    const list = getFilteredQuestions();
+    const tbody = document.getElementById('questionTableBody');
+    if (!tbody) return;
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#6b7280;">কোনো প্রশ্ন তৈরি করা হয়নি</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(q => `
+      <tr>
+        <td><strong>${q.class_name}</strong></td>
+        <td>${q.exam_name}</td>
+        <td><strong>${q.total_marks}</strong></td>
+        <td>${q.duration_text || '-'}</td>
+        <td class="no-print">
+          <button type="button" class="btn btn-sm" onclick="viewQuestionPaper(${q.id})">প্রশ্নপত্র দেখুন / প্রিন্ট</button>
+          ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestionPaper(${q.id})">ডিলিট</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function viewQuestionPaper(id) {
+    const q = allQuestions.find(x => String(x.id) === String(id));
+    if (!q) return;
+    const box = document.getElementById('questionPaperPreviewContainer');
+    const area = document.getElementById('questionPaperPreviewArea');
+    area.innerHTML = `
+      <div class="qp-header">
+        <h3>${institutionData.madrasa_name}</h3>
+        <p>${institutionData.madrasa_address}</p>
+        <p style="margin-top:4px; font-size:1.05rem;"><strong>${q.exam_name}</strong></p>
+      </div>
+      <div class="qp-meta-row">
+        <span>শ্রেণি: ${q.class_name}</span>
+        <span>${q.duration_text ? `সময়: ${q.duration_text}` : ''}</span>
+        <span>মোট নম্বর: ${q.total_marks}</span>
+      </div>
+      <div class="qp-questions-text">${q.questions_text}</div>
+    `;
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function deleteQuestionPaper(id) {
+    if (currentUserRole !== 'admin' || !confirm('এই প্রশ্নপত্রটি মুছে ফেলতে চান?')) return;
+    allQuestions = allQuestions.filter(q => String(q.id) !== String(id));
+    saveLocalQuestions();
+    if (sb) {
+      await sb.from('question_papers').delete().eq('id', id);
+    }
+    const previewBox = document.getElementById('questionPaperPreviewContainer');
+    if (previewBox) previewBox.style.display = 'none';
+    renderQuestionsTable();
+  }
+
+  function downloadQuestionsCSV() {
+    const cls = document.getElementById('filterQuestionClass')?.value || 'ALL';
+    const rows = getFilteredQuestions().map(q => [q.class_name, q.exam_name, q.total_marks, q.duration_text || '', q.questions_text]);
+    downloadCSV(`question_papers_${cls}.csv`, ['শ্রেণি', 'পরীক্ষা', 'মোট নম্বর', 'সময়', 'সকল বিষয়ের প্রশ্ন'], rows);
   }
 
   document.getElementById('staffForm').addEventListener('submit', async (e) => {
