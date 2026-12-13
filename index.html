@@ -6,6 +6,7 @@
   <title>দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ - ব্যবস্থাপনা অ্যাপস</title>
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Poppins:wght@600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --primary: #0f5132;
@@ -2742,11 +2743,11 @@
   function buildPortraitIdCardHTML(s) {
     const yearLabel = (s.application_date && /^\d{4}/.test(s.application_date)) ? `${toBnNum(s.application_date.slice(0, 4))} খ্রিস্টাব্দ` : `${toBnNum(new Date().getFullYear())} খ্রিস্টাব্দ`;
     return `
-      ${institutionData.logo_url ? `<div class="id-card-watermark"><img src="${institutionData.logo_url}" alt=""></div>` : ''}
+      ${institutionData.logo_url ? `<div class="id-card-watermark"><img src="${institutionData.logo_url}" crossorigin="anonymous" alt=""></div>` : ''}
       <div class="id-top-bg">
         <div class="id-top-diag-overlay"></div>
         <div class="id-header-stack">
-          ${institutionData.logo_url ? `<div class="id-logo-box"><img src="${institutionData.logo_url}" alt="Logo"></div>` : ''}
+          ${institutionData.logo_url ? `<div class="id-logo-box"><img src="${institutionData.logo_url}" crossorigin="anonymous" alt="Logo"></div>` : ''}
           <span class="id-name-ar" dir="rtl">${institutionData.madrasa_name_ar || ''}</span>
           <h4 class="id-name-bn">${institutionData.madrasa_name}</h4>
           <span class="id-name-en">${institutionData.madrasa_name_en || ''}</span>
@@ -2754,7 +2755,7 @@
         <div class="id-wave-cut"></div>
       </div>
       <div class="id-card-title-row"><span class="id-card-badge">পরিচয়পত্র</span></div>
-      <div class="id-avatar-wrap"><div class="id-avatar-arc"></div><img class="id-photo" src="${s.photo_url || ''}" alt=""></div>
+      <div class="id-avatar-wrap"><div class="id-avatar-arc"></div><img class="id-photo" src="${s.photo_url || ''}" crossorigin="anonymous" alt=""></div>
       <div class="id-body">
         <div class="id-student-name">${s.student_name || '-'}</div>
         <div class="id-details">
@@ -2766,7 +2767,7 @@
         </div>
       </div>
       <div class="id-sig-footer">
-        ${institutionData.signature_url ? `<img class="id-muhtamim-sig-img" src="${institutionData.signature_url}" alt="">` : ''}
+        ${institutionData.signature_url ? `<img class="id-muhtamim-sig-img" src="${institutionData.signature_url}" crossorigin="anonymous" alt="">` : ''}
         <div class="id-muhtamim-sig-line">মুহতামিম/পরিচালক</div>
       </div>
       <div class="id-bottom-area"><div class="id-bottom-bar"><div class="id-bottom-left-accent"></div></div><div class="id-leaf-cluster">🌿</div></div>
@@ -2784,114 +2785,96 @@
     cardEl.innerHTML = buildPortraitIdCardHTML(s);
   }
 
-  function openIdCardDownloadWindow(titleText, bodyInnerHTML, extraStyle = '') {
-    const dlWin = window.open('', '_blank', 'width=860,height=720');
-    if (!dlWin) {
-      alert('পপ-আপ ব্লক করা আছে! অনুগ্রহ করে ব্রাউজারে পপ-আপ চালু করুন।');
-      return;
-    }
-    dlWin.document.open();
-    dlWin.document.write(`
-      <!DOCTYPE html>
-      <html lang="bn">
-      <head>
-        <meta charset="UTF-8" />
-        <title>${titleText}</title>
-        <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Poppins:wght@600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
-        <style>
-          * { box-sizing: border-box; font-family: 'Noto Sans Bengali', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          body { margin: 0; padding: 16px; background: #f1f5f9; display: flex; flex-direction: column; align-items: center; }
-          .id-card {
-            position: relative; width: 2.125in; height: 3.375in; border-radius: 12px; overflow: hidden;
-            background: #d8f0fc; border: 1px solid #7ab2d1; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
-            display: flex; flex-direction: column; justify-content: space-between; color: #0b3b49;
-          }
-          .id-card-watermark { position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%); width: 1.15in; height: 1.15in; opacity: 0.11; pointer-events: none; z-index: 1; display: flex; align-items: center; justify-content: center; }
-          .id-card-watermark img { width: 100%; height: 100%; object-fit: contain; }
-          .id-top-bg {
-            position: relative; height: 1.52in;
-            background-color: #066375;
-            background-image:
-              repeating-linear-gradient(60deg, rgba(255,255,255,0.055) 0px, rgba(255,255,255,0.055) 1px, transparent 1px, transparent 10px),
-              repeating-linear-gradient(-60deg, rgba(255,255,255,0.055) 0px, rgba(255,255,255,0.055) 1px, transparent 1px, transparent 10px),
-              linear-gradient(135deg, #044c5b 0%, #077487 58%, #09889c 100%);
-            padding: 4px 5px 0; text-align: center; color: #ffffff;
-          }
-          .id-top-diag-overlay { position: absolute; inset: 0; background: linear-gradient(162deg, transparent 54%, rgba(3, 56, 68, 0.36) 54.4%); pointer-events: none; z-index: 0; }
-          .id-wave-cut { position: absolute; left: -10%; right: -10%; bottom: -17px; height: 34px; background: #d8f0fc; border-top-left-radius: 56% 18px; border-top-right-radius: 44% 32px; z-index: 1; }
-          .id-header-stack { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-          .id-logo-box { width: 15px; height: 15px; border-radius: 50%; background: #ffffff; border: 1.2px solid #f59e0b; overflow: hidden; }
-          .id-logo-box img { width: 100%; height: 100%; object-fit: cover; }
-          .id-name-ar { font-family: 'Aref Ruqaa', serif; font-size: 11px; font-weight: 700; color: #fff3b0; line-height: 1.05; }
-          .id-name-bn { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 10.2px; font-weight: 700; color: #ffffff; line-height: 1.08; }
-          .id-name-en { font-family: 'Poppins', sans-serif; font-size: 6.2px; font-weight: 700; color: #fef08a; line-height: 1.06; }
-          .id-card-title-row { position: relative; z-index: 3; text-align: center; margin-top: -0.58in; margin-bottom: 2px; }
-          .id-card-badge { display: inline-block; background: #f59e0b; color: #052f38; font-size: 7.2px; font-weight: 700; padding: 1px 8px; border-radius: 8px; }
-          .id-avatar-wrap { position: relative; z-index: 3; margin: 0 auto; width: 0.72in; height: 0.72in; display: flex; align-items: center; justify-content: center; }
-          .id-avatar-arc { position: absolute; inset: -4px; border-radius: 50%; border: 4px solid #f59e0b; border-bottom-color: transparent; border-right-color: transparent; transform: rotate(-38deg); }
-          .id-photo { width: 0.66in; height: 0.66in; border-radius: 50%; object-fit: cover; border: 2px solid #08788a; background: #ffffff; }
-          .id-body { position: relative; z-index: 3; padding: 7px 9px 1px; text-align: center; flex: 1; display: flex; flex-direction: column; }
-          .id-student-name { margin: 0 0 3px; font-size: 12.2px; font-weight: 700; color: #054a58; }
-          .id-details { text-align: left; font-size: 8.6px; font-weight: 600; line-height: 1.22; color: #0f172a; }
-          .id-info-row { display: flex; align-items: baseline; margin-bottom: 0.6px; }
-          .id-info-label { width: 50px; flex-shrink: 0; }
-          .id-info-colon { width: 6px; flex-shrink: 0; font-weight: 700; }
-          .id-info-val { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-          .id-sig-footer { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; padding: 0 9px 1px; margin-top: auto; }
-          .id-muhtamim-sig-img { max-height: 14px; max-width: 56px; object-fit: contain; }
-          .id-muhtamim-sig-line { font-size: 6.4px; font-weight: 700; color: #054a58; border-top: 0.8px solid #054a58; padding-top: 0.5px; }
-          .id-bottom-area { position: relative; z-index: 3; height: 13px; }
-          .id-bottom-bar { position: relative; height: 11px; background: linear-gradient(90deg, #065a69 0%, #0b8396 100%); border-top-left-radius: 14px; margin-left: 36px; margin-top: 2px; }
-          .id-bottom-left-accent { position: absolute; left: -36px; bottom: 0; width: 28px; height: 11px; background: #14bce0; border-top-right-radius: 12px; }
-          .id-leaf-cluster { position: absolute; right: 4px; bottom: 1px; font-size: 12.5px; line-height: 1; }
-          .a4-page-sheet {
-            width: 198mm; min-height: 285mm; margin: 0 auto 14px; background: #ffffff;
-            border: 1px solid #cbd5e1; padding: 4mm; display: grid;
-            grid-template-columns: repeat(3, 2.125in); grid-template-rows: repeat(3, 3.375in); gap: 4mm 5.5mm;
-            justify-content: center;
-          }
-          .a4-page-sheet.single-card-sheet { display: flex; align-items: flex-start; justify-content: flex-start; padding: 6mm; }
-          ${extraStyle}
-          @media print {
-            body { padding: 0; background: #fff; }
-            .a4-page-sheet { border: none; margin: 0; }
-            @page { size: A4 portrait; margin: 0.4in; }
-          }
-        </style>
-      </head>
-      <body>
-        ${bodyInnerHTML}
-        <script>
-          window.onload = function() {
-            setTimeout(function() { window.print(); }, 250);
-          };
-        <\/script>
-      </body>
-      </html>
-    `);
-    dlWin.document.close();
+  async function waitForImagesInElement(rootEl) {
+    const imgs = Array.from(rootEl.querySelectorAll('img'));
+    await Promise.all(imgs.map(img => {
+      if (!img.src) return Promise.resolve();
+      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+      return new Promise(resolve => {
+        const done = () => resolve();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+        setTimeout(done, 2500);
+      });
+    }));
   }
 
-  function downloadSingleIdCard() {
+  function triggerJpgBlobDownload(canvas, filename) {
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/jpeg', 0.95);
+  }
+
+  async function renderElementToJpgDownload(targetEl, filename) {
+    if (typeof html2canvas !== 'function') {
+      alert('JPG জেনারেটর লোড হয়নি। অনুগ্রহ করে পেজ রিফ্রেশ করুন।');
+      return;
+    }
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+    await waitForImagesInElement(targetEl);
+    const canvas = await html2canvas(targetEl, {
+      scale: 3,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#ffffff'
+    });
+    triggerJpgBlobDownload(canvas, filename);
+  }
+
+  async function downloadSingleIdCard() {
     const approved = allStudents.filter(s => s.application_status !== 'pending' && s.application_status !== 'rejected');
     const selectedId = Number(document.getElementById('idCardStudentSelect')?.value) || approved[0]?.id;
     const s = approved.find(x => x.id === selectedId);
     if (!s) { alert('কোনো শিক্ষার্থী নির্বাচন করা হয়নি।'); return; }
-    openIdCardDownloadWindow(
-      `আইডি কার্ড - ${s.student_name}`,
-      `<div class="a4-page-sheet single-card-sheet"><div class="id-card">${buildPortraitIdCardHTML(s)}</div></div>`
-    );
+
+    const tempHolder = document.createElement('div');
+    tempHolder.style.position = 'fixed';
+    tempHolder.style.left = '-9999px';
+    tempHolder.style.top = '0';
+    tempHolder.innerHTML = `<div class="id-card" id="tempSingleIdCard">${buildPortraitIdCardHTML(s)}</div>`;
+    document.body.appendChild(tempHolder);
+
+    const cardNode = document.getElementById('tempSingleIdCard');
+    const safeName = String(s.student_name || 'Student').replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_');
+    await renderElementToJpgDownload(cardNode, `ID_Card_${s.id}_${safeName}.jpg`);
+    document.body.removeChild(tempHolder);
   }
 
-  function downloadAllIdCards() {
+  async function downloadAllIdCards() {
     const cls = document.getElementById('batchCardClassFilter')?.value || 'ALL';
     const approved = allStudents.filter(s => (s.application_status !== 'pending' && s.application_status !== 'rejected') && (cls === 'ALL' || s.admission_class === cls));
     if (!approved.length) { alert('কোনো শিক্ষার্থী পাওয়া যায়নি।'); return; }
+
+    const tempHolder = document.createElement('div');
+    tempHolder.style.position = 'fixed';
+    tempHolder.style.left = '-9999px';
+    tempHolder.style.top = '0';
+
     let html = '';
     for (let i = 0; i < approved.length; i += CARDS_PER_A4_PAGE) {
       html += `<div class="a4-page-sheet">${approved.slice(i, i + CARDS_PER_A4_PAGE).map(st => `<div class="id-card">${buildPortraitIdCardHTML(st)}</div>`).join('')}</div>`;
     }
-    openIdCardDownloadWindow(`আইডি কার্ড সমূহ - ${cls}`, html);
+    tempHolder.innerHTML = html;
+    document.body.appendChild(tempHolder);
+
+    const sheets = Array.from(tempHolder.querySelectorAll('.a4-page-sheet'));
+    for (let idx = 0; idx < sheets.length; idx++) {
+      const pageSuffix = sheets.length > 1 ? `_Page_${idx + 1}` : '';
+      await renderElementToJpgDownload(sheets[idx], `All_ID_Cards_${cls}${pageSuffix}.jpg`);
+      await new Promise(r => setTimeout(r, 250));
+    }
+
+    document.body.removeChild(tempHolder);
   }
 
   function printSingleIdCardA4() {
