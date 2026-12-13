@@ -329,9 +329,6 @@
 
     /* ======================================================
        পোর্ট্রেট আইডি কার্ড ডিজাইন: ২.১২৫ ইঞ্চি × ৩.৩৭৫ ইঞ্চি
-       উপরে ক্যালিগ্রাফিক আরবি শিরোনাম, বড় বাংলা ও ইংরেজি নাম
-       তার নিচে ও ছবির একটু উপরে "পরিচয়পত্র"
-       ছবির নিচে বাড়তি গ্যাপ দিয়ে শিক্ষার্থীর নাম ও তথ্য
        ====================================================== */
     .id-toolbar {
       display: flex;
@@ -367,7 +364,6 @@
       print-color-adjust: exact;
     }
 
-    /* কার্ডের মাঝখানে লোগোর হালকা ওয়াটারমার্ক */
     .id-card-watermark {
       position: absolute;
       left: 50%;
@@ -389,7 +385,6 @@
       filter: grayscale(15%);
     }
 
-    /* উপরের ডার্ক টিল ইসলামিক জ্যামিতিক প্যাটার্ন ব্যাকগ্রাউন্ড */
     .id-top-bg {
       position: relative;
       height: 1.50in;
@@ -415,7 +410,6 @@
       color: #ffffff;
     }
 
-    /* ডান দিকের উঁচু ও বামের ঢেউয়ের ওয়েভ বিভাজক (মূল কার্ডের মতো) */
     .id-wave-cut {
       position: absolute;
       left: -12%;
@@ -428,7 +422,6 @@
       z-index: 1;
     }
 
-    /* আরবি ক্যালিগ্রাফি, বড় বাংলা ও ইংরেজি নাম */
     .id-header-stack {
       position: relative;
       z-index: 2;
@@ -498,7 +491,6 @@
       max-width: 100%;
     }
 
-    /* "পরিচয়পত্র" লেখাটি মাদ্রাসার নামের নিচে ও ছবির একটু ওপরে */
     .id-card-title-row {
       position: relative;
       z-index: 3;
@@ -521,7 +513,6 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
     }
 
-    /* মাঝের গোল্ডেন-বর্ডারসহ বৃত্তাকার ছবি ("পরিচয়পত্র"-এর ঠিক নিচে) */
     .id-avatar-wrap {
       position: relative;
       z-index: 3;
@@ -551,11 +542,10 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
     }
 
-    /* ছবির নিচে বাড়তি গ্যাপ দিয়ে শিক্ষার্থীর নাম ও বাকি তথ্য */
     .id-body {
       position: relative;
       z-index: 3;
-      padding: 9px 9px 2px;
+      padding: 7px 9px 1px;
       text-align: center;
       flex: 1;
       display: flex;
@@ -563,12 +553,12 @@
       justify-content: flex-start;
     }
     .id-student-name {
-      margin: 0 0 5px;
+      margin: 0 0 3px;
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-      font-size: 13px;
+      font-size: 12.6px;
       font-weight: 700;
       color: #054a58;
-      line-height: 1.15;
+      line-height: 1.12;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -576,25 +566,25 @@
     .id-details {
       text-align: left;
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-      font-size: 9.2px;
+      font-size: 8.8px;
       font-weight: 600;
-      line-height: 1.28;
+      line-height: 1.22;
       color: #0f172a;
       margin-top: 1px;
     }
     .id-info-row {
       display: flex;
       align-items: baseline;
-      margin-bottom: 1.2px;
+      margin-bottom: 0.6px;
     }
     .id-info-label {
-      width: 52px;
+      width: 50px;
       flex-shrink: 0;
       color: #0f172a;
       font-weight: 600;
     }
     .id-info-colon {
-      width: 7px;
+      width: 6px;
       flex-shrink: 0;
       font-weight: 700;
     }
@@ -607,17 +597,44 @@
       color: #0f172a;
     }
 
-    /* কার্ডের নিচের অংশ (টিল বটম বার ও সবুজ পাতার এলিমেন্ট) */
+    /* কার্ডের নিচের অংশ: মুহতামিম/পরিচালকের স্বাক্ষর ও বটম বার */
+    .id-sig-footer {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 0 9px 1px;
+      margin-top: auto;
+    }
+    .id-muhtamim-sig-img {
+      max-height: 14px;
+      max-width: 56px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: -1px;
+    }
+    .id-muhtamim-sig-line {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      font-size: 6.4px;
+      font-weight: 700;
+      color: #054a58;
+      border-top: 0.8px solid #054a58;
+      padding-top: 0.5px;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+
     .id-bottom-area {
       position: relative;
       z-index: 3;
-      height: 14px;
+      height: 12px;
     }
     .id-bottom-bar {
       position: relative;
-      height: 12px;
+      height: 10px;
       background: linear-gradient(90deg, #065a69 0%, #0b8396 100%);
-      border-top-left-radius: 13px;
+      border-top-left-radius: 12px;
       margin-left: 34px;
       margin-top: 2px;
     }
@@ -626,23 +643,21 @@
       left: -34px;
       bottom: 0;
       width: 26px;
-      height: 12px;
+      height: 10px;
       background: #17b8d4;
-      border-top-right-radius: 11px;
+      border-top-right-radius: 10px;
     }
     .id-leaf-cluster {
       position: absolute;
       right: 4px;
-      bottom: 2px;
-      font-size: 13px;
+      bottom: 1px;
+      font-size: 12px;
       line-height: 1;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
     }
 
     /* ======================================================
        A4 পেপার লেআউট: বাম পাশের ওপর থেকে একটার পর একটা সাজানো
-       A4 সাইজ: 210mm × 297mm
-       কার্ড সাইজ: 2.125in × 3.375in
        ====================================================== */
     #batchIdCardContainer {
       display: none;
@@ -683,7 +698,6 @@
       .print-target table { margin-top: 8px; }
       .print-target th, .print-target td { border: 1px solid #111; color: #000; padding: 6px 8px; font-size: 0.88rem; }
 
-      /* A4 কার্ড প্রিন্ট: বাম পাশের ওপর থেকে একটার পর একটা সাজানো */
       .print-target.a4-card-print {
         position: static;
         width: auto;
@@ -1084,7 +1098,7 @@
       <section id="idCardTab" class="section">
         <h2>মাদ্রাসার আইডি কার্ড (২.১২৫ × ৩.৩৭৫ ইঞ্চি — ডাউনলোড ও A4 প্রিন্ট)</h2>
         <div class="info-banner">
-          মূল কার্ডের মতো বড় আরবি ও বাংলা নাম, স্পষ্ট গোল্ডেন আর্ক এবং সাজানো তথ্যের লেআউট ঠিক করা হয়েছে। আপনি <strong>কার্ড ডাউনলোড</strong>, <strong>A4 পেপারে (বাম পাশের ওপর থেকে পরপর সাজিয়ে) একসাথে ডাউনলোড</strong> অথবা <strong>A4 প্রিন্ট</strong> করতে পারবেন।
+          আইডি কার্ডে মুহতামিম/পরিচালকের স্বাক্ষর যুক্ত করা হয়েছে। আপনি <strong>কার্ড ডাউনলোড</strong>, <strong>A4 পেপারে (বাম পাশের ওপর থেকে পরপর সাজিয়ে) একসাথে ডাউনলোড</strong> অথবা <strong>A4 প্রিন্ট</strong> করতে পারবেন।
         </div>
 
         <div class="id-toolbar">
@@ -1292,6 +1306,7 @@
             <div class="form-group"><label>মাদ্রাসার নাম (ইংরেজি, ঐচ্ছিক)</label><input type="text" id="setMadrasaNameEn" placeholder="যেমন: DARUS SUNNAH MADANIA MADRASAH"></div>
             <div class="form-group"><label>মাদ্রাসার ঠিকানা ও প্রতিষ্ঠাকাল</label><input type="text" id="setMadrasaAddress"></div>
             <div class="form-group"><label>মুহতামিম/পরিচালকের নাম</label><input type="text" id="setMuhtamimName"></div>
+            <div class="form-group"><label>মুহতামিম/পরিচালকের মোবাইল নাম্বার</label><input type="tel" id="setMuhtamimMobile" placeholder="017XXXXXXXX"></div>
             <div class="form-group"><label>মাদ্রাসার লোগো আপলোড</label><input type="file" id="setLogoFile" accept="image/*"></div>
             <div class="form-group"><label>মুহতামিম/পরিচালকের স্বাক্ষর আপলোড</label><input type="file" id="setSigFile" accept="image/*"></div>
           </div>
@@ -1436,8 +1451,8 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_xLAHm4UMOcLrFjU9DFS5YQ_WeN00x9g';
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  const MAX_PHOTO_BYTES = 300 * 1024; // 300 KB
-  const CARDS_PER_A4_PAGE = 9; // 2.125" x 3.375" কার্ড A4 (8.27" x 11.69") পাতায় ৩x৩ = ৯টি আসে
+  const MAX_PHOTO_BYTES = 300 * 1024;
+  const CARDS_PER_A4_PAGE = 9;
   const CLASSES = ['নূরানী', 'নাযেরা', 'হিফজুল কুরআন', 'ইবতেদায়ী ১ম', 'ইবতেদায়ী ২য়', 'ইবতেদায়ী ৩য়', 'ইবতেদায়ী ৪র্থ', 'ইবতেদায়ী ৫ম', 'মিযান', 'নাহবেমীর', 'হেদায়াতুন্নাহু', 'কাফিয়া', 'শরহে বেকায়া'];
   let institutionData = {
     madrasa_name: 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ',
@@ -1445,6 +1460,7 @@
     madrasa_name_en: 'DARUS SUNNAH MADANIA MADRASAH JAMALGANJ',
     madrasa_address: 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭',
     muhtamim_name: '',
+    muhtamim_mobile: '',
     logo_url: '',
     signature_url: ''
   };
@@ -2016,7 +2032,7 @@
     else loadUsersList();
   }
 
-  // ১১. প্রতিষ্ঠানের তথ্য (মাদ্রাসা তথ্য থেকে লোগো, নাম ও স্বাক্ষর লোড)
+  // ১১. প্রতিষ্ঠানের তথ্য (মাদ্রাসা তথ্য থেকে লোগো, নাম, মোবাইল ও স্বাক্ষর লোড)
   async function loadSettings() {
     const { data } = await sb.from('institution_settings').select('*').eq('id', 1).single();
     if (data) {
@@ -2036,6 +2052,9 @@
       document.getElementById('setMadrasaNameEn').value = institutionData.madrasa_name_en || '';
       document.getElementById('setMadrasaAddress').value = institutionData.madrasa_address || '';
       document.getElementById('setMuhtamimName').value = institutionData.muhtamim_name || '';
+      if (document.getElementById('setMuhtamimMobile')) {
+        document.getElementById('setMuhtamimMobile').value = institutionData.muhtamim_mobile || '';
+      }
       generateIdCard();
     }
   }
@@ -2050,6 +2069,7 @@
 
     const nameArVal = document.getElementById('setMadrasaNameAr')?.value.trim() || '';
     const nameEnVal = document.getElementById('setMadrasaNameEn').value.trim();
+    const muhtamimMobileVal = document.getElementById('setMuhtamimMobile')?.value.trim() || '';
 
     const payload = {
       id: 1,
@@ -2058,19 +2078,26 @@
       madrasa_name_en: nameEnVal,
       madrasa_address: document.getElementById('setMadrasaAddress').value,
       muhtamim_name: document.getElementById('setMuhtamimName').value,
+      muhtamim_mobile: muhtamimMobileVal,
       logo_url: logoUrl,
       signature_url: sigUrl
     };
 
     let { error } = await sb.from('institution_settings').upsert(payload);
-    if (error && (error.message.includes('madrasa_name_en') || error.message.includes('madrasa_name_ar'))) {
+    if (error && (
+      error.message.includes('madrasa_name_en') ||
+      error.message.includes('madrasa_name_ar') ||
+      error.message.includes('muhtamim_mobile')
+    )) {
       const fallbackPayload = { ...payload };
       if (error.message.includes('madrasa_name_en')) delete fallbackPayload.madrasa_name_en;
       if (error.message.includes('madrasa_name_ar')) delete fallbackPayload.madrasa_name_ar;
+      if (error.message.includes('muhtamim_mobile')) delete fallbackPayload.muhtamim_mobile;
       const retry = await sb.from('institution_settings').upsert(fallbackPayload);
       error = retry.error;
       institutionData.madrasa_name_ar = nameArVal;
       institutionData.madrasa_name_en = nameEnVal;
+      institutionData.muhtamim_mobile = muhtamimMobileVal;
     }
 
     if (error) alert('ত্রুটি: ' + error.message);
@@ -2569,6 +2596,10 @@
     const photoSrc = s.photo_url || 'https://via.placeholder.com/120?text=Photo';
     const sessionYear = getSessionYearLabel(s);
 
+    const muhtamimSigHtml = institutionData.signature_url
+      ? `<img class="id-muhtamim-sig-img" src="${institutionData.signature_url}" alt="মুহতামিম/পরিচালকের স্বাক্ষর">`
+      : `<span style="display:inline-block; height:12px;"></span>`;
+
     return `
       ${watermarkHtml}
 
@@ -2600,6 +2631,11 @@
           <div class="id-info-row"><span class="id-info-label">শিক্ষাবর্ষ</span><span class="id-info-colon">:</span><span class="id-info-val">${sessionYear}</span></div>
           <div class="id-info-row"><span class="id-info-label">মোবাইল</span><span class="id-info-colon">:</span><span class="id-info-val">${s.guardian_mobile || '-'}</span></div>
         </div>
+      </div>
+
+      <div class="id-sig-footer">
+        ${muhtamimSigHtml}
+        <div class="id-muhtamim-sig-line">মুহতামিম/পরিচালক</div>
       </div>
 
       <div class="id-bottom-area">
@@ -2666,11 +2702,12 @@
 
   async function renderSingleCardToPngDataUrl(student) {
     const dpi = 300;
-    const cardW = Math.round(2.125 * dpi); // 638px
-    const cardH = Math.round(3.375 * dpi); // 1013px
+    const cardW = Math.round(2.125 * dpi);
+    const cardH = Math.round(3.375 * dpi);
 
     const logoDataUrl = await imageUrlToDataUrl(institutionData.logo_url);
     const photoDataUrl = await imageUrlToDataUrl(student.photo_url);
+    const sigDataUrl = await imageUrlToDataUrl(institutionData.signature_url);
 
     const madrasaBn = escapeXmlText(institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ');
     const madrasaAr = escapeXmlText(getArabicMadrasaTitle());
@@ -2691,54 +2728,50 @@
             <stop offset="100%" stop-color="#0a879b"/>
           </linearGradient>
           <clipPath id="photoClip">
-            <circle cx="${cardW / 2}" cy="442" r="99"/>
+            <circle cx="${cardW / 2}" cy="436" r="96"/>
           </clipPath>
           <clipPath id="logoClip">
             <circle cx="${cardW / 2}" cy="44" r="22"/>
           </clipPath>
         </defs>
 
-        <!-- মূল হালকা নীল ব্যাকগ্রাউন্ড -->
         <rect x="0" y="0" width="${cardW}" height="${cardH}" rx="28" fill="#d8effc" stroke="#7ab2d1" stroke-width="4"/>
 
-        <!-- মাঝের ওয়াটারমার্ক -->
-        ${logoDataUrl ? `<image href="${logoDataUrl}" x="${cardW / 2 - 165}" y="530" width="330" height="330" opacity="0.12" preserveAspectRatio="xMidYMid meet"/>` : ''}
+        ${logoDataUrl ? `<image href="${logoDataUrl}" x="${cardW / 2 - 160}" y="520" width="320" height="320" opacity="0.12" preserveAspectRatio="xMidYMid meet"/>` : ''}
 
-        <!-- উপরের টিল হেডার (মূল কার্ডের ওয়েভের মতো বাম নিচু ও ডান উঁচু) -->
-        <path d="M0 28 Q0 0 28 0 L${cardW - 28} 0 Q${cardW} 0 ${cardW} 28 L${cardW} 375 Q${cardW * 0.72} 348 ${cardW * 0.44} 392 Q${cardW * 0.2} 422 0 402 Z" fill="url(#tealGrad)"/>
+        <path d="M0 28 Q0 0 28 0 L${cardW - 28} 0 Q${cardW} 0 ${cardW} 28 L${cardW} 372 Q${cardW * 0.72} 345 ${cardW * 0.44} 389 Q${cardW * 0.2} 419 0 399 Z" fill="url(#tealGrad)"/>
 
-        <!-- লোগো -->
         ${logoDataUrl ? `<image href="${logoDataUrl}" x="${cardW / 2 - 22}" y="22" width="44" height="44" clip-path="url(#logoClip)"/>` : ''}
 
-        <!-- আরবি, বাংলা ও ইংরেজি নাম -->
         <text x="${cardW / 2}" y="98" text-anchor="middle" fill="#fff3b0" font-family="'Aref Ruqaa', serif" font-size="33" font-weight="700">${madrasaAr}</text>
         <text x="${cardW / 2}" y="136" text-anchor="middle" fill="#ffffff" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="31" font-weight="700">${madrasaBn}</text>
         <text x="${cardW / 2}" y="163" text-anchor="middle" fill="#fef08a" font-family="'Poppins', sans-serif" font-size="18" font-weight="700">${madrasaEn}</text>
 
-        <!-- পরিচয়পত্র ব্যাজ -->
         <rect x="${cardW / 2 - 64}" y="182" width="128" height="30" rx="14" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
         <text x="${cardW / 2}" y="203" text-anchor="middle" fill="#052f38" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="21" font-weight="700">পরিচয়পত্র</text>
 
-        <!-- গোল্ডেন আর্ক ও বৃত্তাকার ছবি -->
-        <path d="M ${cardW / 2 - 110} 442 A 110 110 0 0 1 ${cardW / 2 + 66} 340" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round"/>
-        <circle cx="${cardW / 2}" cy="442" r="102" fill="#ffffff" stroke="#08788a" stroke-width="6"/>
-        ${photoDataUrl ? `<image href="${photoDataUrl}" x="${cardW / 2 - 99}" y="343" width="198" height="198" clip-path="url(#photoClip)" preserveAspectRatio="xMidYMid cover"/>` : ''}
+        <path d="M ${cardW / 2 - 107} 436 A 107 107 0 0 1 ${cardW / 2 + 64} 336" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="${cardW / 2}" cy="436" r="99" fill="#ffffff" stroke="#08788a" stroke-width="6"/>
+        ${photoDataUrl ? `<image href="${photoDataUrl}" x="${cardW / 2 - 96}" y="340" width="192" height="192" clip-path="url(#photoClip)" preserveAspectRatio="xMidYMid cover"/>` : ''}
 
-        <!-- শিক্ষার্থীর নাম ও তথ্য -->
-        <text x="${cardW / 2}" y="598" text-anchor="middle" fill="#054a58" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="38" font-weight="700">${studentName}</text>
+        <text x="${cardW / 2}" y="584" text-anchor="middle" fill="#054a58" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="37" font-weight="700">${studentName}</text>
 
-        <g font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="27" font-weight="600" fill="#0f172a">
-          <text x="34" y="648">পিতা</text><text x="195" y="648">:</text><text x="215" y="648">${fatherName}</text>
-          <text x="34" y="690">জামাত</text><text x="195" y="690">:</text><text x="215" y="690">${className}</text>
-          <text x="34" y="732">আইডি নং</text><text x="195" y="732">:</text><text x="215" y="732">${idText}</text>
-          <text x="34" y="774">শিক্ষাবর্ষ</text><text x="195" y="774">:</text><text x="215" y="774">${yearText}</text>
-          <text x="34" y="816">মোবাইল</text><text x="195" y="816">:</text><text x="215" y="816">${mobileText}</text>
+        <g font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="26" font-weight="600" fill="#0f172a">
+          <text x="34" y="630">পিতা</text><text x="195" y="630">:</text><text x="215" y="630">${fatherName}</text>
+          <text x="34" y="670">জামাত</text><text x="195" y="670">:</text><text x="215" y="670">${className}</text>
+          <text x="34" y="710">আইডি নং</text><text x="195" y="710">:</text><text x="215" y="710">${idText}</text>
+          <text x="34" y="750">শিক্ষাবর্ষ</text><text x="195" y="750">:</text><text x="215" y="750">${yearText}</text>
+          <text x="34" y="790">মোবাইল</text><text x="195" y="790">:</text><text x="215" y="790">${mobileText}</text>
         </g>
 
-        <!-- নিচের টিল বার -->
-        <path d="M0 ${cardH - 36} Q45 ${cardH - 36} 72 ${cardH - 36} L72 ${cardH} L0 ${cardH} Z" fill="#17b8d4"/>
-        <path d="M95 ${cardH - 36} Q125 ${cardH - 36} 145 ${cardH - 36} L${cardW} ${cardH - 36} L${cardW} ${cardH} L95 ${cardH} Z" fill="#065a69"/>
-        <text x="${cardW - 36}" y="${cardH - 22}" text-anchor="middle" font-size="36">🌿</text>
+        <!-- মুহতামিম/পরিচালকের স্বাক্ষর -->
+        ${sigDataUrl ? `<image href="${sigDataUrl}" x="${cardW - 220}" y="828" width="160" height="44" preserveAspectRatio="xMidYMax meet"/>` : ''}
+        <line x1="${cardW - 245}" y1="876" x2="${cardW - 35}" y2="876" stroke="#054a58" stroke-width="2.2"/>
+        <text x="${cardW - 140}" y="902" text-anchor="middle" fill="#054a58" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="21" font-weight="700">মুহতামিম/পরিচালক</text>
+
+        <path d="M0 ${cardH - 34} Q45 ${cardH - 34} 72 ${cardH - 34} L72 ${cardH} L0 ${cardH} Z" fill="#17b8d4"/>
+        <path d="M95 ${cardH - 34} Q125 ${cardH - 34} 145 ${cardH - 34} L${cardW} ${cardH - 34} L${cardW} ${cardH} L95 ${cardH} Z" fill="#065a69"/>
+        <text x="${cardW - 36}" y="${cardH - 20}" text-anchor="middle" font-size="34">🌿</text>
       </svg>
     `;
 
@@ -2797,11 +2830,10 @@
       return;
     }
 
-    // A4 পেপার সাইজ (300 DPI): 2480px x 3508px (210mm x 297mm)
     const a4W = 2480;
     const a4H = 3508;
-    const cardW = Math.round(2.125 * 300); // 638px
-    const cardH = Math.round(3.375 * 300); // 1013px
+    const cardW = Math.round(2.125 * 300);
+    const cardH = Math.round(3.375 * 300);
     const padX = 76;
     const padY = 72;
     const gapX = 64;
@@ -2834,7 +2866,6 @@
 
       const slice = cardImages.slice(pageIdx * CARDS_PER_A4_PAGE, (pageIdx + 1) * CARDS_PER_A4_PAGE);
       slice.forEach((cardImg, idx) => {
-        // বাম পাশের ওপর থেকে পরপর সাজানো (Row 0..2, Col 0..2)
         const r = Math.floor(idx / cols);
         const c = idx % cols;
         const x = padX + c * (cardW + gapX);
