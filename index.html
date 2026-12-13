@@ -329,13 +329,13 @@
 
     /* ======================================================
        পোর্ট্রেট আইডি কার্ড ডিজাইন: ২.১২৫ ইঞ্চি × ৩.৩৭৫ ইঞ্চি
-       উপরে লোগো -> বড় বাংলা ও ইংরেজি নাম
+       উপরে লোগো -> সঠিক আরবি, বড় বাংলা ও ইংরেজি নাম
        তার নিচে ও ছবির একটু উপরে "পরিচয়পত্র"
        ছবির নিচে বাড়তি গ্যাপ দিয়ে শিক্ষার্থীর নাম ও তথ্য
        ====================================================== */
     .id-toolbar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: flex-end;
       flex-wrap: wrap;
       margin-bottom: 14px;
@@ -392,7 +392,7 @@
     /* উপরের ডার্ক টিল ইসলামিক জ্যামিতিক প্যাটার্ন ব্যাকগ্রাউন্ড */
     .id-top-bg {
       position: relative;
-      height: 1.46in;
+      height: 1.48in;
       background:
         radial-gradient(circle at 82% 16%, rgba(255, 255, 255, 0.16) 0%, transparent 55%),
         repeating-linear-gradient(
@@ -410,7 +410,7 @@
           transparent 10px
         ),
         linear-gradient(155deg, #044e5c 0%, #077182 62%, #0a879b 100%);
-      padding: 4px 5px 0;
+      padding: 3.5px 5px 0;
       text-align: center;
       color: #ffffff;
     }
@@ -439,8 +439,8 @@
       gap: 1px;
     }
     .id-logo-box {
-      width: 17px;
-      height: 17px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: #ffffff;
       border: 1.2px solid #f59e0b;
@@ -458,10 +458,10 @@
     }
     .id-name-ar {
       font-family: 'Aref Ruqaa', serif;
-      font-size: 11px;
+      font-size: 10.2px;
       font-weight: 700;
       color: #fff3b0;
-      line-height: 1.05;
+      line-height: 1.08;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       white-space: nowrap;
       overflow: hidden;
@@ -471,11 +471,11 @@
     .id-name-bn {
       margin: 0;
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-      font-size: 10.4px;
+      font-size: 10.2px;
       font-weight: 700;
       color: #ffffff;
-      line-height: 1.1;
-      letter-spacing: 0.05px;
+      line-height: 1.08;
+      letter-spacing: 0.04px;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       max-width: 100%;
       display: -webkit-box;
@@ -485,11 +485,11 @@
     }
     .id-name-en {
       font-family: 'Poppins', 'Noto Sans Bengali', sans-serif;
-      font-size: 6.7px;
+      font-size: 6.5px;
       font-weight: 700;
       color: #fef08a;
       line-height: 1.08;
-      letter-spacing: 0.35px;
+      letter-spacing: 0.3px;
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
@@ -502,7 +502,7 @@
       position: relative;
       z-index: 3;
       text-align: center;
-      margin-top: -0.54in;
+      margin-top: -0.55in;
       margin-bottom: 2px;
     }
     .id-card-badge {
@@ -510,7 +510,7 @@
       background: #f59e0b;
       color: #052f38;
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-      font-size: 7.5px;
+      font-size: 7.4px;
       font-weight: 700;
       line-height: 1.1;
       padding: 1px 8px;
@@ -639,7 +639,7 @@
     }
 
     /* ======================================================
-       A4 পেপার প্রিন্ট লেআউট (একক কার্ড ও ব্যাচ কার্ড উভয়ের জন্য)
+       A4 পেপার লেআউট: বাম পাশের ওপর থেকে একটার পর একটা সাজানো
        A4 সাইজ: 210mm × 297mm
        কার্ড সাইজ: 2.125in × 3.375in
        ====================================================== */
@@ -659,13 +659,14 @@
       grid-template-columns: repeat(3, 2.125in);
       grid-template-rows: repeat(3, 3.375in);
       gap: 4mm 5.5mm;
-      justify-content: center;
-      align-content: center;
+      justify-content: start;
+      align-content: start;
     }
     .a4-page-sheet.single-card-sheet {
       display: flex;
-      align-items: center;
-      justify-content: center;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 8mm 8mm;
       min-height: 260mm;
     }
 
@@ -681,7 +682,7 @@
       .print-target table { margin-top: 8px; }
       .print-target th, .print-target td { border: 1px solid #111; color: #000; padding: 6px 8px; font-size: 0.88rem; }
 
-      /* A4 কার্ড প্রিন্ট (একক ও ব্যাচ উভয় ক্ষেত্রেই সঠিক A4 মাপ বজায় রাখবে) */
+      /* A4 কার্ড প্রিন্ট: বাম পাশের ওপর থেকে একটার পর একটা সাজানো */
       .print-target.a4-card-print {
         position: static;
         width: auto;
@@ -698,13 +699,16 @@
         border: none;
         box-shadow: none;
         gap: 3mm 4.5mm;
+        justify-content: start;
+        align-content: start;
         page-break-after: always;
         break-after: page;
       }
       .print-target.a4-card-print .a4-page-sheet.single-card-sheet {
         display: flex;
-        align-items: center;
-        justify-content: center;
+        align-items: flex-start;
+        justify-content: flex-start;
+        padding: 4mm 3mm;
         height: 277mm;
         page-break-after: auto;
         break-after: auto;
@@ -1075,24 +1079,26 @@
         </div>
       </section>
 
-      <!-- ৪. মাদ্রাসার আইডি কার্ড (২.১২৫" × ৩.৩৭৫" ও A4 প্রিন্ট) -->
+      <!-- ৪. মাদ্রাসার আইডি কার্ড (২.১২৫" × ৩.৩৭৫", ডাউনলোড ও A4 প্রিন্ট) -->
       <section id="idCardTab" class="section">
-        <h2>মাদ্রাসার আইডি কার্ড (২.১২৫ × ৩.৩৭৫ ইঞ্চি — A4 প্রিন্ট)</h2>
+        <h2>মাদ্রাসার আইডি কার্ড (২.১২৫ × ৩.৩৭৫ ইঞ্চি — ডাউনলোড ও A4 প্রিন্ট)</h2>
         <div class="info-banner">
-          মাদ্রাসার তথ্য থেকে সেভ করা <strong>লোগো</strong> ও বড় ফন্টে <strong>বাংলা-ইংরেজি নাম</strong> উপরে, নিচে ও ছবির ওপরে <strong>“পরিচয়পত্র”</strong> এবং ছবির নিচে বাড়তি গ্যাপ দিয়ে <strong>শিক্ষার্থীর নাম ও সব তথ্য</strong> সাজানো হয়েছে। <strong>একটি কার্ড</strong> বা <strong>সব কার্ড একসাথে</strong> প্রিন্ট করলে উভয় ক্ষেত্রেই <strong>A4 পাতার সঠিক মাপে</strong> প্রিন্ট হবে।
+          সঠিক আরবি, বড় বাংলা ও ইংরেজি নামসহ মাদ্রাসার লোগো ও শিক্ষার্থীর তথ্য দিয়ে আইডি কার্ড তৈরি করা হয়েছে। আপনি <strong>একক কার্ড ডাউনলোড</strong>, <strong>A4 পাতায় (বাম পাশের ওপর থেকে পরপর সাজিয়ে) একসাথে ডাউনলোড</strong> অথবা <strong>A4 প্রিন্ট</strong> করতে পারবেন।
         </div>
 
         <div class="id-toolbar">
-          <div class="form-group" style="min-width:260px; flex:1; max-width:360px;">
+          <div class="form-group" style="min-width:230px; flex:1; max-width:310px;">
             <label>শিক্ষার্থী নির্বাচন করুন:</label>
             <select id="idCardStudentSelect" class="student-dropdown" onchange="generateIdCard()"></select>
           </div>
-          <div class="form-group" style="min-width:190px;">
-            <label>ব্যাচ প্রিন্টের শ্রেণি:</label>
+          <div class="form-group" style="min-width:170px;">
+            <label>ব্যাচ শ্রেণি:</label>
             <select id="batchCardClassFilter" class="class-filter-select"></select>
           </div>
-          <button type="button" class="btn" style="margin-top:0;" onclick="printSingleIdCardA4()">🖨️ নির্বাচিত কার্ড প্রিন্ট করুন (A4)</button>
-          <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="printAllIdCardsA4()">📄 সব কার্ড একসাথে প্রিন্ট করুন (A4)</button>
+          <button type="button" class="btn" style="margin-top:0;" onclick="downloadSingleIdCard()">⬇️ কার্ড ডাউনলোড</button>
+          <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="downloadAllIdCardsA4()">📥 A4 পেপারে একসাথে ডাউনলোড</button>
+          <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="printSingleIdCardA4()">🖨️ একক প্রিন্ট (A4)</button>
+          <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="printAllIdCardsA4()">📄 সব প্রিন্ট (A4)</button>
         </div>
 
         <div class="id-card-wrapper">
@@ -1100,7 +1106,7 @@
         </div>
 
         <div id="batchIdCardContainer">
-          <h3 id="batchIdCardHeading">A4 প্রিন্ট প্রিভিউ</h3>
+          <h3 id="batchIdCardHeading">A4 প্রিন্ট / ডাউনলোড প্রিভিউ (বাম পাশের ওপর থেকে পরপর সাজানো)</h3>
           <div id="batchIdCardPages"></div>
         </div>
       </section>
@@ -1281,6 +1287,7 @@
         <form id="settingsForm">
           <div class="form-grid">
             <div class="form-group"><label>মাদ্রাসার নাম (বাংলা) *</label><input type="text" id="setMadrasaName" required></div>
+            <div class="form-group"><label>মাদ্রাসার নাম (আরবি, ঐচ্ছিক)</label><input type="text" id="setMadrasaNameAr" placeholder="যেমন: المدرسة دار السنة المدنية جاملغنج"></div>
             <div class="form-group"><label>মাদ্রাসার নাম (ইংরেজি, ঐচ্ছিক)</label><input type="text" id="setMadrasaNameEn" placeholder="যেমন: DARUS SUNNAH MADANIA MADRASAH"></div>
             <div class="form-group"><label>মাদ্রাসার ঠিকানা ও প্রতিষ্ঠাকাল</label><input type="text" id="setMadrasaAddress"></div>
             <div class="form-group"><label>মুহতামিম/পরিচালকের নাম</label><input type="text" id="setMuhtamimName"></div>
@@ -1433,7 +1440,8 @@
   const CLASSES = ['নূরানী', 'নাযেরা', 'হিফজুল কুরআন', 'ইবতেদায়ী ১ম', 'ইবতেদায়ী ২য়', 'ইবতেদায়ী ৩য়', 'ইবতেদায়ী ৪র্থ', 'ইবতেদায়ী ৫ম', 'মিযান', 'নাহবেমীর', 'হেদায়াতুন্নাহু', 'কাফিয়া', 'শরহে বেকায়া'];
   let institutionData = {
     madrasa_name: 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ',
-    madrasa_name_en: 'DARUS SUNNAH MADANIA MADRASAH',
+    madrasa_name_ar: 'المدرسة دار السنة المدنية جاملغنج',
+    madrasa_name_en: 'DARUS SUNNAH MADANIA MADRASAH JAMALGANJ',
     madrasa_address: 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭',
     muhtamim_name: '',
     logo_url: '',
@@ -2021,6 +2029,9 @@
         applyLogoWatermark(null);
       }
       document.getElementById('setMadrasaName').value = institutionData.madrasa_name || '';
+      if (document.getElementById('setMadrasaNameAr')) {
+        document.getElementById('setMadrasaNameAr').value = institutionData.madrasa_name_ar || '';
+      }
       document.getElementById('setMadrasaNameEn').value = institutionData.madrasa_name_en || '';
       document.getElementById('setMadrasaAddress').value = institutionData.madrasa_address || '';
       document.getElementById('setMuhtamimName').value = institutionData.muhtamim_name || '';
@@ -2036,10 +2047,14 @@
     const logoUrl = logoFile ? await uploadFile(logoFile, 'logos') : institutionData.logo_url;
     const sigUrl = sigFile ? await uploadFile(sigFile, 'signatures') : institutionData.signature_url;
 
+    const nameArVal = document.getElementById('setMadrasaNameAr')?.value.trim() || '';
+    const nameEnVal = document.getElementById('setMadrasaNameEn').value.trim();
+
     const payload = {
       id: 1,
       madrasa_name: document.getElementById('setMadrasaName').value,
-      madrasa_name_en: document.getElementById('setMadrasaNameEn').value.trim(),
+      madrasa_name_ar: nameArVal,
+      madrasa_name_en: nameEnVal,
       madrasa_address: document.getElementById('setMadrasaAddress').value,
       muhtamim_name: document.getElementById('setMuhtamimName').value,
       logo_url: logoUrl,
@@ -2047,11 +2062,14 @@
     };
 
     let { error } = await sb.from('institution_settings').upsert(payload);
-    if (error && error.message.includes('madrasa_name_en')) {
-      delete payload.madrasa_name_en;
-      const retry = await sb.from('institution_settings').upsert(payload);
+    if (error && (error.message.includes('madrasa_name_en') || error.message.includes('madrasa_name_ar'))) {
+      const fallbackPayload = { ...payload };
+      if (error.message.includes('madrasa_name_en')) delete fallbackPayload.madrasa_name_en;
+      if (error.message.includes('madrasa_name_ar')) delete fallbackPayload.madrasa_name_ar;
+      const retry = await sb.from('institution_settings').upsert(fallbackPayload);
       error = retry.error;
-      institutionData.madrasa_name_en = document.getElementById('setMadrasaNameEn').value.trim();
+      institutionData.madrasa_name_ar = nameArVal;
+      institutionData.madrasa_name_en = nameEnVal;
     }
 
     if (error) alert('ত্রুটি: ' + error.message);
@@ -2506,7 +2524,7 @@
   }
 
   // ======================================================
-  // ৪. পোর্ট্রেট আইডি কার্ড রেন্ডার ও A4 প্রিন্ট ফাংশন
+  // ৪. পোর্ট্রেট আইডি কার্ড রেন্ডার, ডাউনলোড ও A4 প্রিন্ট
   // ======================================================
   function getSessionYearLabel(s) {
     if (s.application_date && /^\d{4}/.test(s.application_date)) {
@@ -2521,15 +2539,18 @@
     }
     const bn = institutionData.madrasa_name || '';
     if (bn.includes('দারুস সুন্নাহ')) {
-      return 'DARUS SUNNAH MADANIA MADRASAH';
+      return 'DARUS SUNNAH MADANIA MADRASAH JAMALGANJ';
     }
     return 'MADANIA MADRASAH';
   }
 
   function getArabicMadrasaTitle() {
+    if (institutionData.madrasa_name_ar && institutionData.madrasa_name_ar.trim()) {
+      return institutionData.madrasa_name_ar.trim();
+    }
     const bn = institutionData.madrasa_name || '';
     if (bn.includes('দারুস সুন্নাহ')) {
-      return 'المدرسة دار السنة المدنية';
+      return 'المدرسة دار السنة المدنية جاملغنج';
     }
     return 'المدرسة الإسلامية';
   }
@@ -2553,7 +2574,7 @@
       <div class="id-top-bg">
         <div class="id-header-stack">
           ${logoHtml}
-          <span class="id-name-ar">${madrasaNameAr}</span>
+          <span class="id-name-ar" dir="rtl">${madrasaNameAr}</span>
           <h4 class="id-name-bn">${madrasaNameBn}</h4>
           <span class="id-name-en">${madrasaNameEn}</span>
         </div>
@@ -2617,13 +2638,223 @@
     cardEl.innerHTML = buildPortraitIdCardHTML(s);
   }
 
+  function escapeXmlText(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function imageUrlToDataUrl(url) {
+    if (!url) return '';
+    if (url.startsWith('data:')) return url;
+    try {
+      const resp = await fetch(url, { mode: 'cors' });
+      const blob = await resp.blob();
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result || '');
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(blob);
+      });
+    } catch (_e) {
+      return '';
+    }
+  }
+
+  async function renderSingleCardToPngDataUrl(student) {
+    const dpi = 300;
+    const cardW = Math.round(2.125 * dpi); // 638px
+    const cardH = Math.round(3.375 * dpi); // 1013px
+
+    const logoDataUrl = await imageUrlToDataUrl(institutionData.logo_url);
+    const photoDataUrl = await imageUrlToDataUrl(student.photo_url);
+
+    const madrasaBn = escapeXmlText(institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ');
+    const madrasaAr = escapeXmlText(getArabicMadrasaTitle());
+    const madrasaEn = escapeXmlText(getEnglishMadrasaName());
+    const studentName = escapeXmlText(student.student_name || '-');
+    const fatherName = escapeXmlText(student.father_name || '-');
+    const className = escapeXmlText(student.admission_class || '-');
+    const idText = escapeXmlText(toBnNum(student.id));
+    const yearText = escapeXmlText(getSessionYearLabel(student));
+    const mobileText = escapeXmlText(student.guardian_mobile || '-');
+
+    const svgMarkup = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="${cardW}" height="${cardH}" viewBox="0 0 ${cardW} ${cardH}">
+        <defs>
+          <linearGradient id="tealGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#044e5c"/>
+            <stop offset="65%" stop-color="#077182"/>
+            <stop offset="100%" stop-color="#0a879b"/>
+          </linearGradient>
+          <clipPath id="photoClip">
+            <circle cx="${cardW / 2}" cy="442" r="99"/>
+          </clipPath>
+          <clipPath id="logoClip">
+            <circle cx="${cardW / 2}" cy="46" r="24"/>
+          </clipPath>
+        </defs>
+
+        <!-- মূল হালকা নীল ব্যাকগ্রাউন্ড -->
+        <rect x="0" y="0" width="${cardW}" height="${cardH}" rx="28" fill="#d8effc" stroke="#7ab2d1" stroke-width="4"/>
+
+        <!-- মাঝের ওয়াটারমার্ক -->
+        ${logoDataUrl ? `<image href="${logoDataUrl}" x="${cardW / 2 - 165}" y="530" width="330" height="330" opacity="0.12" preserveAspectRatio="xMidYMid meet"/>` : ''}
+
+        <!-- উপরের টিল হেডার -->
+        <path d="M0 28 Q0 0 28 0 L${cardW - 28} 0 Q${cardW} 0 ${cardW} 28 L${cardW} 388 Q${cardW * 0.72} 348 ${cardW * 0.48} 388 Q${cardW * 0.22} 425 0 388 Z" fill="url(#tealGrad)"/>
+
+        <!-- লোগো -->
+        ${logoDataUrl ? `<image href="${logoDataUrl}" x="${cardW / 2 - 24}" y="22" width="48" height="48" clip-path="url(#logoClip)"/>` : ''}
+
+        <!-- আরবি, বাংলা ও ইংরেজি নাম -->
+        <text x="${cardW / 2}" y="98" text-anchor="middle" fill="#fff3b0" font-family="'Aref Ruqaa', serif" font-size="30" font-weight="700">${madrasaAr}</text>
+        <text x="${cardW / 2}" y="135" text-anchor="middle" fill="#ffffff" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="30" font-weight="700">${madrasaBn}</text>
+        <text x="${cardW / 2}" y="162" text-anchor="middle" fill="#fef08a" font-family="'Poppins', sans-serif" font-size="18" font-weight="700">${madrasaEn}</text>
+
+        <!-- পরিচয়পত্র ব্যাজ -->
+        <rect x="${cardW / 2 - 64}" y="182" width="128" height="30" rx="14" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
+        <text x="${cardW / 2}" y="203" text-anchor="middle" fill="#052f38" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="21" font-weight="700">পরিচয়পত্র</text>
+
+        <!-- গোল্ডেন আর্ক ও বৃত্তাকার ছবি -->
+        <path d="M ${cardW / 2 - 108} 442 A 108 108 0 0 1 ${cardW / 2 + 65} 342" fill="none" stroke="#f59e0b" stroke-width="11" stroke-linecap="round"/>
+        <circle cx="${cardW / 2}" cy="442" r="102" fill="#ffffff" stroke="#08788a" stroke-width="6"/>
+        ${photoDataUrl ? `<image href="${photoDataUrl}" x="${cardW / 2 - 99}" y="343" width="198" height="198" clip-path="url(#photoClip)" preserveAspectRatio="xMidYMid cover"/>` : ''}
+
+        <!-- শিক্ষার্থীর নাম ও তথ্য -->
+        <text x="${cardW / 2}" y="596" text-anchor="middle" fill="#054a58" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="38" font-weight="700">${studentName}</text>
+
+        <g font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="27" font-weight="600" fill="#0f172a">
+          <text x="34" y="646">পিতা</text><text x="195" y="646">:</text><text x="215" y="646">${fatherName}</text>
+          <text x="34" y="688">জামাত</text><text x="195" y="688">:</text><text x="215" y="688">${className}</text>
+          <text x="34" y="730">আইডি নং</text><text x="195" y="730">:</text><text x="215" y="730">${idText}</text>
+          <text x="34" y="772">শিক্ষাবর্ষ</text><text x="195" y="772">:</text><text x="215" y="772">${yearText}</text>
+          <text x="34" y="814">মোবাইল</text><text x="195" y="814">:</text><text x="215" y="814">${mobileText}</text>
+        </g>
+
+        <!-- নিচের টিল বার -->
+        <path d="M0 ${cardH - 36} Q45 ${cardH - 36} 72 ${cardH - 36} L72 ${cardH} L0 ${cardH} Z" fill="#17b8d4"/>
+        <path d="M95 ${cardH - 36} Q125 ${cardH - 36} 145 ${cardH - 36} L${cardW} ${cardH - 36} L${cardW} ${cardH} L95 ${cardH} Z" fill="#065a69"/>
+        <text x="${cardW - 36}" y="${cardH - 22}" text-anchor="middle" font-size="36">🌿</text>
+      </svg>
+    `;
+
+    const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+    const svgUrl = URL.createObjectURL(svgBlob);
+
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = svgUrl;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = cardW;
+      canvas.height = cardH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      return canvas.toDataURL('image/png');
+    } catch (_err) {
+      return '';
+    } finally {
+      URL.revokeObjectURL(svgUrl);
+    }
+  }
+
+  function triggerDataUrlDownload(dataUrl, filename) {
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  async function downloadSingleIdCard() {
+    const s = getSelectedOrFallbackStudent();
+    const pngDataUrl = await renderSingleCardToPngDataUrl(s);
+    if (pngDataUrl) {
+      triggerDataUrlDownload(pngDataUrl, `ID_Card_${s.id}_${(s.student_name || 'Student').replace(/\s+/g, '_')}.png`);
+    } else {
+      printSingleIdCardA4();
+    }
+  }
+
+  async function downloadAllIdCardsA4() {
+    const classFilter = document.getElementById('batchCardClassFilter')?.value || 'ALL';
+    const approved = allStudents.filter(s => {
+      const isApproved = s.application_status !== 'pending' && s.application_status !== 'rejected';
+      const matchClass = classFilter === 'ALL' || s.admission_class === classFilter;
+      return isApproved && matchClass;
+    });
+
+    if (!approved.length) {
+      alert('ডাউনলোড করার মতো কোনো অনুমোদিত শিক্ষার্থী পাওয়া যায়নি।');
+      return;
+    }
+
+    // A4 পেপার সাইজ (300 DPI): 2480px x 3508px (210mm x 297mm)
+    const a4W = 2480;
+    const a4H = 3508;
+    const cardW = Math.round(2.125 * 300); // 638px
+    const cardH = Math.round(3.375 * 300); // 1013px
+    const padX = 76;
+    const padY = 72;
+    const gapX = 64;
+    const gapY = 52;
+    const cols = 3;
+    const rows = 3;
+
+    const cardImages = [];
+    for (const student of approved) {
+      const imgUrl = await renderSingleCardToPngDataUrl(student);
+      if (!imgUrl) {
+        printAllIdCardsA4();
+        return;
+      }
+      const loadedImg = await new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.src = imgUrl;
+      });
+      cardImages.push(loadedImg);
+    }
+
+    const totalPages = Math.ceil(cardImages.length / CARDS_PER_A4_PAGE);
+    for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+      const canvas = document.createElement('canvas');
+      canvas.width = a4W;
+      canvas.height = a4H;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, a4W, a4H);
+
+      const slice = cardImages.slice(pageIdx * CARDS_PER_A4_PAGE, (pageIdx + 1) * CARDS_PER_A4_PAGE);
+      slice.forEach((cardImg, idx) => {
+        // বাম পাশের ওপর থেকে পরপর সাজানো (Row 0..2, Col 0..2)
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const x = padX + c * (cardW + gapX);
+        const y = padY + r * (cardH + gapY);
+        ctx.drawImage(cardImg, x, y, cardW, cardH);
+      });
+
+      const pageDataUrl = canvas.toDataURL('image/png');
+      const suffix = totalPages > 1 ? `_Page_${pageIdx + 1}` : '';
+      triggerDataUrlDownload(pageDataUrl, `Madrasa_ID_Cards_A4_${classFilter}${suffix}.png`);
+    }
+  }
+
   function printSingleIdCardA4() {
     const s = getSelectedOrFallbackStudent();
     const container = document.getElementById('batchIdCardContainer');
     const pagesWrap = document.getElementById('batchIdCardPages');
     const heading = document.getElementById('batchIdCardHeading');
 
-    heading.textContent = `A4 একক কার্ড প্রিন্ট — ${s.student_name} (আইডি: ${toBnNum(s.id)})`;
+    heading.textContent = `A4 একক কার্ড প্রিন্ট (বাম পাশের ওপরে সাজানো) — ${s.student_name} (আইডি: ${toBnNum(s.id)})`;
     pagesWrap.innerHTML = `
       <div class="a4-page-sheet single-card-sheet">
         <div class="id-card">${buildPortraitIdCardHTML(s)}</div>
@@ -2654,7 +2885,7 @@
     const heading = document.getElementById('batchIdCardHeading');
 
     const totalPages = Math.ceil(approved.length / CARDS_PER_A4_PAGE);
-    heading.textContent = `A4 প্রিন্ট প্রিভিউ — মোট কার্ড: ${toBnNum(approved.length)}টি | মোট A4 পাতা: ${toBnNum(totalPages)}টি (প্রতি পাতায় সর্বোচ্চ ৯টি কার্ড)`;
+    heading.textContent = `A4 প্রিন্ট প্রিভিউ — মোট কার্ড: ${toBnNum(approved.length)}টি | মোট A4 পাতা: ${toBnNum(totalPages)}টি (বাম পাশের ওপর থেকে পরপর সাজানো)`;
 
     let pagesHtml = '';
     for (let i = 0; i < approved.length; i += CARDS_PER_A4_PAGE) {
