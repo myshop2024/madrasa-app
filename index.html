@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ - ব্যবস্থাপনা অ্যাপস</title>
-  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Poppins:wght@600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -88,23 +88,23 @@
     /* লগইন বক্সের ওপরে মাদ্রাসার লোগো, নাম ও ঠিকানা ব্যানার */
     .login-madrasa-header {
       width: 100%;
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+      border-radius: 14px;
+      padding: 15px 17px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
       display: flex;
       align-items: center;
-      gap: 13px;
-      border-bottom: 4px solid #fbbf24;
+      gap: 14px;
+      border-bottom: 4px solid #f59e0b;
     }
 
     .login-madrasa-logo {
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid var(--primary);
-      background: #f0fdf4;
+      border: 2.5px solid #0f5132;
+      background: #ffffff;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -112,7 +112,8 @@
       overflow: hidden;
       font-weight: 700;
       color: var(--primary);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+      box-shadow: 0 3px 8px rgba(15, 81, 50, 0.18);
     }
 
     .login-madrasa-logo img {
@@ -126,19 +127,25 @@
       min-width: 0;
     }
 
-    .login-madrasa-name {
+    .madrasa-stylish-name {
       margin: 0;
-      font-size: 1.08rem;
+      font-family: 'Tiro Bangla', 'Hind Siliguri', 'Noto Sans Bengali', serif;
+      font-size: 1.24rem;
       font-weight: 700;
-      color: var(--primary);
-      line-height: 1.25;
+      letter-spacing: 0.2px;
+      line-height: 1.28;
+      background: linear-gradient(90deg, #064e3b 0%, #0f766e 55%, #15803d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
     }
 
     .login-madrasa-address {
-      margin: 3px 0 0;
-      font-size: 0.82rem;
+      margin: 4px 0 0;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      font-size: 0.85rem;
       color: #374151;
-      font-weight: 500;
+      font-weight: 600;
       line-height: 1.35;
     }
 
@@ -151,21 +158,15 @@
       box-shadow: 0 12px 30px rgba(0,0,0,0.22);
     }
 
-    .login-card h2 { margin: 0 0 4px; color: var(--primary); text-align: center; border: none; font-size: 1.3rem; }
-    .login-card p.sub { margin: 0 0 14px; text-align: center; color: #6b7280; font-size: 0.86rem; }
-
-    .auth-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: #f1f5f9; padding: 5px; border-radius: 8px; margin-bottom: 16px;
+    .login-card h2 {
+      margin: 0 0 4px;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      color: var(--primary);
+      text-align: center;
+      border: none;
+      font-size: 1.35rem;
     }
-    .auth-tab-btn {
-      border: none; background: transparent; color: #4b5563;
-      padding: 8px 6px; border-radius: 6px; font-weight: 600; font-size: 0.82rem;
-      cursor: pointer; transition: 0.2s;
-    }
-    .auth-tab-btn.active {
-      background: var(--primary); color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.12);
-    }
+    .login-card p.sub { margin: 0 0 18px; text-align: center; color: #6b7280; font-size: 0.86rem; }
 
     .login-error { background: #fee2e2; color: #991b1b; padding: 8px 12px; border-radius: 6px; font-size: 0.86rem; margin-bottom: 12px; display: none; }
     .login-success { background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 6px; font-size: 0.86rem; margin-bottom: 12px; display: none; }
@@ -183,6 +184,9 @@
       }
       #loginScreen {
         padding-top: 72px;
+      }
+      .madrasa-stylish-name {
+        font-size: 1.08rem;
       }
     }
 
@@ -219,8 +223,16 @@
       position: sticky; top: 0; z-index: 200; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid #fff; }
-    .brand h1 { margin: 0; font-size: 1.2rem; }
+    .brand img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid #fbbf24; }
+    .brand h1.header-stylish-title {
+      margin: 0;
+      font-family: 'Tiro Bangla', 'Hind Siliguri', 'Noto Sans Bengali', serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #fffbeb;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
 
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .admin-badge { font-size: 0.82rem; background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 20px; }
@@ -424,7 +436,15 @@
     .madrasa-form-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: relative; }
     .madrasa-form-logo { width: 68px; height: 68px; object-fit: contain; border: 1px solid #ccc; padding: 2px; }
     .madrasa-form-center { text-align: center; flex: 1; }
-    .madrasa-form-center h2.main-title { margin: 0; font-size: 1.55rem; font-weight: 700; color: #000; border: none; padding: 0; }
+    .madrasa-form-center h2.main-title {
+      margin: 0;
+      font-family: 'Tiro Bangla', 'Hind Siliguri', 'Noto Sans Bengali', serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #000;
+      border: none;
+      padding: 0;
+    }
     .madrasa-form-center p.sub-addr { margin: 2px 0 6px; font-size: 0.92rem; font-weight: 600; }
     .form-badge-title {
       display: inline-block; background: #111; color: #fff; padding: 3px 18px;
@@ -599,7 +619,7 @@
     }
     .id-name-bn {
       margin: 0;
-      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      font-family: 'Tiro Bangla', 'Hind Siliguri', 'Noto Sans Bengali', serif;
       font-size: 10.6px;
       font-weight: 700;
       color: #ffffff;
@@ -902,21 +922,15 @@
         <span id="loginLogoFallback">লোগো</span>
       </div>
       <div class="login-madrasa-info">
-        <h3 class="login-madrasa-name" id="loginMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+        <h3 class="login-madrasa-name madrasa-stylish-name" id="loginMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
         <p class="login-madrasa-address" id="loginMadrasaAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
       </div>
     </div>
 
-    <!-- মূল লগইন / সাইন-আপ বক্স -->
+    <!-- মূল লগইন / সাইন-আপ বক্স (ভেতরের ট্যাব বার সরানো হয়েছে) -->
     <div class="login-card">
       <h2 id="authTitle">অ্যাডমিন লগইন</h2>
       <p class="sub" id="authSubtitle">অ্যাডমিন প্যানেলে প্রবেশ করতে তথ্য দিন</p>
-
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab-btn active" id="tabAdminLogin" onclick="switchAuthMode('admin_login')">অ্যাডমিন লগইন</button>
-        <button type="button" class="auth-tab-btn" id="tabUserLogin" onclick="switchAuthMode('user_login')">ইউজার লগইন</button>
-        <button type="button" class="auth-tab-btn" id="tabUserSignup" onclick="switchAuthMode('user_signup')">সাইন-আপ</button>
-      </div>
 
       <div id="loginError" class="login-error"></div>
       <div id="loginSuccess" class="login-success"></div>
@@ -972,9 +986,9 @@
 <div id="appWrapper">
   <header>
     <div class="brand">
-      <img id="headerLogo" src="https://via.placeholder.com/50?text=Logo" alt="Logo">
+      <img id="headerLogo" src="" alt="Logo" onload="this.style.display='block';" onerror="this.style.display='none';">
       <div>
-        <h1 id="headerMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h1>
+        <h1 class="header-stylish-title" id="headerMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h1>
         <small id="headerAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</small>
       </div>
     </div>
@@ -1078,7 +1092,7 @@
         </div>
       </section>
 
-      <!-- ২. ভর্তি ফরম / আবেদন (অ্যাডমিন ও ইউজার উভয় প্রোফাইলে হুবহু একই ফরম) -->
+      <!-- ২. ভর্তি ফরম / আবেদন -->
       <section id="admissionTab" class="section">
         <h2>শিক্ষার্থী ভর্তি ফরম ও আবেদন — দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h2>
         <div class="info-banner" id="admissionRoleBanner">
@@ -1227,7 +1241,7 @@
 
         <div id="studentListPrintArea" style="overflow-x:auto; margin-top:12px;">
           <div class="list-print-header">
-            <h3 id="listPrintMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+            <h3 class="madrasa-stylish-name" id="listPrintMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
             <p id="listPrintMadrasaAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
             <p><strong id="listPrintSubtitle">শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা</strong></p>
           </div>
@@ -1249,7 +1263,7 @@
         </div>
       </section>
 
-      <!-- ৪. মাদ্রাসার আইডি কার্ড (২.১২৫" × ৩.৩৭৫", ডাউনলোড ও A4 প্রিন্ট) -->
+      <!-- ৪. মাদ্রাসার আইডি কার্ড -->
       <section id="idCardTab" class="section">
         <h2>মাদ্রাসার আইডি কার্ড (২.১২৫ × ৩.৩৭৫ ইঞ্চি — ডাউনলোড ও A4 প্রিন্ট)</h2>
         <div class="info-banner">
@@ -1606,9 +1620,15 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_xLAHm4UMOcLrFjU9DFS5YQ_WeN00x9g';
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  const LOGO_CACHE_KEY = 'madrasa_cached_logo_url_v1';
   const MAX_PHOTO_BYTES = 300 * 1024;
   const CARDS_PER_A4_PAGE = 9;
   const CLASSES = ['নূরানী', 'নাযেরা', 'হিফজুল কুরআন', 'ইবতেদায়ী ১ম', 'ইবতেদায়ী ২য়', 'ইবতেদায়ী ৩য়', 'ইবতেদায়ী ৪র্থ', 'ইবতেদায়ী ৫ম', 'মিযান', 'নাহবেমীর', 'হেদায়াতুন্নাহু', 'কাফিয়া', 'শরহে বেকায়া'];
+
+  const cachedLogoUrl = (() => {
+    try { return localStorage.getItem(LOGO_CACHE_KEY) || ''; } catch (_e) { return ''; }
+  })();
+
   let institutionData = {
     madrasa_name: 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ',
     madrasa_name_ar: 'المدرسة دار السنة المدنية جاملغنج',
@@ -1616,7 +1636,7 @@
     madrasa_address: 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭',
     muhtamim_name: '',
     muhtamim_mobile: '',
-    logo_url: '',
+    logo_url: cachedLogoUrl,
     signature_url: ''
   };
   let allStudents = [];
@@ -1672,33 +1692,83 @@
     okBox.style.display = 'block';
   }
 
+  function saveLogoCache(url) {
+    try {
+      if (url) localStorage.setItem(LOGO_CACHE_KEY, url);
+    } catch (_e) {}
+  }
+
+  function applyLogoEverywhere(logoUrl) {
+    const finalLogo = logoUrl || cachedLogoUrl || '';
+    if (finalLogo) {
+      institutionData.logo_url = finalLogo;
+      saveLogoCache(finalLogo);
+    }
+
+    const loginImg = document.getElementById('loginMadrasaLogo');
+    const loginFallback = document.getElementById('loginLogoFallback');
+    if (loginImg) {
+      if (finalLogo) {
+        loginImg.src = finalLogo;
+        loginImg.style.display = 'block';
+        if (loginFallback) loginFallback.style.display = 'none';
+      } else {
+        loginImg.removeAttribute('src');
+        loginImg.style.display = 'none';
+        if (loginFallback) loginFallback.style.display = 'flex';
+      }
+    }
+
+    const headerImg = document.getElementById('headerLogo');
+    if (headerImg) {
+      if (finalLogo) {
+        headerImg.src = finalLogo;
+        headerImg.style.display = 'block';
+      } else {
+        headerImg.removeAttribute('src');
+        headerImg.style.display = 'none';
+      }
+    }
+
+    applyLogoWatermark(finalLogo);
+  }
+
+  async function resolveLogoFromStorageIfMissing() {
+    if (institutionData.logo_url) return institutionData.logo_url;
+    if (SUPABASE_URL === 'YOUR_SUPABASE_URL') return '';
+    try {
+      const { data, error } = await sb.storage
+        .from('madrasa_files')
+        .list('logos', { limit: 10, sortBy: { column: 'created_at', order: 'desc' } });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const latest = data.find(f => f.name && !f.name.startsWith('.'));
+        if (latest) {
+          const url = sb.storage.from('madrasa_files').getPublicUrl(`logos/${latest.name}`).data.publicUrl;
+          if (url) {
+            institutionData.logo_url = url;
+            saveLogoCache(url);
+            return url;
+          }
+        }
+      }
+    } catch (_err) {}
+    return '';
+  }
+
   function syncLoginMadrasaBanner() {
     const nameEl = document.getElementById('loginMadrasaName');
     const addrEl = document.getElementById('loginMadrasaAddress');
-    const logoImg = document.getElementById('loginMadrasaLogo');
-    const fallbackEl = document.getElementById('loginLogoFallback');
 
     if (nameEl) nameEl.textContent = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
     if (addrEl) addrEl.textContent = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭';
-
-    if (logoImg) {
-      if (institutionData.logo_url) {
-        logoImg.src = institutionData.logo_url;
-        logoImg.style.display = 'block';
-        if (fallbackEl) fallbackEl.style.display = 'none';
-      } else {
-        logoImg.removeAttribute('src');
-        logoImg.style.display = 'none';
-        if (fallbackEl) fallbackEl.style.display = 'flex';
-      }
-    }
+    applyLogoEverywhere(institutionData.logo_url);
   }
 
   function switchAuthMode(mode) {
     currentAuthMode = mode;
     clearAuthMessages();
 
-    document.querySelectorAll('.auth-tab-btn, .top-auth-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.top-auth-btn').forEach(btn => btn.classList.remove('active'));
     const loginForm = document.getElementById('loginForm');
     const signupForm = document.getElementById('signupForm');
     const authTitle = document.getElementById('authTitle');
@@ -1708,7 +1778,6 @@
     const loginBtn = document.getElementById('loginBtn');
 
     if (mode === 'admin_login') {
-      document.getElementById('tabAdminLogin').classList.add('active');
       document.getElementById('topBtnAdminLogin').classList.add('active');
       loginForm.style.display = 'block';
       signupForm.style.display = 'none';
@@ -1718,7 +1787,6 @@
       emailInput.placeholder = 'admin@madrasa.com';
       loginBtn.textContent = 'অ্যাডমিন লগইন করুন';
     } else if (mode === 'user_login') {
-      document.getElementById('tabUserLogin').classList.add('active');
       document.getElementById('topBtnUserLogin').classList.add('active');
       loginForm.style.display = 'block';
       signupForm.style.display = 'none';
@@ -1728,7 +1796,6 @@
       emailInput.placeholder = 'user@example.com';
       loginBtn.textContent = 'ইউজার লগইন করুন';
     } else if (mode === 'user_signup') {
-      document.getElementById('tabUserSignup').classList.add('active');
       document.getElementById('topBtnUserSignup').classList.add('active');
       loginForm.style.display = 'none';
       signupForm.style.display = 'block';
@@ -2217,32 +2284,39 @@
     else loadUsersList();
   }
 
-  // ১১. প্রতিষ্ঠানের তথ্য (মাদ্রাসা তথ্য থেকে লোগো, নাম, মোবাইল ও স্বাক্ষর লোড)
+  // ১১. প্রতিষ্ঠানের তথ্য
   async function loadSettings() {
+    if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
+      syncLoginMadrasaBanner();
+      return;
+    }
     const { data } = await sb.from('institution_settings').select('*').eq('id', 1).single();
     if (data) {
-      institutionData = { ...institutionData, ...data };
-      document.getElementById('headerMadrasaName').textContent = institutionData.madrasa_name;
-      document.getElementById('headerAddress').textContent = institutionData.madrasa_address || '';
-      syncLoginMadrasaBanner();
-      if (institutionData.logo_url) {
-        document.getElementById('headerLogo').src = institutionData.logo_url;
-        applyLogoWatermark(institutionData.logo_url);
-      } else {
-        applyLogoWatermark(null);
-      }
-      document.getElementById('setMadrasaName').value = institutionData.madrasa_name || '';
-      if (document.getElementById('setMadrasaNameAr')) {
-        document.getElementById('setMadrasaNameAr').value = institutionData.madrasa_name_ar || '';
-      }
-      document.getElementById('setMadrasaNameEn').value = institutionData.madrasa_name_en || '';
-      document.getElementById('setMadrasaAddress').value = institutionData.madrasa_address || '';
-      document.getElementById('setMuhtamimName').value = institutionData.muhtamim_name || '';
-      if (document.getElementById('setMuhtamimMobile')) {
-        document.getElementById('setMuhtamimMobile').value = institutionData.muhtamim_mobile || '';
-      }
-      generateIdCard();
+      institutionData = {
+        ...institutionData,
+        ...data,
+        logo_url: data.logo_url || institutionData.logo_url || cachedLogoUrl || ''
+      };
     }
+    if (!institutionData.logo_url) {
+      await resolveLogoFromStorageIfMissing();
+    }
+
+    document.getElementById('headerMadrasaName').textContent = institutionData.madrasa_name;
+    document.getElementById('headerAddress').textContent = institutionData.madrasa_address || '';
+    syncLoginMadrasaBanner();
+
+    document.getElementById('setMadrasaName').value = institutionData.madrasa_name || '';
+    if (document.getElementById('setMadrasaNameAr')) {
+      document.getElementById('setMadrasaNameAr').value = institutionData.madrasa_name_ar || '';
+    }
+    document.getElementById('setMadrasaNameEn').value = institutionData.madrasa_name_en || '';
+    document.getElementById('setMadrasaAddress').value = institutionData.madrasa_address || '';
+    document.getElementById('setMuhtamimName').value = institutionData.muhtamim_name || '';
+    if (document.getElementById('setMuhtamimMobile')) {
+      document.getElementById('setMuhtamimMobile').value = institutionData.muhtamim_mobile || '';
+    }
+    generateIdCard();
   }
 
   document.getElementById('settingsForm').addEventListener('submit', async (e) => {
@@ -2286,11 +2360,19 @@
       institutionData.muhtamim_mobile = muhtamimMobileVal;
     }
 
-    if (error) alert('ত্রুটি: ' + error.message);
-    else { alert('তথ্য সংরক্ষিত হয়েছে!'); loadSettings(); }
+    if (error) {
+      alert('ত্রুটি: ' + error.message);
+    } else {
+      if (logoUrl) {
+        institutionData.logo_url = logoUrl;
+        saveLogoCache(logoUrl);
+      }
+      alert('তথ্য সংরক্ষিত হয়েছে!');
+      loadSettings();
+    }
   });
 
-  // ২. ভর্তি ফরম / আবেদন সংরক্ষণ (অ্যাডমিন ও ইউজার উভয়ের জন্য একই ফরম ডেটা সংরক্ষণ)
+  // ২. ভর্তি ফরম / আবেদন সংরক্ষণ
   document.getElementById('admissionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const photoFile = document.getElementById('studentPhoto').files[0];
@@ -2383,7 +2465,6 @@
     }
   }
 
-  // ইউজার প্রোফাইল: আমার আবেদন
   function renderMyApplicationsTable() {
     const tbody = document.getElementById('myApplicationsTableBody');
     if (!tbody) return;
@@ -2408,7 +2489,6 @@
     `).join('');
   }
 
-  // অ্যাডমিন প্রোফাইল: আবেদন সমূহ
   function renderAdminApplicationsTable() {
     const tbody = document.getElementById('adminApplicationsTableBody');
     if (!tbody || currentUserRole !== 'admin') return;
@@ -2930,7 +3010,7 @@
         ${logoDataUrl ? `<image href="${logoDataUrl}" x="${cardW / 2 - 22}" y="22" width="44" height="44" clip-path="url(#logoClip)"/>` : ''}
 
         <text x="${cardW / 2}" y="98" text-anchor="middle" fill="#fff3b0" font-family="'Aref Ruqaa', serif" font-size="33" font-weight="700">${madrasaAr}</text>
-        <text x="${cardW / 2}" y="136" text-anchor="middle" fill="#ffffff" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="31" font-weight="700">${madrasaBn}</text>
+        <text x="${cardW / 2}" y="136" text-anchor="middle" fill="#ffffff" font-family="'Tiro Bangla', 'Hind Siliguri', 'Noto Sans Bengali', serif" font-size="31" font-weight="700">${madrasaBn}</text>
         <text x="${cardW / 2}" y="163" text-anchor="middle" fill="#fef08a" font-family="'Poppins', sans-serif" font-size="18" font-weight="700">${madrasaEn}</text>
 
         <rect x="${cardW / 2 - 64}" y="182" width="128" height="30" rx="14" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
@@ -2950,7 +3030,6 @@
           <text x="34" y="790">মোবাইল</text><text x="195" y="790">:</text><text x="215" y="790">${mobileText}</text>
         </g>
 
-        <!-- মুহতামিম/পরিচালকের স্বাক্ষর -->
         ${sigDataUrl ? `<image href="${sigDataUrl}" x="${cardW - 220}" y="828" width="160" height="44" preserveAspectRatio="xMidYMax meet"/>` : ''}
         <line x1="${cardW - 245}" y1="876" x2="${cardW - 35}" y2="876" stroke="#054a58" stroke-width="2.2"/>
         <text x="${cardW - 140}" y="902" text-anchor="middle" fill="#054a58" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-size="21" font-weight="700">মুহতামিম/পরিচালক</text>
@@ -3404,12 +3483,16 @@
     syncLoginMadrasaBanner();
     generateIdCard();
     if (SUPABASE_URL === 'YOUR_SUPABASE_URL') { showLogin(); return; }
+    await loadSettings();
     const { data: { session } } = await sb.auth.getSession();
     if (session) await showApp(session.user);
     else showLogin();
-    sb.auth.onAuthStateChange((_event, session) => {
-      if (session) showApp(session.user);
-      else showLogin();
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      if (session) await showApp(session.user);
+      else {
+        await loadSettings();
+        showLogin();
+      }
     });
   });
 </script>
