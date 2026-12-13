@@ -921,7 +921,7 @@
         </div>
       </section>
 
-      <!-- ২. ভর্তি ফরম / আবেদন -->
+      <!-- ২. ভর্তি ফরম / আবেদন (অ্যাডমিন ও ইউজার উভয় প্রোফাইলে হুবহু একই ফরম) -->
       <section id="admissionTab" class="section">
         <h2>শিক্ষার্থী ভর্তি ফরম ও আবেদন — দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h2>
         <div class="info-banner" id="admissionRoleBanner">
@@ -976,24 +976,22 @@
             <div class="form-group"><label>পূর্ববর্তী প্রতিষ্ঠানের নাম (নতুনের ক্ষেত্রে)</label><input type="text" id="previousMadrasa"></div>
           </div>
 
-          <div class="admin-only">
-            <div class="form-section-title">তা'লিমাত বিভাগের ব্যবহারের জন্য</div>
-            <div class="form-grid">
-              <div class="form-group"><label>পরীক্ষক (নতুনের জন্য)</label><input type="text" id="examinerName"></div>
-              <div class="form-group"><label>প্রাপ্ত নম্বর</label><input type="text" id="obtainedMarks"></div>
-              <div class="form-group"><label>পরীক্ষকের স্বাক্ষর ও তারিখ</label><input type="text" id="examinerSigDate"></div>
-              <div class="form-group"><label>বার্ষিক পরীক্ষার ফলাফল (পুরাতনের জন্য)</label><input type="text" id="annualResult"></div>
-              <div class="form-group"><label>মোট মার্ক</label><input type="text" id="totalMark"></div>
-              <div class="form-group"><label>গড়</label><input type="text" id="averageMark"></div>
-              <div class="form-group"><label>বিভাগ</label><input type="text" id="divisionName"></div>
-              <div class="form-group"><label>নাযিমে তা'লিমাতের সিদ্ধান্ত</label><input type="text" id="nazimDecision"></div>
-              <div class="form-group"><label>তা'লিমাত সিদ্ধান্তের তারিখ</label><input type="date" id="nazimDate"></div>
-            </div>
+          <div class="form-section-title">তা'লিমাত বিভাগের ব্যবহারের জন্য</div>
+          <div class="form-grid">
+            <div class="form-group"><label>পরীক্ষক (নতুনের জন্য)</label><input type="text" id="examinerName"></div>
+            <div class="form-group"><label>প্রাপ্ত নম্বর</label><input type="text" id="obtainedMarks"></div>
+            <div class="form-group"><label>পরীক্ষকের স্বাক্ষর ও তারিখ</label><input type="text" id="examinerSigDate"></div>
+            <div class="form-group"><label>বার্ষিক পরীক্ষার ফলাফল (পুরাতনের জন্য)</label><input type="text" id="annualResult"></div>
+            <div class="form-group"><label>মোট মার্ক</label><input type="text" id="totalMark"></div>
+            <div class="form-group"><label>গড়</label><input type="text" id="averageMark"></div>
+            <div class="form-group"><label>বিভাগ</label><input type="text" id="divisionName"></div>
+            <div class="form-group"><label>নাযিমে তা'লিমাতের সিদ্ধান্ত</label><input type="text" id="nazimDecision"></div>
+            <div class="form-group"><label>তা'লিমাত সিদ্ধান্তের তারিখ</label><input type="date" id="nazimDate"></div>
+          </div>
 
-            <div class="form-section-title">ইহতেমাম বিভাগের ব্যবহারের জন্য</div>
-            <div class="form-grid">
-              <div class="form-group"><label>ইহতেমাম অনুমোদনের তারিখ</label><input type="date" id="ihtimamDate"></div>
-            </div>
+          <div class="form-section-title">ইহতেমাম বিভাগের ব্যবহারের জন্য</div>
+          <div class="form-grid">
+            <div class="form-group"><label>ইহতেমাম অনুমোদনের তারিখ</label><input type="date" id="ihtimamDate"></div>
           </div>
 
           <button type="submit" class="btn" id="submitBtn">ভর্তি আবেদন জমা দিন</button>
@@ -2104,7 +2102,7 @@
     else { alert('তথ্য সংরক্ষিত হয়েছে!'); loadSettings(); }
   });
 
-  // ২. ভর্তি ফরম / আবেদন সংরক্ষণ
+  // ২. ভর্তি ফরম / আবেদন সংরক্ষণ (অ্যাডমিন ও ইউজার উভয়ের জন্য একই ফরম ডেটা সংরক্ষণ)
   document.getElementById('admissionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const photoFile = document.getElementById('studentPhoto').files[0];
@@ -2143,16 +2141,16 @@
       previous_class: document.getElementById('previousClass').value,
       admission_class: document.getElementById('admissionClass').value,
       previous_madrasa: document.getElementById('previousMadrasa').value,
-      examiner_name: isAdmin ? document.getElementById('examinerName').value : '',
-      obtained_marks: isAdmin ? document.getElementById('obtainedMarks').value : '',
-      examiner_sig_date: isAdmin ? document.getElementById('examinerSigDate').value : '',
-      annual_result: isAdmin ? document.getElementById('annualResult').value : '',
-      total_mark: isAdmin ? document.getElementById('totalMark').value : '',
-      average_mark: isAdmin ? document.getElementById('averageMark').value : '',
-      division_name: isAdmin ? document.getElementById('divisionName').value : '',
-      nazim_decision: isAdmin ? document.getElementById('nazimDecision').value : '',
-      nazim_date: isAdmin ? (document.getElementById('nazimDate').value || null) : null,
-      ihtimam_date: isAdmin ? (document.getElementById('ihtimamDate').value || null) : null,
+      examiner_name: document.getElementById('examinerName').value,
+      obtained_marks: document.getElementById('obtainedMarks').value,
+      examiner_sig_date: document.getElementById('examinerSigDate').value,
+      annual_result: document.getElementById('annualResult').value,
+      total_mark: document.getElementById('totalMark').value,
+      average_mark: document.getElementById('averageMark').value,
+      division_name: document.getElementById('divisionName').value,
+      nazim_decision: document.getElementById('nazimDecision').value,
+      nazim_date: document.getElementById('nazimDate').value || null,
+      ihtimam_date: document.getElementById('ihtimamDate').value || null,
       photo_url: photoUrl,
       application_status: initialStatus,
       submitted_by: currentAuthUserId
