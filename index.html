@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ - ব্যবস্থাপনা অ্যাপস</title>
-  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Poppins:wght@600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Poppins:wght@600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
@@ -497,7 +497,7 @@
 
     #cameraVideo { width: 100%; max-height: 320px; background: #000; border-radius: 8px; object-fit: cover; }
 
-    /* ভর্তি ফরম প্রিন্ট ডিজাইন (ছবির আদলে ও পুরো পেপারে ফিট) */
+    /* ভর্তি ফরম প্রিন্ট ডিজাইন */
     .print-doc-box {
       border: 1.5px solid #111;
       padding: 10px 14px;
@@ -694,7 +694,7 @@
       margin-top: 4px;
     }
 
-    /* আইডি কার্ড ডিজাইন (ছবির টেমপ্লেটের আদলে) */
+    /* আইডি কার্ড ডিজাইন */
     .id-toolbar { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
     .id-card-wrapper { display: flex; justify-content: center; margin-top: 16px; padding: 14px; background: #eef2f6; border-radius: 10px; }
     .id-card {
@@ -730,14 +730,34 @@
     .id-header-stack { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1px; }
     .id-logo-box { width: 15px; height: 15px; border-radius: 50%; background: #ffffff; border: 1.2px solid #f59e0b; overflow: hidden; }
     .id-logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .id-name-ar { font-family: 'Aref Ruqaa', serif; font-size: 11px; font-weight: 700; color: #fff3b0; line-height: 1.05; }
+
+    /* আইডি কার্ডে আরবীতে লেখা মাদ্রাসার নামের সুন্দর ক্যালিগ্রাফিক ফন্ট */
+    .id-name-ar {
+      font-family: 'Amiri', 'Aref Ruqaa', serif;
+      font-size: 12.2px;
+      font-weight: 700;
+      color: #fff3b0;
+      line-height: 1.15;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
     .id-name-bn { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: 10.2px; font-weight: 700; color: #ffffff; line-height: 1.08; }
     .id-name-en { font-family: 'Poppins', sans-serif; font-size: 6.2px; font-weight: 700; color: #fef08a; line-height: 1.06; }
     .id-card-title-row { position: relative; z-index: 3; text-align: center; margin-top: -0.58in; margin-bottom: 2px; }
     .id-card-badge { display: inline-block; background: #f59e0b; color: #052f38; font-size: 7.2px; font-weight: 700; padding: 1px 8px; border-radius: 8px; }
     .id-avatar-wrap { position: relative; z-index: 3; margin: 0 auto; width: 0.72in; height: 0.72in; display: flex; align-items: center; justify-content: center; }
     .id-avatar-arc { position: absolute; inset: -4px; border-radius: 50%; border: 4px solid #f59e0b; border-bottom-color: transparent; border-right-color: transparent; transform: rotate(-38deg); }
-    .id-photo { width: 0.66in; height: 0.66in; border-radius: 50%; object-fit: cover; border: 2px solid #08788a; background: #ffffff; }
+    .id-photo {
+      width: 0.66in;
+      height: 0.66in;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      border: 2px solid #08788a;
+      background: #ffffff;
+      display: block;
+    }
     .id-body { position: relative; z-index: 3; padding: 7px 9px 1px; text-align: center; flex: 1; display: flex; flex-direction: column; }
     .id-student-name { margin: 0 0 3px; font-size: 12.2px; font-weight: 700; color: #054a58; }
     .id-details { text-align: left; font-size: 8.6px; font-weight: 600; line-height: 1.22; color: #0f172a; }
@@ -2740,22 +2760,37 @@
     document.getElementById('formPreviewModal').classList.add('open');
   }
 
+  function getSafePhotoSrc(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return '';
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return '';
+    return encodeURI(decodeURI(trimmed));
+  }
+
   function buildPortraitIdCardHTML(s) {
     const yearLabel = (s.application_date && /^\d{4}/.test(s.application_date)) ? `${toBnNum(s.application_date.slice(0, 4))} খ্রিস্টাব্দ` : `${toBnNum(new Date().getFullYear())} খ্রিস্টাব্দ`;
+    const photoSrc = getSafePhotoSrc(s.photo_url);
+    const logoSrc = getSafePhotoSrc(institutionData.logo_url);
+    const sigSrc = getSafePhotoSrc(institutionData.signature_url);
+    const fallbackAvatarSvg = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#e2e8f0"/><circle cx="60" cy="44" r="22" fill="#94a3b8"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#94a3b8"/></svg>')}`;
+
     return `
-      ${institutionData.logo_url ? `<div class="id-card-watermark"><img src="${institutionData.logo_url}" crossorigin="anonymous" alt=""></div>` : ''}
+      ${logoSrc ? `<div class="id-card-watermark"><img src="${logoSrc}" crossorigin="anonymous" referrerpolicy="no-referrer" alt=""></div>` : ''}
       <div class="id-top-bg">
         <div class="id-top-diag-overlay"></div>
         <div class="id-header-stack">
-          ${institutionData.logo_url ? `<div class="id-logo-box"><img src="${institutionData.logo_url}" crossorigin="anonymous" alt="Logo"></div>` : ''}
-          <span class="id-name-ar" dir="rtl">${institutionData.madrasa_name_ar || ''}</span>
+          ${logoSrc ? `<div class="id-logo-box"><img src="${logoSrc}" crossorigin="anonymous" referrerpolicy="no-referrer" alt="Logo" onerror="this.parentElement.style.display='none';"></div>` : ''}
+          <span class="id-name-ar" dir="rtl" lang="ar">${institutionData.madrasa_name_ar || ''}</span>
           <h4 class="id-name-bn">${institutionData.madrasa_name}</h4>
           <span class="id-name-en">${institutionData.madrasa_name_en || ''}</span>
         </div>
         <div class="id-wave-cut"></div>
       </div>
       <div class="id-card-title-row"><span class="id-card-badge">পরিচয়পত্র</span></div>
-      <div class="id-avatar-wrap"><div class="id-avatar-arc"></div><img class="id-photo" src="${s.photo_url || ''}" crossorigin="anonymous" alt=""></div>
+      <div class="id-avatar-wrap">
+        <div class="id-avatar-arc"></div>
+        <img class="id-photo" src="${photoSrc || fallbackAvatarSvg}" crossorigin="anonymous" referrerpolicy="no-referrer" alt="${s.student_name || 'ছবি'}" onerror="if(this.dataset.fb){return;} this.dataset.fb='1'; this.removeAttribute('crossorigin'); this.src='${photoSrc || fallbackAvatarSvg}';">
+      </div>
       <div class="id-body">
         <div class="id-student-name">${s.student_name || '-'}</div>
         <div class="id-details">
@@ -2767,7 +2802,7 @@
         </div>
       </div>
       <div class="id-sig-footer">
-        ${institutionData.signature_url ? `<img class="id-muhtamim-sig-img" src="${institutionData.signature_url}" crossorigin="anonymous" alt="">` : ''}
+        ${sigSrc ? `<img class="id-muhtamim-sig-img" src="${sigSrc}" crossorigin="anonymous" referrerpolicy="no-referrer" alt="" onerror="this.style.display='none';">` : ''}
         <div class="id-muhtamim-sig-line">মুহতামিম/পরিচালক</div>
       </div>
       <div class="id-bottom-area"><div class="id-bottom-bar"><div class="id-bottom-left-accent"></div></div><div class="id-leaf-cluster">🌿</div></div>
@@ -2785,18 +2820,56 @@
     cardEl.innerHTML = buildPortraitIdCardHTML(s);
   }
 
+  async function ensureImageReadyForCanvas(img) {
+    if (!img.src) return;
+    if (img.complete && img.naturalWidth > 0) return;
+
+    await new Promise(resolve => {
+      const finish = () => resolve();
+      img.addEventListener('load', finish, { once: true });
+      img.addEventListener('error', () => {
+        if (img.hasAttribute('crossorigin')) {
+          const origSrc = img.src;
+          img.removeAttribute('crossorigin');
+          img.addEventListener('load', finish, { once: true });
+          img.addEventListener('error', finish, { once: true });
+          img.src = '';
+          img.src = origSrc;
+        } else {
+          finish();
+        }
+      }, { once: true });
+      setTimeout(finish, 2500);
+    });
+
+    if (!(img.complete && img.naturalWidth > 0) && img.src && !img.src.startsWith('data:')) {
+      try {
+        const resp = await fetch(img.src, { mode: 'cors' });
+        if (resp.ok) {
+          const blob = await resp.blob();
+          const dataUrl = await new Promise(res => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.onerror = () => res('');
+            r.readAsDataURL(blob);
+          });
+          if (dataUrl) {
+            await new Promise(res => {
+              img.removeAttribute('crossorigin');
+              img.onload = res;
+              img.onerror = res;
+              img.src = dataUrl;
+              setTimeout(res, 1500);
+            });
+          }
+        }
+      } catch (_err) {}
+    }
+  }
+
   async function waitForImagesInElement(rootEl) {
     const imgs = Array.from(rootEl.querySelectorAll('img'));
-    await Promise.all(imgs.map(img => {
-      if (!img.src) return Promise.resolve();
-      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-      return new Promise(resolve => {
-        const done = () => resolve();
-        img.addEventListener('load', done, { once: true });
-        img.addEventListener('error', done, { once: true });
-        setTimeout(done, 2500);
-      });
-    }));
+    await Promise.all(imgs.map(ensureImageReadyForCanvas));
   }
 
   function triggerJpgBlobDownload(canvas, filename) {
