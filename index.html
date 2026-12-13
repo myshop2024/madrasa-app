@@ -25,15 +25,134 @@
 
     /* লগইন ও সাইন-আপ স্ক্রিন */
     #loginScreen {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      padding: 20px; background: linear-gradient(135deg, #0f5132 0%, #198754 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px 28px;
+      background: linear-gradient(135deg, #0f5132 0%, #198754 100%);
+      position: relative;
     }
+
+    /* উপরের ডান কোণায় অ্যাডমিন লগইন, ইউজার লগইন, সাইন-আপ বার */
+    .top-right-auth-bar {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    }
+
+    .top-auth-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f5132;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .top-auth-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .top-auth-btn.active {
+      background: #fbbf24;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .login-stack {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* লগইন বক্সের ওপরে মাদ্রাসার লোগো, নাম ও ঠিকানা ব্যানার */
+    .login-madrasa-header {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      border-bottom: 4px solid #fbbf24;
+    }
+
+    .login-madrasa-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: #f0fdf4;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.8rem;
+    }
+
+    .login-madrasa-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .login-madrasa-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .login-madrasa-name {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .login-madrasa-address {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: #374151;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
     .login-card {
-      background: #fff; width: 100%; max-width: 430px; padding: 26px 24px;
-      border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
     }
-    .login-card h2 { margin: 0 0 4px; color: var(--primary); text-align: center; border: none; font-size: 1.35rem; }
-    .login-card p.sub { margin: 0 0 16px; text-align: center; color: #6b7280; font-size: 0.9rem; }
+
+    .login-card h2 { margin: 0 0 4px; color: var(--primary); text-align: center; border: none; font-size: 1.3rem; }
+    .login-card p.sub { margin: 0 0 14px; text-align: center; color: #6b7280; font-size: 0.86rem; }
 
     .auth-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
@@ -50,6 +169,22 @@
 
     .login-error { background: #fee2e2; color: #991b1b; padding: 8px 12px; border-radius: 6px; font-size: 0.86rem; margin-bottom: 12px; display: none; }
     .login-success { background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 6px; font-size: 0.86rem; margin-bottom: 12px; display: none; }
+
+    @media (max-width: 600px) {
+      .top-right-auth-bar {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        justify-content: center;
+      }
+      .top-auth-btn {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+      }
+      #loginScreen {
+        padding-top: 72px;
+      }
+    }
 
     #appWrapper {
       display: none;
@@ -752,62 +887,84 @@
 
 <!-- অ্যাডমিন ও ইউজার লগইন / সাইন-আপ স্ক্রিন -->
 <div id="loginScreen">
-  <div class="login-card">
-    <h2 id="authTitle">অ্যাডমিন লগইন</h2>
-    <p class="sub">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</p>
+  <!-- উপরের ডান কোণায় দ্রুত অ্যাকশন বাটনসমূহ -->
+  <div class="top-right-auth-bar" aria-label="লগইন ও সাইন-আপ অপশন">
+    <button type="button" class="top-auth-btn active" id="topBtnAdminLogin" onclick="switchAuthMode('admin_login')">অ্যাডমিন লগইন</button>
+    <button type="button" class="top-auth-btn" id="topBtnUserLogin" onclick="switchAuthMode('user_login')">ইউজার লগইন</button>
+    <button type="button" class="top-auth-btn" id="topBtnUserSignup" onclick="switchAuthMode('user_signup')">সাইন-আপ</button>
+  </div>
 
-    <div class="auth-tabs">
-      <button type="button" class="auth-tab-btn active" id="tabAdminLogin" onclick="switchAuthMode('admin_login')">অ্যাডমিন লগইন</button>
-      <button type="button" class="auth-tab-btn" id="tabUserLogin" onclick="switchAuthMode('user_login')">ইউজার লগইন</button>
-      <button type="button" class="auth-tab-btn" id="tabUserSignup" onclick="switchAuthMode('user_signup')">ইউজার সাইন-আপ</button>
+  <div class="login-stack">
+    <!-- লগইন বক্সের ওপরে মাদ্রাসার লোগো, নাম ও ঠিকানা -->
+    <div class="login-madrasa-header">
+      <div class="login-madrasa-logo" id="loginLogoBox">
+        <img id="loginMadrasaLogo" src="" alt="মাদ্রাসার লোগো" style="display:none;" onload="this.style.display='block'; document.getElementById('loginLogoFallback').style.display='none';" onerror="this.style.display='none'; document.getElementById('loginLogoFallback').style.display='flex';">
+        <span id="loginLogoFallback">লোগো</span>
+      </div>
+      <div class="login-madrasa-info">
+        <h3 class="login-madrasa-name" id="loginMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
+        <p class="login-madrasa-address" id="loginMadrasaAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+      </div>
     </div>
 
-    <div id="loginError" class="login-error"></div>
-    <div id="loginSuccess" class="login-success"></div>
+    <!-- মূল লগইন / সাইন-আপ বক্স -->
+    <div class="login-card">
+      <h2 id="authTitle">অ্যাডমিন লগইন</h2>
+      <p class="sub" id="authSubtitle">অ্যাডমিন প্যানেলে প্রবেশ করতে তথ্য দিন</p>
 
-    <form id="loginForm">
-      <div class="form-group" style="margin-bottom:12px;">
-        <label id="loginEmailLabel">অ্যাডমিন ইমেইল *</label>
-        <input type="email" id="loginEmail" placeholder="admin@madrasa.com" required>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="tabAdminLogin" onclick="switchAuthMode('admin_login')">অ্যাডমিন লগইন</button>
+        <button type="button" class="auth-tab-btn" id="tabUserLogin" onclick="switchAuthMode('user_login')">ইউজার লগইন</button>
+        <button type="button" class="auth-tab-btn" id="tabUserSignup" onclick="switchAuthMode('user_signup')">সাইন-আপ</button>
       </div>
-      <div class="form-group" style="margin-bottom:16px;">
-        <label>পাসওয়ার্ড *</label>
-        <input type="password" id="loginPassword" placeholder="••••••••" required>
-      </div>
-      <button type="submit" class="btn" id="loginBtn" style="width:100%; margin-top:0;">অ্যাডমিন লগইন করুন</button>
-    </form>
 
-    <form id="signupForm" style="display:none;">
-      <div class="form-group" style="margin-bottom:10px;">
-        <label>পূর্ণ নাম *</label>
-        <input type="text" id="signupFullName" placeholder="যেমন: মাওলানা আব্দুল করিম" required>
-      </div>
-      <div class="form-group" style="margin-bottom:10px;">
-        <label>পদবি / পরিচয় *</label>
-        <select id="signupUserType" required>
-          <option value="অভিভাবক">অভিভাবক</option>
-          <option value="শিক্ষার্থী">শিক্ষার্থী</option>
-          <option value="শিক্ষক/স্টাফ">শিক্ষক / স্টাফ</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin-bottom:10px;">
-        <label>মোবাইল নাম্বার *</label>
-        <input type="tel" id="signupMobile" placeholder="017XXXXXXXX" required>
-      </div>
-      <div class="form-group" style="margin-bottom:10px;">
-        <label>ইমেইল *</label>
-        <input type="email" id="signupEmail" placeholder="user@example.com" required>
-      </div>
-      <div class="form-group" style="margin-bottom:10px;">
-        <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *</label>
-        <input type="password" id="signupPassword" minlength="6" placeholder="••••••••" required>
-      </div>
-      <div class="form-group" style="margin-bottom:15px;">
-        <label>পাসওয়ার্ড নিশ্চিত করুন *</label>
-        <input type="password" id="signupConfirmPassword" minlength="6" placeholder="••••••••" required>
-      </div>
-      <button type="submit" class="btn" id="signupBtn" style="width:100%; margin-top:0;">নতুন ইউজার অ্যাকাউন্ট তৈরি করুন</button>
-    </form>
+      <div id="loginError" class="login-error"></div>
+      <div id="loginSuccess" class="login-success"></div>
+
+      <form id="loginForm">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label id="loginEmailLabel">অ্যাডমিন ইমেইল *</label>
+          <input type="email" id="loginEmail" placeholder="admin@madrasa.com" required>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>পাসওয়ার্ড *</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn" id="loginBtn" style="width:100%; margin-top:0;">অ্যাডমিন লগইন করুন</button>
+      </form>
+
+      <form id="signupForm" style="display:none;">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>পূর্ণ নাম *</label>
+          <input type="text" id="signupFullName" placeholder="যেমন: মাওলানা আব্দুল করিম" required>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>পদবি / পরিচয় *</label>
+          <select id="signupUserType" required>
+            <option value="অভিভাবক">অভিভাবক</option>
+            <option value="শিক্ষার্থী">শিক্ষার্থী</option>
+            <option value="শিক্ষক/স্টাফ">শিক্ষক / স্টাফ</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>মোবাইল নাম্বার *</label>
+          <input type="tel" id="signupMobile" placeholder="017XXXXXXXX" required>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>ইমেইল *</label>
+          <input type="email" id="signupEmail" placeholder="user@example.com" required>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *</label>
+          <input type="password" id="signupPassword" minlength="6" placeholder="••••••••" required>
+        </div>
+        <div class="form-group" style="margin-bottom:15px;">
+          <label>পাসওয়ার্ড নিশ্চিত করুন *</label>
+          <input type="password" id="signupConfirmPassword" minlength="6" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn" id="signupBtn" style="width:100%; margin-top:0;">নতুন ইউজার অ্যাকাউন্ট তৈরি করুন</button>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -1515,39 +1672,68 @@
     okBox.style.display = 'block';
   }
 
+  function syncLoginMadrasaBanner() {
+    const nameEl = document.getElementById('loginMadrasaName');
+    const addrEl = document.getElementById('loginMadrasaAddress');
+    const logoImg = document.getElementById('loginMadrasaLogo');
+    const fallbackEl = document.getElementById('loginLogoFallback');
+
+    if (nameEl) nameEl.textContent = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
+    if (addrEl) addrEl.textContent = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭';
+
+    if (logoImg) {
+      if (institutionData.logo_url) {
+        logoImg.src = institutionData.logo_url;
+        logoImg.style.display = 'block';
+        if (fallbackEl) fallbackEl.style.display = 'none';
+      } else {
+        logoImg.removeAttribute('src');
+        logoImg.style.display = 'none';
+        if (fallbackEl) fallbackEl.style.display = 'flex';
+      }
+    }
+  }
+
   function switchAuthMode(mode) {
     currentAuthMode = mode;
     clearAuthMessages();
 
-    document.querySelectorAll('.auth-tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.auth-tab-btn, .top-auth-btn').forEach(btn => btn.classList.remove('active'));
     const loginForm = document.getElementById('loginForm');
     const signupForm = document.getElementById('signupForm');
     const authTitle = document.getElementById('authTitle');
+    const authSubtitle = document.getElementById('authSubtitle');
     const emailLabel = document.getElementById('loginEmailLabel');
     const emailInput = document.getElementById('loginEmail');
     const loginBtn = document.getElementById('loginBtn');
 
     if (mode === 'admin_login') {
       document.getElementById('tabAdminLogin').classList.add('active');
+      document.getElementById('topBtnAdminLogin').classList.add('active');
       loginForm.style.display = 'block';
       signupForm.style.display = 'none';
       authTitle.textContent = 'অ্যাডমিন লগইন';
+      if (authSubtitle) authSubtitle.textContent = 'অ্যাডমিন প্যানেলে প্রবেশ করতে তথ্য দিন';
       emailLabel.textContent = 'অ্যাডমিন ইমেইল *';
       emailInput.placeholder = 'admin@madrasa.com';
       loginBtn.textContent = 'অ্যাডমিন লগইন করুন';
     } else if (mode === 'user_login') {
       document.getElementById('tabUserLogin').classList.add('active');
+      document.getElementById('topBtnUserLogin').classList.add('active');
       loginForm.style.display = 'block';
       signupForm.style.display = 'none';
       authTitle.textContent = 'ইউজার লগইন';
+      if (authSubtitle) authSubtitle.textContent = 'ইউজার প্রোফাইলে প্রবেশ করতে তথ্য দিন';
       emailLabel.textContent = 'ইউজার ইমেইল *';
       emailInput.placeholder = 'user@example.com';
       loginBtn.textContent = 'ইউজার লগইন করুন';
     } else if (mode === 'user_signup') {
       document.getElementById('tabUserSignup').classList.add('active');
+      document.getElementById('topBtnUserSignup').classList.add('active');
       loginForm.style.display = 'none';
       signupForm.style.display = 'block';
       authTitle.textContent = 'নতুন ইউজার সাইন-আপ';
+      if (authSubtitle) authSubtitle.textContent = 'নতুন অ্যাকাউন্ট তৈরি করতে নিচের ফরম পূরণ করুন';
     }
   }
 
@@ -1819,7 +2005,7 @@
       }
       if (currentAuthMode === 'admin_login' && profile.role !== 'admin') {
         await sb.auth.signOut();
-        showAuthError('এটি সাধারণ ইউজার অ্যাকাউন্ট। অনুগ্রহ করে "ইউজার লগইন" ট্যাব থেকে প্রবেশ করুন।');
+        showAuthError('এটি সাধারণ ইউজার অ্যাকাউন্ট। অনুগ্রহ করে "ইউজার লগইন" অপশন থেকে প্রবেশ করুন।');
         return;
       }
       await showApp(data.session.user, profile);
@@ -1884,6 +2070,7 @@
   }
 
   function showLogin() {
+    syncLoginMadrasaBanner();
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('appWrapper').style.display = 'none';
   }
@@ -2037,6 +2224,7 @@
       institutionData = { ...institutionData, ...data };
       document.getElementById('headerMadrasaName').textContent = institutionData.madrasa_name;
       document.getElementById('headerAddress').textContent = institutionData.madrasa_address || '';
+      syncLoginMadrasaBanner();
       if (institutionData.logo_url) {
         document.getElementById('headerLogo').src = institutionData.logo_url;
         applyLogoWatermark(institutionData.logo_url);
@@ -3213,6 +3401,7 @@
 
   window.addEventListener('DOMContentLoaded', async () => {
     initClassDropdowns();
+    syncLoginMadrasaBanner();
     generateIdCard();
     if (SUPABASE_URL === 'YOUR_SUPABASE_URL') { showLogin(); return; }
     const { data: { session } } = await sb.auth.getSession();
