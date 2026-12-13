@@ -35,7 +35,6 @@
       position: relative;
     }
 
-    /* উপরের ডান কোণায় অ্যাডমিন লগইন, ইউজার লগইন, সাইন-আপ বার */
     .top-right-auth-bar {
       position: fixed;
       top: 16px;
@@ -65,16 +64,8 @@
       transition: 0.2s;
     }
 
-    .top-auth-btn:hover {
-      background: #ffffff;
-      transform: translateY(-1px);
-    }
-
-    .top-auth-btn.active {
-      background: #fbbf24;
-      color: #0f172a;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-    }
+    .top-auth-btn:hover { background: #ffffff; transform: translateY(-1px); }
+    .top-auth-btn.active { background: #fbbf24; color: #0f172a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
 
     .login-stack {
       width: 100%;
@@ -85,7 +76,6 @@
       align-items: center;
     }
 
-    /* লগইন বক্সের ওপরে মাদ্রাসার লোগো, নাম ও ঠিকানা ব্যানার */
     .login-madrasa-header {
       width: 100%;
       background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
@@ -116,16 +106,8 @@
       box-shadow: 0 3px 8px rgba(15, 81, 50, 0.18);
     }
 
-    .login-madrasa-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .login-madrasa-info {
-      flex: 1;
-      min-width: 0;
-    }
+    .login-madrasa-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .login-madrasa-info { flex: 1; min-width: 0; }
 
     .madrasa-stylish-name {
       margin: 0;
@@ -172,32 +154,14 @@
     .login-success { background: #dcfce7; color: #166534; padding: 11px 13px; border-radius: 6px; font-size: 0.88rem; margin-bottom: 12px; display: none; line-height: 1.5; border: 1px solid #86efac; }
 
     @media (max-width: 600px) {
-      .top-right-auth-bar {
-        top: 10px;
-        right: 10px;
-        left: 10px;
-        justify-content: center;
-      }
-      .top-auth-btn {
-        padding: 6px 10px;
-        font-size: 0.78rem;
-      }
-      #loginScreen {
-        padding-top: 72px;
-      }
-      .madrasa-stylish-name {
-        font-size: 1.08rem;
-      }
+      .top-right-auth-bar { top: 10px; right: 10px; left: 10px; justify-content: center; }
+      .top-auth-btn { padding: 6px 10px; font-size: 0.78rem; }
+      #loginScreen { padding-top: 72px; }
+      .madrasa-stylish-name { font-size: 1.08rem; }
     }
 
-    #appWrapper {
-      display: none;
-      min-height: 100vh;
-      position: relative;
-      z-index: 1;
-    }
+    #appWrapper { display: none; min-height: 100vh; position: relative; z-index: 1; }
 
-    /* ব্যাকগ্রাউন্ডে মাদ্রাসার লোগো ওয়াটারমার্ক */
     .bg-logo-watermark {
       position: fixed;
       inset: 0;
@@ -234,11 +198,95 @@
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
 
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: relative; }
     .admin-badge { font-size: 0.82rem; background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 20px; }
     .role-pill { font-size: 0.78rem; background: #fbbf24; color: #111827; padding: 3px 9px; border-radius: 12px; font-weight: 700; }
     .role-pill.user-pill { background: #38bdf8; color: #0f172a; }
     .btn-logout { background: var(--danger); color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+
+    /* ইন-অ্যাপ নোটিফিকেশন বেল ও ড্রপডাউন */
+    .notif-bell-wrap { position: relative; }
+    .notif-bell-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.12rem;
+      transition: 0.2s;
+    }
+    .notif-bell-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      padding: 0 4px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #0f5132;
+    }
+    .notif-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 46px;
+      width: 340px;
+      max-width: 90vw;
+      background: #ffffff;
+      color: #1f2937;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+      border: 1px solid #e5e7eb;
+      z-index: 400;
+      overflow: hidden;
+    }
+    .notif-dropdown.open { display: block; }
+    .notif-dropdown-header {
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary);
+    }
+    .notif-mark-all-btn {
+      background: none;
+      border: none;
+      color: #0284c7;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .notif-list { max-height: 330px; overflow-y: auto; }
+    .notif-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.85rem;
+    }
+    .notif-item:hover { background: #f8fafc; }
+    .notif-item.unread { background: #f0fdf4; border-left: 3px solid var(--primary); }
+    .notif-item-title { font-weight: 700; color: #111827; margin-bottom: 2px; }
+    .notif-item-msg { color: #4b5563; line-height: 1.4; }
+    .notif-item-time { font-size: 0.74rem; color: #9ca3af; margin-top: 4px; }
 
     /* বাম পাশের সাইডবার + ডান পাশের মেইন লেআউট */
     .workspace-layout {
@@ -272,11 +320,7 @@
       border-bottom: 1px solid #e5e7eb;
     }
 
-    nav.side-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    nav.side-nav { display: flex; flex-direction: column; gap: 6px; }
 
     nav.side-nav button {
       border: 1px solid #e5e7eb;
@@ -290,18 +334,23 @@
       text-align: left;
       width: 100%;
       transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
 
-    nav.side-nav button:hover {
-      background: #eef6f0;
-      border-color: var(--primary);
-      color: var(--primary);
-    }
+    nav.side-nav button:hover { background: #eef6f0; border-color: var(--primary); color: var(--primary); }
+    nav.side-nav button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
-    nav.side-nav button.active {
-      background: var(--primary);
-      border-color: var(--primary);
+    .nav-pill-count {
+      background: #ef4444;
       color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      display: none;
     }
 
     main.content-area {
@@ -326,7 +375,6 @@
       main.content-area { padding: 14px; }
     }
 
-    /* ড্যাশবোর্ড কার্ড */
     .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 15px; margin-bottom: 20px; }
     .stat-card {
       background: rgba(255, 255, 255, 0.94); border-radius: 10px; padding: 16px 18px;
@@ -371,7 +419,6 @@
     label { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
     input, select, textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; background: rgba(255,255,255,0.96); }
 
-    /* ক্যামেরা, গ্যালারি ও ছোট প্রিভিউ বক্স */
     .photo-picker-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .btn-picker {
       border: 1px solid var(--primary); background: #f0fdf4; color: var(--primary);
@@ -482,9 +529,7 @@
       padding: 6px 10px; font-size: 0.92rem; margin-top: 14px; border-radius: 3px;
     }
 
-    /* ======================================================
-       পোর্ট্রেট আইডি কার্ড ডিজাইন: ২.১২৫ ইঞ্চি × ৩.৩৭৫ ইঞ্চি
-       ====================================================== */
+    /* পোর্ট্রেট আইডি কার্ড ডিজাইন: ২.১২৫ ইঞ্চি × ৩.৩৭৫ ইঞ্চি */
     .id-toolbar {
       display: flex;
       gap: 8px;
@@ -533,32 +578,15 @@
       align-items: center;
       justify-content: center;
     }
-    .id-card-watermark img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      filter: grayscale(15%);
-    }
+    .id-card-watermark img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(15%); }
 
     .id-top-bg {
       position: relative;
       height: 1.50in;
       background:
         radial-gradient(circle at 82% 16%, rgba(255, 255, 255, 0.16) 0%, transparent 55%),
-        repeating-linear-gradient(
-          30deg,
-          rgba(255, 255, 255, 0.055) 0px,
-          rgba(255, 255, 255, 0.055) 5px,
-          transparent 5px,
-          transparent 10px
-        ),
-        repeating-linear-gradient(
-          -30deg,
-          rgba(255, 255, 255, 0.055) 0px,
-          rgba(255, 255, 255, 0.055) 5px,
-          transparent 5px,
-          transparent 10px
-        ),
+        repeating-linear-gradient(30deg, rgba(255, 255, 255, 0.055) 0px, rgba(255, 255, 255, 0.055) 5px, transparent 5px, transparent 10px),
+        repeating-linear-gradient(-30deg, rgba(255, 255, 255, 0.055) 0px, rgba(255, 255, 255, 0.055) 5px, transparent 5px, transparent 10px),
         linear-gradient(155deg, #044e5c 0%, #077182 62%, #0a879b 100%);
       padding: 4px 5px 0;
       text-align: center;
@@ -600,11 +628,7 @@
       flex-shrink: 0;
       margin-bottom: 1px;
     }
-    .id-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .id-logo-box img { width: 100%; height: 100%; object-fit: cover; }
     .id-name-ar {
       font-family: 'Aref Ruqaa', serif;
       font-size: 11.4px;
@@ -727,32 +751,11 @@
       color: #0f172a;
       margin-top: 1px;
     }
-    .id-info-row {
-      display: flex;
-      align-items: baseline;
-      margin-bottom: 0.6px;
-    }
-    .id-info-label {
-      width: 50px;
-      flex-shrink: 0;
-      color: #0f172a;
-      font-weight: 600;
-    }
-    .id-info-colon {
-      width: 6px;
-      flex-shrink: 0;
-      font-weight: 700;
-    }
-    .id-info-val {
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-weight: 600;
-      color: #0f172a;
-    }
+    .id-info-row { display: flex; align-items: baseline; margin-bottom: 0.6px; }
+    .id-info-label { width: 50px; flex-shrink: 0; color: #0f172a; font-weight: 600; }
+    .id-info-colon { width: 6px; flex-shrink: 0; font-weight: 700; }
+    .id-info-val { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: #0f172a; }
 
-    /* কার্ডের নিচের অংশ: মুহতামিম/পরিচালকের স্বাক্ষর ও বটম বার */
     .id-sig-footer {
       position: relative;
       z-index: 3;
@@ -762,13 +765,7 @@
       padding: 0 9px 1px;
       margin-top: auto;
     }
-    .id-muhtamim-sig-img {
-      max-height: 14px;
-      max-width: 56px;
-      object-fit: contain;
-      display: block;
-      margin-bottom: -1px;
-    }
+    .id-muhtamim-sig-img { max-height: 14px; max-width: 56px; object-fit: contain; display: block; margin-bottom: -1px; }
     .id-muhtamim-sig-line {
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
       font-size: 6.4px;
@@ -780,11 +777,7 @@
       white-space: nowrap;
     }
 
-    .id-bottom-area {
-      position: relative;
-      z-index: 3;
-      height: 12px;
-    }
+    .id-bottom-area { position: relative; z-index: 3; height: 12px; }
     .id-bottom-bar {
       position: relative;
       height: 10px;
@@ -802,22 +795,9 @@
       background: #17b8d4;
       border-top-right-radius: 10px;
     }
-    .id-leaf-cluster {
-      position: absolute;
-      right: 4px;
-      bottom: 1px;
-      font-size: 12px;
-      line-height: 1;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
-    }
+    .id-leaf-cluster { position: absolute; right: 4px; bottom: 1px; font-size: 12px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25)); }
 
-    /* ======================================================
-       A4 পেপার লেআউট: বাম পাশের ওপর থেকে একটার পর একটা সাজানো
-       ====================================================== */
-    #batchIdCardContainer {
-      display: none;
-      margin-top: 20px;
-    }
+    #batchIdCardContainer { display: none; margin-top: 20px; }
     .a4-page-sheet {
       width: 210mm;
       min-height: 297mm;
@@ -853,13 +833,7 @@
       .print-target table { margin-top: 8px; }
       .print-target th, .print-target td { border: 1px solid #111; color: #000; padding: 6px 8px; font-size: 0.88rem; }
 
-      .print-target.a4-card-print {
-        position: static;
-        width: auto;
-        margin: 0;
-        padding: 0;
-        box-shadow: none;
-      }
+      .print-target.a4-card-print { position: static; width: auto; margin: 0; padding: 0; box-shadow: none; }
       .print-target.a4-card-print .a4-page-sheet {
         width: 100%;
         min-height: 277mm;
@@ -883,18 +857,10 @@
         page-break-after: auto;
         break-after: auto;
       }
-      .print-target.a4-card-print .a4-page-sheet:last-child {
-        page-break-after: auto;
-        break-after: auto;
-      }
-      .print-target.a4-card-print .id-card {
-        box-shadow: none;
-      }
+      .print-target.a4-card-print .a4-page-sheet:last-child { page-break-after: auto; break-after: auto; }
+      .print-target.a4-card-print .id-card { box-shadow: none; }
 
-      @page {
-        size: A4 portrait;
-        margin: 8mm;
-      }
+      @page { size: A4 portrait; margin: 8mm; }
     }
   </style>
 </head>
@@ -907,7 +873,6 @@
 
 <!-- অ্যাডমিন ও ইউজার লগইন / সাইন-আপ স্ক্রিন -->
 <div id="loginScreen">
-  <!-- উপরের ডান কোণায় দ্রুত অ্যাকশন বাটনসমূহ -->
   <div class="top-right-auth-bar" aria-label="লগইন ও সাইন-আপ অপশন">
     <button type="button" class="top-auth-btn active" id="topBtnAdminLogin" onclick="switchAuthMode('admin_login')">অ্যাডমিন লগইন</button>
     <button type="button" class="top-auth-btn" id="topBtnUserLogin" onclick="switchAuthMode('user_login')">ইউজার লগইন</button>
@@ -915,7 +880,6 @@
   </div>
 
   <div class="login-stack">
-    <!-- লগইন বক্সের ওপরে মাদ্রাসার লোগো, নাম ও ঠিকানা -->
     <div class="login-madrasa-header">
       <div class="login-madrasa-logo" id="loginLogoBox">
         <img id="loginMadrasaLogo" src="" alt="মাদ্রাসার লোগো" style="display:none;" onload="this.style.display='block'; document.getElementById('loginLogoFallback').style.display='none';" onerror="this.style.display='none'; document.getElementById('loginLogoFallback').style.display='flex';">
@@ -927,7 +891,6 @@
       </div>
     </div>
 
-    <!-- মূল লগইন / সাইন-আপ বক্স -->
     <div class="login-card">
       <h2 id="authTitle">অ্যাডমিন লগইন</h2>
       <p class="sub" id="authSubtitle">অ্যাডমিন প্যানেলে প্রবেশ করতে তথ্য দিন</p>
@@ -993,6 +956,23 @@
       </div>
     </div>
     <div class="header-actions">
+      <!-- ইন-অ্যাপ নোটিফিকেশন বেল -->
+      <div class="notif-bell-wrap" id="notifBellWrap">
+        <button type="button" class="notif-bell-btn" onclick="toggleNotificationDropdown(event)" title="নোটিফিকেশন">
+          🔔
+          <span class="notif-badge" id="notifUnreadBadge">০</span>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown">
+          <div class="notif-dropdown-header">
+            <span>নোটিফিকেশন</span>
+            <button type="button" class="notif-mark-all-btn" onclick="markAllNotificationsRead()">সব পঠিত করুন</button>
+          </div>
+          <div class="notif-list" id="notifDropdownList">
+            <div style="padding:14px; text-align:center; color:#6b7280; font-size:0.85rem;">কোনো নোটিফিকেশন নেই</div>
+          </div>
+        </div>
+      </div>
+
       <span class="role-pill" id="roleBadge">অ্যাডমিন</span>
       <span class="admin-badge" id="adminEmailDisplay">অ্যাডমিন</span>
       <button type="button" class="btn-logout" onclick="logoutAdmin()">লগআউট</button>
@@ -1000,28 +980,35 @@
   </header>
 
   <div class="workspace-layout">
-    <!-- বাম পাশের সাইডবার মেনু -->
     <aside class="sidebar">
       <div class="sidebar-title">প্রধান মেনু</div>
       <nav class="side-nav">
-        <button class="active" data-tab="dashboardTab" onclick="switchTab('dashboardTab', this)">১. ড্যাশবোর্ড</button>
-        <button data-tab="admissionTab" onclick="switchTab('admissionTab', this)">২. ভর্তি ফরম (আবেদন)</button>
-        <button class="user-only" data-tab="myApplicationsTab" onclick="switchTab('myApplicationsTab', this)">আমার আবেদন</button>
-        <button class="admin-only" data-tab="applicationsTab" onclick="switchTab('applicationsTab', this)">আবেদন সমূহ</button>
-        <button data-tab="listTab" onclick="switchTab('listTab', this)">৩. শ্রেণিভিত্তিক তালিকা</button>
-        <button data-tab="idCardTab" onclick="switchTab('idCardTab', this)">৪. আইডি কার্ড</button>
-        <button data-tab="resultTab" onclick="switchTab('resultTab', this)">৫. রেজাল্ট/মার্কশিট</button>
-        <button class="admin-only" data-tab="feeTab" onclick="switchTab('feeTab', this)">৬. ফি/বেতন হিসাব</button>
-        <button data-tab="routineTab" onclick="switchTab('routineTab', this)">৭. ক্লাস রুটিন</button>
-        <button data-tab="noticeTab" onclick="switchTab('noticeTab', this)">৮. নোটিশ বোর্ড</button>
-        <button data-tab="homeworkTab" onclick="switchTab('homeworkTab', this)">৯. হোমওয়ার্ক</button>
-        <button class="admin-only" data-tab="staffTab" onclick="switchTab('staffTab', this)">১০. স্টাফ তথ্যভাণ্ডার</button>
-        <button class="admin-only" data-tab="settingsTab" onclick="switchTab('settingsTab', this)">১১. মুহতামিম ও মাদ্রাসা তথ্য</button>
-        <button class="admin-only" data-tab="usersTab" onclick="switchTab('usersTab', this)">১২. ইউজার তালিকা</button>
+        <button class="active" data-tab="dashboardTab" onclick="switchTab('dashboardTab', this)"><span>১. ড্যাশবোর্ড</span></button>
+        <button data-tab="admissionTab" onclick="switchTab('admissionTab', this)"><span>২. ভর্তি ফরম (আবেদন)</span></button>
+        <button class="user-only" data-tab="myApplicationsTab" onclick="switchTab('myApplicationsTab', this)"><span>আমার আবেদন</span></button>
+        <button class="admin-only" data-tab="applicationsTab" onclick="switchTab('applicationsTab', this)">
+          <span>আবেদন সমূহ</span>
+          <span class="nav-pill-count" id="navPendingAppsCount">০</span>
+        </button>
+        <button data-tab="listTab" onclick="switchTab('listTab', this)"><span>৩. শ্রেণিভিত্তিক তালিকা</span></button>
+        <button data-tab="idCardTab" onclick="switchTab('idCardTab', this)"><span>৪. আইডি কার্ড</span></button>
+        <button data-tab="resultTab" onclick="switchTab('resultTab', this)"><span>৫. রেজাল্ট/মার্কশিট</span></button>
+        <button class="admin-only" data-tab="feeTab" onclick="switchTab('feeTab', this)"><span>৬. ফি/বেতন হিসাব</span></button>
+        <button data-tab="routineTab" onclick="switchTab('routineTab', this)"><span>৭. ক্লাস রুটিন</span></button>
+        <button data-tab="noticeTab" onclick="switchTab('noticeTab', this)">
+          <span>৮. নোটিশ বোর্ড</span>
+          <span class="nav-pill-count" id="navNoticeBadge">নতুন</span>
+        </button>
+        <button data-tab="homeworkTab" onclick="switchTab('homeworkTab', this)"><span>৯. হোমওয়ার্ক</span></button>
+        <button class="admin-only" data-tab="staffTab" onclick="switchTab('staffTab', this)"><span>১০. স্টাফ তথ্যভাণ্ডার</span></button>
+        <button class="admin-only" data-tab="settingsTab" onclick="switchTab('settingsTab', this)"><span>১১. মুহতামিম ও মাদ্রাসা তথ্য</span></button>
+        <button class="admin-only" data-tab="usersTab" onclick="switchTab('usersTab', this)">
+          <span>১২. ইউজার তালিকা</span>
+          <span class="nav-pill-count" id="navPendingUsersCount">০</span>
+        </button>
       </nav>
     </aside>
 
-    <!-- ডান পাশের মূল কন্টেন্ট এলাকা -->
     <main class="content-area">
       <!-- ১. ড্যাশবোর্ড -->
       <section id="dashboardTab" class="section active">
@@ -1062,10 +1049,10 @@
           <button type="button" class="btn" style="margin-top:0;" onclick="jumpToTabByName('admissionTab')">+ নতুন ভর্তি আবেদন / ফরম</button>
           <button type="button" class="btn btn-outline user-only" style="margin-top:0;" onclick="jumpToTabByName('myApplicationsTab')">আমার আবেদন</button>
           <button type="button" class="btn btn-outline admin-only" style="margin-top:0;" onclick="jumpToTabByName('applicationsTab')">আবেদন সমূহ</button>
+          <button type="button" class="btn btn-outline admin-only" style="margin-top:0;" onclick="jumpToTabByName('usersTab')">নতুন ইউজার অনুমোদন</button>
           <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTabByName('listTab')">শিক্ষার্থী তালিকা দেখুন</button>
           <button type="button" class="btn btn-outline admin-only" style="margin-top:0;" onclick="jumpToTabByName('feeTab')">ফি/বেতন জমা নিন</button>
           <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTabByName('routineTab')">ক্লাস রুটিন দেখুন</button>
-          <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="jumpToTabByName('homeworkTab')">হোমওয়ার্ক দেখুন</button>
         </div>
 
         <div class="section-header-flex">
@@ -1096,7 +1083,7 @@
       <section id="admissionTab" class="section">
         <h2>শিক্ষার্থী ভর্তি ফরম ও আবেদন — দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h2>
         <div class="info-banner" id="admissionRoleBanner">
-          ইউজার প্রোফাইল থেকে ভর্তি আবেদন জমা দিলে তা <strong>অপেক্ষমাণ (Pending)</strong> হিসেবে সংরক্ষিত হবে এবং <strong>"আমার আবেদন"</strong> অপশনে দেখা যাবে। অ্যাডমিন <strong>"আবেদন সমূহ"</strong> থেকে অনুমোদন করবেন।
+          ইউজার প্রোফাইল থেকে ভর্তি আবেদন জমা দিলে তা <strong>অপেক্ষমাণ (Pending)</strong> হিসেবে সংরক্ষিত হবে এবং <strong>"আমার আবেদন"</strong> অপশনে দেখা যাবে। অ্যাডমিন অনুমোদন করলে আপনি সাইটের ভেতরে নোটিফিকেশন পাবেন।
         </div>
         <form id="admissionForm">
           <div class="form-section-title">ফরমের প্রাথমিক ও অঙ্গীকার অংশ</div>
@@ -1487,7 +1474,7 @@
       <section id="usersTab" class="section">
         <h2>সাইন-আপ করা ইউজারদের তালিকা ও অনুমোদন</h2>
         <div class="info-banner">
-          নতুন সাইন-আপ করা ইউজাররা অ্যাডমিন অনুমোদন না পাওয়া পর্যন্ত লগইন করতে পারবেন না। এখান থেকে <strong>অনুমোদন করুন</strong> বাটনে ক্লিক করলে তারা লগইন পারমিশন পাবেন।
+          নতুন সাইন-আপ করা ইউজাররা অ্যাডমিন অনুমোদন না পাওয়া পর্যন্ত লগইন করতে পারবেন না। এখান থেকে <strong>অনুমোদন করুন</strong> বাটনে ক্লিক করলে তারা লগইন পারমিশন পাবেন এবং তাদের ইমেইলে অনুমোদন নোটিফিকেশন পাঠানো হবে।
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
           <input type="text" id="userSearchInput" placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন..." oninput="renderUsersTable()" style="max-width:300px;">
@@ -1652,9 +1639,11 @@
   let allResults = [];
   let allNotices = [];
   let allUsersList = [];
+  let appNotifications = [];
   let currentAuthUserId = null;
   let appInitialized = false;
   let signingUpInProgress = false;
+  let notifChannel = null;
 
   let currentAuthMode = 'admin_login';
   let currentUserRole = 'user';
@@ -1675,12 +1664,8 @@
   }
 
   function formatStatusBadge(status) {
-    if (status === 'pending') {
-      return '<span class="status-tag status-pending">অপেক্ষমাণ</span>';
-    }
-    if (status === 'rejected') {
-      return '<span class="status-tag status-inactive">বাতিল</span>';
-    }
+    if (status === 'pending') return '<span class="status-tag status-pending">অপেক্ষমাণ</span>';
+    if (status === 'rejected') return '<span class="status-tag status-inactive">বাতিল</span>';
     return '<span class="status-tag status-active">অনুমোদিত</span>';
   }
 
@@ -1708,10 +1693,164 @@
     okBox.style.display = 'block';
   }
 
-  function saveLogoCache(url) {
+  // ==========================================================
+  // ইন-অ্যাপ নোটিফিকেশন ও ইমেইল নোটিফিকেশন ফাংশনসমূহ
+  // ==========================================================
+  async function createAppNotification({ recipientRole, recipientUserId = null, title, message, type = 'info', targetTab = null }) {
+    if (SUPABASE_URL === 'YOUR_SUPABASE_URL') return;
     try {
-      if (url) localStorage.setItem(LOGO_CACHE_KEY, url);
+      await sb.from('app_notifications').insert([{
+        recipient_role: recipientRole,
+        recipient_user_id: recipientUserId,
+        title,
+        message,
+        type,
+        target_tab: targetTab,
+        is_read: false
+      }]);
+    } catch (_err) {}
+  }
+
+  async function queueAndSendApprovalEmail(userObj) {
+    if (!userObj || !userObj.email || SUPABASE_URL === 'YOUR_SUPABASE_URL') return;
+    const madrasaTitle = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
+    const userName = userObj.full_name || 'সম্মানিত ব্যবহারকারী';
+    const subject = `${madrasaTitle} — আপনার অ্যাকাউন্ট অনুমোদিত হয়েছে`;
+    const body = `আসসালামু আলাইকুম ${userName},\n\n${madrasaTitle}-এর ব্যবস্থাপনা অ্যাপে আপনার সাইন-আপ আবেদনটি অ্যাডমিন কর্তৃক অনুমোদিত হয়েছে। এখন আপনি আপনার ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।\n\nধন্যবাদ,\n${madrasaTitle}`;
+
+    try {
+      await sb.from('email_notifications_queue').insert([{
+        to_email: userObj.email,
+        recipient_name: userName,
+        subject,
+        body,
+        status: 'pending'
+      }]);
     } catch (_e) {}
+
+    // Supabase Edge Function (send-approval-email) কনফিগার করা থাকলে সরাসরি ইমেইল পাঠাবে
+    try {
+      await sb.functions.invoke('send-approval-email', {
+        body: {
+          to: userObj.email,
+          name: userName,
+          subject,
+          message: body,
+          madrasa_name: madrasaTitle
+        }
+      });
+    } catch (_e) {}
+  }
+
+  async function loadAppNotifications() {
+    if (SUPABASE_URL === 'YOUR_SUPABASE_URL' || !currentAuthUserId) return;
+    const { data, error } = await sb
+      .from('app_notifications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(40);
+
+    if (error) return;
+    const raw = data || [];
+    appNotifications = raw.filter(n => {
+      if (currentUserRole === 'admin') {
+        return n.recipient_role === 'admin' || (n.recipient_user_id && n.recipient_user_id === currentAuthUserId);
+      }
+      return n.recipient_role === 'user' && (!n.recipient_user_id || n.recipient_user_id === currentAuthUserId);
+    });
+
+    renderNotificationsDropdown();
+  }
+
+  function renderNotificationsDropdown() {
+    const badgeEl = document.getElementById('notifUnreadBadge');
+    const listEl = document.getElementById('notifDropdownList');
+    if (!badgeEl || !listEl) return;
+
+    const unreadCount = appNotifications.filter(n => !n.is_read).length;
+    if (unreadCount > 0) {
+      badgeEl.textContent = toBnNum(unreadCount);
+      badgeEl.style.display = 'flex';
+    } else {
+      badgeEl.style.display = 'none';
+    }
+
+    if (!appNotifications.length) {
+      listEl.innerHTML = '<div style="padding:14px; text-align:center; color:#6b7280; font-size:0.85rem;">কোনো নোটিফিকেশন নেই</div>';
+      return;
+    }
+
+    listEl.innerHTML = appNotifications.map(n => {
+      const dateStr = n.created_at ? new Date(n.created_at).toLocaleString('bn-BD', { dateStyle: 'short', timeStyle: 'short' }) : '';
+      return `
+        <div class="notif-item ${n.is_read ? '' : 'unread'}" onclick="handleNotificationClick(${n.id}, '${n.target_tab || ''}')">
+          <div class="notif-item-title">${n.title}</div>
+          <div class="notif-item-msg">${n.message}</div>
+          <div class="notif-item-time">${dateStr}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleNotificationDropdown(event) {
+    if (event) event.stopPropagation();
+    const dd = document.getElementById('notifDropdown');
+    if (!dd) return;
+    dd.classList.toggle('open');
+    if (dd.classList.contains('open')) {
+      loadAppNotifications();
+    }
+  }
+
+  async function handleNotificationClick(notifId, targetTab) {
+    const target = appNotifications.find(n => n.id === notifId);
+    if (target && !target.is_read) {
+      target.is_read = true;
+      renderNotificationsDropdown();
+      await sb.from('app_notifications').update({ is_read: true }).eq('id', notifId);
+    }
+    const dd = document.getElementById('notifDropdown');
+    if (dd) dd.classList.remove('open');
+    if (targetTab) {
+      jumpToTabByName(targetTab);
+    }
+  }
+
+  async function markAllNotificationsRead() {
+    const unreadIds = appNotifications.filter(n => !n.is_read).map(n => n.id);
+    if (!unreadIds.length) return;
+    appNotifications.forEach(n => { n.is_read = true; });
+    renderNotificationsDropdown();
+    await sb.from('app_notifications').update({ is_read: true }).in('id', unreadIds);
+  }
+
+  function subscribeRealtimeNotifications() {
+    if (SUPABASE_URL === 'YOUR_SUPABASE_URL' || notifChannel) return;
+    notifChannel = sb
+      .channel('public:app_notifications')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'app_notifications' }, () => {
+        loadAppNotifications();
+        if (currentUserRole === 'admin') {
+          loadUsersList();
+          loadStudents();
+        } else {
+          loadStudents();
+          loadNotices();
+        }
+      })
+      .subscribe();
+  }
+
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('notifBellWrap');
+    const dd = document.getElementById('notifDropdown');
+    if (wrap && dd && !wrap.contains(e.target)) {
+      dd.classList.remove('open');
+    }
+  });
+
+  function saveLogoCache(url) {
+    try { if (url) localStorage.setItem(LOGO_CACHE_KEY, url); } catch (_e) {}
   }
 
   function applyLogoEverywhere(logoUrl) {
@@ -1755,7 +1894,7 @@
     try {
       const { data, error } = await sb.storage
         .from('madrasa_files')
-        .list('logos', { limit: 10, sortBy: { column: 'created_at', order: 'desc' } });
+        .list('logos', { limit: 10, sortBy { column: 'created_at', order: 'desc' } });
       if (!error && Array.isArray(data) && data.length > 0) {
         const latest = data.find(f => f.name && !f.name.startsWith('.'));
         if (latest) {
@@ -2162,9 +2301,17 @@
         is_active: true,
         is_approved: false
       }, { onConflict: 'id' });
+
+      // অ্যাডমিন প্রোফাইলের জন্য সাইটের ভেতরে নোটিফিকেশন তৈরি
+      await createAppNotification({
+        recipientRole: 'admin',
+        title: 'নতুন ইউজার সাইন-আপ অনুমোদন প্রয়োজন',
+        message: `${fullName} (${userType}, মোবাইল: ${mobile}) নতুন অ্যাকাউন্টের জন্য সাইন-আপ করেছেন।`,
+        type: 'signup',
+        targetTab: 'usersTab'
+      });
     }
 
-    // সাইনআপ করলেই সরাসরি লগইনের জন্য প্রস্তুত না করে সাইন-আউট করে অ্যাডমিন অনুমোদনে পাঠানো হবে
     await sb.auth.signOut();
     signingUpInProgress = false;
     btn.disabled = false;
@@ -2173,7 +2320,7 @@
     e.target.reset();
     switchAuthMode('user_login');
     showAuthSuccess(
-      `ধন্যবাদ, ${fullName}! আপনার সাইন-আপ আবেদনটি অ্যাডমিনের অনুমোদনের জন্য অ্যাডমিন প্রোফাইলে পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করার পর লগইন পারমিশন পাবেন—অনুগ্রহ করে অ্যাডমিন অনুমোদনের জন্য অপেক্ষা করুন।`
+      `ধন্যবাদ, ${fullName}! আপনার সাইন-আপ আবেদনটি অ্যাডমিনের অনুমোদনের জন্য অ্যাডমিন প্রোফাইলে পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করার পর ইমেইলে নোটিফিকেশন ও লগইন পারমিশন পাবেন—অনুগ্রহ করে অ্যাডমিন অনুমোদনের জন্য অপেক্ষা করুন।`
     );
   });
 
@@ -2219,6 +2366,9 @@
     }
 
     applyRolePermissions(profile.role);
+    await loadAppNotifications();
+    subscribeRealtimeNotifications();
+
     if (profile.role === 'admin') {
       await loadUsersList();
     }
@@ -2256,6 +2406,10 @@
     if (tabId === 'myApplicationsTab') renderMyApplicationsTable();
     if (tabId === 'applicationsTab' && currentUserRole === 'admin') renderAdminApplicationsTable();
     if (tabId === 'idCardTab') generateIdCard();
+    if (tabId === 'noticeTab') {
+      const nb = document.getElementById('navNoticeBadge');
+      if (nb) nb.style.display = 'none';
+    }
   }
 
   function jumpToTabByName(tabId) {
@@ -2287,6 +2441,18 @@
       ...u,
       is_approved: u.is_approved === undefined || u.is_approved === null ? (u.role === 'admin') : Boolean(u.is_approved)
     }));
+
+    const pendingUsersCount = allUsersList.filter(u => !u.is_approved).length;
+    const navPendingUsers = document.getElementById('navPendingUsersCount');
+    if (navPendingUsers) {
+      if (pendingUsersCount > 0) {
+        navPendingUsers.textContent = toBnNum(pendingUsersCount);
+        navPendingUsers.style.display = 'inline-block';
+      } else {
+        navPendingUsers.style.display = 'none';
+      }
+    }
+
     renderUsersTable();
   }
 
@@ -2339,10 +2505,27 @@
     const { error } = await sb.from('user_profiles').update({ is_approved: nextApproved }).eq('id', userId);
     if (error) {
       alert('অনুমোদন স্ট্যাটাস আপডেট ত্রুটি: ' + error.message);
-    } else {
-      alert(nextApproved ? 'ইউজারকে লগইন পারমিশন দেওয়া হয়েছে (অনুমোদিত)!' : 'ইউজারের লগইন অনুমোদন স্থগিত করা হয়েছে।');
-      loadUsersList();
+      return;
     }
+
+    const targetUser = allUsersList.find(u => u.id === userId);
+    if (nextApproved && targetUser) {
+      // ইউজারের ইমেইলে অনুমোদন নোটিফিকেশন পাঠানো
+      await queueAndSendApprovalEmail(targetUser);
+      // ইউজারের সাইটের ভেতরের নোটিফিকেশনে যুক্ত করা
+      await createAppNotification({
+        recipientRole: 'user',
+        recipientUserId: userId,
+        title: 'অ্যাকাউন্ট অনুমোদিত হয়েছে',
+        message: `স্বাগতম ${targetUser.full_name || ''}! অ্যাডমিন আপনার অ্যাকাউন্টটি অনুমোদন করেছেন।`,
+        type: 'account_approved',
+        targetTab: 'dashboardTab'
+      });
+      alert(`ইউজারকে লগইন পারমিশন দেওয়া হয়েছে এবং ${targetUser.email}-এ ইমেইল নোটিফিকেশন পাঠানো হয়েছে!`);
+    } else {
+      alert('ইউজারের লগইন অনুমোদন স্থগিত করা হয়েছে।');
+    }
+    loadUsersList();
   }
 
   async function updateUserRole(userId, newRole) {
@@ -2464,14 +2647,16 @@
 
     const photoUrl = await uploadFile(photoFile, 'students');
     const initialStatus = isAdmin ? 'approved' : 'pending';
+    const stName = document.getElementById('studentName').value;
+    const admClass = document.getElementById('admissionClass').value;
 
     const { error } = await sb.from('students').insert([{
       form_no: document.getElementById('formNo').value,
       student_category: document.getElementById('studentCategory').value,
       admission_fee: document.getElementById('admissionFee').value,
-      oath_applicant_name: document.getElementById('oathApplicantName').value || document.getElementById('studentName').value,
+      oath_applicant_name: document.getElementById('oathApplicantName').value || stName,
       application_date: document.getElementById('applicationDate').value || null,
-      student_name: document.getElementById('studentName').value,
+      student_name: stName,
       father_name: document.getElementById('fatherName').value,
       mother_name: document.getElementById('motherName').value || null,
       village: document.getElementById('village').value,
@@ -2485,7 +2670,7 @@
       guardian_address: document.getElementById('guardianAddress').value,
       guardian_relation: document.getElementById('guardianRelation').value,
       previous_class: document.getElementById('previousClass').value,
-      admission_class: document.getElementById('admissionClass').value,
+      admission_class: admClass,
       previous_madrasa: document.getElementById('previousMadrasa').value,
       examiner_name: document.getElementById('examinerName').value,
       obtained_marks: document.getElementById('obtainedMarks').value,
@@ -2508,7 +2693,16 @@
     if (error) {
       alert('ভর্তি সংরক্ষণ ত্রুটি: ' + error.message);
     } else {
-      alert(isAdmin ? 'ভর্তি সফলভাবে সংরক্ষিত হয়েছে!' : 'আপনার ভর্তি আবেদন সফলভাবে জমা হয়েছে! "আমার আবেদন" অপশনে স্ট্যাটাস দেখতে পারবেন।');
+      if (!isAdmin) {
+        await createAppNotification({
+          recipientRole: 'admin',
+          title: 'নতুন ভর্তি আবেদন জমা হয়েছে',
+          message: `শিক্ষার্থী "${stName}" (${admClass}) ভর্তির জন্য নতুন আবেদন করেছেন।`,
+          type: 'admission_request',
+          targetTab: 'applicationsTab'
+        });
+      }
+      alert(isAdmin ? 'ভর্তি সফলভাবে সংরক্ষিত হয়েছে!' : 'আপনার ভর্তি আবেদন সফলভাবে জমা হয়েছে! অ্যাডমিন অনুমোদন করলে আপনি নোটিফিকেশন পাবেন।');
       e.target.reset();
       resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn');
       initClassDropdowns();
@@ -2525,6 +2719,16 @@
       allStudents = data;
       const approvedStudents = allStudents.filter(s => s.application_status === 'approved' || !s.application_status);
       const pendingCount = allStudents.filter(s => s.application_status === 'pending').length;
+
+      const navPendingApps = document.getElementById('navPendingAppsCount');
+      if (navPendingApps) {
+        if (pendingCount > 0) {
+          navPendingApps.textContent = toBnNum(pendingCount);
+          navPendingApps.style.display = 'inline-block';
+        } else {
+          navPendingApps.style.display = 'none';
+        }
+      }
 
       document.getElementById('dashTotalStudents').textContent = `${toBnNum(approvedStudents.length)} জন`;
       const uniqueClasses = new Set(approvedStudents.map(s => s.admission_class));
@@ -2608,10 +2812,34 @@
     const { error } = await sb.from('students').update({ application_status: status }).eq('id', id);
     if (error) {
       alert('স্ট্যাটাস আপডেট ত্রুটি: ' + error.message);
-    } else {
-      alert(status === 'approved' ? 'আবেদনটি অনুমোদিত হয়েছে!' : 'আবেদনটি বাতিল করা হয়েছে!');
-      loadStudents();
+      return;
     }
+
+    const appStudent = allStudents.find(x => x.id === id);
+    if (appStudent && appStudent.submitted_by) {
+      if (status === 'approved') {
+        await createAppNotification({
+          recipientRole: 'user',
+          recipientUserId: appStudent.submitted_by,
+          title: 'ভর্তি আবেদন অনুমোদিত হয়েছে 🎉',
+          message: `শিক্ষার্থী "${appStudent.student_name}" (${appStudent.admission_class})-এর ভর্তি আবেদনটি অ্যাডমিন কর্তৃক অনুমোদিত হয়েছে।`,
+          type: 'admission_approved',
+          targetTab: 'myApplicationsTab'
+        });
+      } else if (status === 'rejected') {
+        await createAppNotification({
+          recipientRole: 'user',
+          recipientUserId: appStudent.submitted_by,
+          title: 'ভর্তি আবেদন বাতিল করা হয়েছে',
+          message: `শিক্ষার্থী "${appStudent.student_name}"-এর ভর্তি আবেদনটি বাতিল করা হয়েছে। বিস্তারিত জানতে মাদ্রাসায় যোগাযোগ করুন।`,
+          type: 'admission_rejected',
+          targetTab: 'myApplicationsTab'
+        });
+      }
+    }
+
+    alert(status === 'approved' ? 'আবেদনটি অনুমোদিত হয়েছে এবং আবেদনকারীকে নোটিফিকেশন পাঠানো হয়েছে!' : 'আবেদনটি বাতিল করা হয়েছে!');
+    loadStudents();
   }
 
   function renderRecentStudents() {
@@ -3431,13 +3659,34 @@
   document.getElementById('noticeForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (currentUserRole !== 'admin') return;
+    const titleVal = document.getElementById('noticeTitle').value;
+    const dateVal = document.getElementById('noticeDate').value;
+    const bodyVal = document.getElementById('noticeBody').value;
+
     const { error } = await sb.from('notices').insert([{
-      title: document.getElementById('noticeTitle').value,
-      notice_date: document.getElementById('noticeDate').value,
-      body: document.getElementById('noticeBody').value
+      title: titleVal,
+      notice_date: dateVal,
+      body: bodyVal
     }]);
-    if (error) alert('ত্রুটি: ' + error.message);
-    else { alert('নোটিশ প্রকাশিত হয়েছে!'); e.target.reset(); document.getElementById('noticeDate').value = new Date().toISOString().split('T')[0]; loadNotices(); }
+
+    if (error) {
+      alert('ত্রুটি: ' + error.message);
+    } else {
+      // সকল ইউজারের জন্য নতুন নোটিশের ইন-অ্যাপ নোটিফিকেশন তৈরি
+      await createAppNotification({
+        recipientRole: 'user',
+        recipientUserId: null,
+        title: `নতুন নোটিশ: ${titleVal}`,
+        message: bodyVal.length > 90 ? bodyVal.slice(0, 90) + '...' : bodyVal,
+        type: 'notice',
+        targetTab: 'noticeTab'
+      });
+
+      alert('নোটিশ প্রকাশিত হয়েছে এবং ইউজারদের নোটিফিকেশন পাঠানো হয়েছে!');
+      e.target.reset();
+      document.getElementById('noticeDate').value = new Date().toISOString().split('T')[0];
+      loadNotices();
+    }
   });
 
   async function loadNotices() {
