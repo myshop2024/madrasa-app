@@ -2832,6 +2832,8 @@
 
             <select id="idCardStudentSelect" class="student-dropdown" onchange="generateIdCard()"></select>
 
+            <input id="idCardStudentSearch" type="search" placeholder="শিক্ষার্থীর নাম / আইডি খুঁজুন" oninput="filterIdCardStudentOptions()" style="margin-top:6px;width:100%;" aria-label="শিক্ষার্থী খুঁজুন">
+
           </div>
 
           <div class="form-group" style="min-width:170px;">
@@ -2841,6 +2843,16 @@
             <select id="batchCardClassFilter" class="class-filter-select"></select>
 
           </div>
+
+          <div class="form-group" style="min-width:190px;">
+
+            <label>ব্যাচে শিক্ষার্থী খুঁজুন:</label>
+
+            <input id="batchCardSearch" type="search" placeholder="নাম / আইডি লিখুন" aria-label="ব্যাচে শিক্ষার্থী খুঁজুন">
+
+          </div>
+
+          <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="searchBatchIdCards()">🔎 সার্চ</button>
 
           <button type="button" class="btn" style="margin-top:0;" onclick="printSingleIdCardA4()">🖨️ একক প্রিন্ট (A4)</button>
 
@@ -6804,42 +6816,59 @@
 
   }
 
+  function filterIdCardStudentOptions() {
+
+    const query = (document.getElementById('idCardStudentSearch')?.value || '').trim().toLocaleLowerCase();
+    const selectEl = document.getElementById('idCardStudentSelect');
+    if (!selectEl) return;
+    const approved = allStudents.filter(s => s.application_status !== 'pending' && s.application_status !== 'rejected');
+    const current = selectEl.value;
+    const matched = approved.filter(s => !query || String(s.student_name || '').toLocaleLowerCase().includes(query) || String(s.id).includes(query));
+    selectEl.innerHTML = '<option value="">শিক্ষার্থী নির্বাচন করুন</option>' + matched.map(s => `<option value="${s.id}">${s.student_name} (${s.admission_class}) - ID: ${s.id}</option>`).join('');
+    if (matched.some(s => String(s.id) === current)) selectEl.value = current;
+    else if (matched.length === 1) selectEl.value = String(matched[0].id);
+    generateIdCard();
+
+  }
+
+  function getBatchIdCardStudents() {
+    const cls = document.getElementById('batchCardClassFilter')?.value || 'ALL';
+    const query = (document.getElementById('batchCardSearch')?.value || '').trim().toLocaleLowerCase();
+    return allStudents.filter(s => s.application_status !== 'pending' && s.application_status !== 'rejected' && (cls === 'ALL' || s.admission_class === cls) && (!query || String(s.student_name || '').toLocaleLowerCase().includes(query) || String(s.id).includes(query)));
+  }
+
+  function renderBatchIdCardPages(students) {
+    const pages = document.getElementById('batchIdCardPages');
+    if (!pages) return;
+    let html = '';
+    for (let i = 0; i < students.length; i += CARDS_PER_A4_PAGE) {
+      html += `<div class="a4-page-sheet">${students.slice(i, i + CARDS_PER_A4_PAGE).map(st => `<div class="id-card">${buildPortraitIdCardHTML(st)}</div>`).join('')}</div>`;
+    }
+    pages.innerHTML = html;
+    const cls = document.getElementById('batchCardClassFilter')?.value || 'ALL';
+    document.getElementById('batchIdCardHeading').textContent = `A4 ব্যাচ আইডি কার্ড — ${cls === 'ALL' ? 'সকল শ্রেণি' : cls} — মোট ${students.length} জন`;
+  }
+
+  function searchBatchIdCards() {
+    const students = getBatchIdCardStudents();
+    if (!students.length) { alert('নির্বাচিত শ্রেণি/সার্চ অনুযায়ী কোনো শিক্ষার্থী পাওয়া যায়নি।'); return; }
+    renderBatchIdCardPages(students);
+    const container = document.getElementById('batchIdCardContainer');
+    if (container) container.style.display = 'block';
+  }
+
   async function downloadAllIdCards() {
 
-    const cls = document.getElementById('batchCardClassFilter')?.value || 'ALL';
-
-    const approved = allStudents.filter(s => (s.application_status !== 'pending' && s.application_status !== 'rejected') && (cls === 'ALL' || s.admission_class === cls));
-
+    const approved = getBatchIdCardStudents();
     if (!approved.length) { alert('কোনো শিক্ষার্থী পাওয়া যায়নি।'); return; }
-
-    const selectEl = document.getElementById('idCardStudentSelect');
-
-    const prevSelected = selectEl ? selectEl.value : '';
-
-    const previewCard = document.getElementById('idCardPrintArea');
-
-    for (let i = 0; i < approved.length; i++) {
-
-      const st = approved[i];
-
-      if (selectEl) selectEl.value = st.id;
-
-      generateIdCard();
-
-      const safeName = String(st.student_name || 'Student').replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_');
-
-      await renderElementToJpgDownload(previewCard, `ID_Card_${st.id}_${safeName}.jpg`);
-
-      await new Promise(r => setTimeout(r, 250));
-
-    }
-
-    if (selectEl) {
-
-      selectEl.value = prevSelected;
-
-      generateIdCard();
-
+    renderBatchIdCardPages(approved);
+    const container = document.getElementById('batchIdCardContainer');
+    if (container) container.style.display = 'block';
+    const sheets = Array.from(document.querySelectorAll('#batchIdCardPages .a4-page-sheet'));
+    for (let i = 0; i < sheets.length; i++) {
+      const sheet = sheets[i];
+      await renderElementToJpgDownload(sheet, `ID_Cards_A4_Page_${i + 1}.jpg`);
+      await new Promise(resolve => setTimeout(resolve, 300));
     }
 
   }
@@ -6866,24 +6895,9 @@
 
   function printAllIdCardsA4() {
 
-    const cls = document.getElementById('batchCardClassFilter')?.value || 'ALL';
-
-    const approved = allStudents.filter(s => (s.application_status !== 'pending' && s.application_status !== 'rejected') && (cls === 'ALL' || s.admission_class === cls));
-
-    if (!approved.length) { alert('কোনো শিক্ষার্থী পাওয়া যায়নি।'); return; }
-
-    const container = document.getElementById('batchIdCardContainer');
-
-    let html = '';
-
-    for (let i = 0; i < approved.length; i += CARDS_PER_A4_PAGE) {
-
-      html += `<div class="a4-page-sheet">${approved.slice(i, i + CARDS_PER_A4_PAGE).map(st => `<div class="id-card">${buildPortraitIdCardHTML(st)}</div>`).join('')}</div>`;
-
-    }
-
-    document.getElementById('batchIdCardPages').innerHTML = html;
-
+    const approved = getBatchIdCardStudents();
+    if (!approved.length) { alert('নির্বাচিত শ্রেণি/সার্চ অনুযায়ী কোনো শিক্ষার্থী পাওয়া যায়নি।'); return; }
+    renderBatchIdCardPages(approved);
     printElement('batchIdCardContainer');
 
   }
@@ -8539,8 +8553,10 @@
     const previousTargetClasses = previousTargets.map(el => [el, el.classList.contains('print-target')]);
     const changedDisplays = [];
     const changedHidden = [];
+    const hiddenSiblings = [];
 
-    // প্রিন্টযোগ্য অংশ কোনো বন্ধ ট্যাব/সেকশনের মধ্যে থাকলে সাময়িকভাবে দৃশ্যমান করুন।
+    // প্রিন্টযোগ্য অংশের বাইরের sibling কনটেন্ট সাময়িকভাবে সরিয়ে দিন,
+    // যাতে লুকানো ফর্ম/হেডার ফাঁকা জায়গা দখল করে তালিকাকে পরের পৃষ্ঠায় না ঠেলে দেয়।
     let node = target;
     while (node && node !== document.body) {
       const computed = window.getComputedStyle(node);
@@ -8551,6 +8567,14 @@
       if (node.hidden) {
         changedHidden.push(node);
         node.hidden = false;
+      }
+      if (node.parentElement) {
+        Array.from(node.parentElement.children).forEach(sibling => {
+          if (sibling !== node) {
+            hiddenSiblings.push([sibling, sibling.style.display]);
+            sibling.style.display = 'none';
+          }
+        });
       }
       node = node.parentElement;
     }
@@ -8569,6 +8593,7 @@
       if (target.style.display !== previousDisplay) target.style.display = previousDisplay;
       changedDisplays.forEach(([el, value]) => { el.style.display = value; });
       changedHidden.forEach(el => { el.hidden = true; });
+      hiddenSiblings.forEach(([el, value]) => { el.style.display = value; });
       previousTargetClasses.forEach(([el, hadClass]) => {
         if (hadClass) el.classList.add('print-target');
         else el.classList.remove('print-target');
