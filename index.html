@@ -438,36 +438,175 @@
     label { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
     input, select, textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; background: rgba(255,255,255,0.96); }
 
-    /* কলামভিত্তিক মাদ্রাসার নাম ও বিষয় ইনপুট বক্স */
-    .qp-column-fields-wrap {
+    /* প্রশ্নপত্র builder & প্রিন্ট/প্রিভিউ ডিজাইন */
+    .qp-dual-prompt-box {
       display: none;
       margin-top: 12px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .qp-dual-prompt-box.visible { display: block; }
+
+    .qp-sides-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .qp-side-builder-card {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
+      border-top: 4px solid var(--primary);
       border-radius: 8px;
-      padding: 12px;
+      padding: 12px 14px;
     }
-    .qp-column-fields-wrap.visible { display: block; }
-    .qp-column-fields-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .qp-col-card {
-      background: #ffffff;
-      border: 1px solid #d1d5db;
-      border-left: 4px solid var(--primary);
-      border-radius: 6px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .qp-col-card-title {
-      font-size: 0.85rem;
+    .qp-side-builder-title {
+      font-size: 0.96rem;
       font-weight: 700;
       color: var(--primary);
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .qp-add-question-row {
+      display: grid;
+      grid-template-columns: 1fr 125px auto;
+      gap: 8px;
+      align-items: end;
+      margin-top: 8px;
+    }
+    @media (max-width: 640px) {
+      .qp-add-question-row { grid-template-columns: 1fr; }
+    }
+    .qp-added-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .qp-added-item {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .qp-added-item-text {
+      white-space: pre-line;
+      flex: 1;
+      line-height: 1.4;
+      color: #111827;
+    }
+    .qp-added-item-marks {
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      font-size: 0.84rem;
+    }
+
+    .qp-sheet-wrap {
+      margin-top: 16px;
+      overflow-x: auto;
+    }
+    .qp-paper-sheet {
+      margin: 0 auto;
+      background: #ffffff;
+      color: #000;
+      border: 1px solid #cbd5e1;
+      padding: 8mm;
+      box-sizing: border-box;
+    }
+    .qp-paper-sheet.qp-cols-1 {
+      display: block;
+    }
+    .qp-paper-sheet.qp-cols-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8mm;
+      align-items: stretch;
+    }
+    .qp-paper-sheet.qp-cols-2 .question-paper-box:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: -4.2mm;
+      border-right: 1.5px dashed #444;
+    }
+    .question-paper-box {
+      border: 1.5px solid #111;
+      padding: 12px 16px;
+      background: #fff;
+      color: #000;
+      border-radius: 4px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .qp-paper-sheet.qp-cols-2 .question-paper-box {
+      padding: 10px 12px;
+    }
+    .qp-header {
+      text-align: center;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    .qp-header h3 {
+      margin: 0;
+      font-family: 'Tiro Bangla', 'Hind Siliguri', serif;
+      font-size: 1.25rem;
+      color: #000;
+      line-height: 1.2;
+    }
+    .qp-paper-sheet.qp-cols-2 .qp-header h3 { font-size: 1.06rem; }
+    .qp-header p { margin: 2px 0; font-size: 0.88rem; font-weight: 700; color: #000; }
+    .qp-paper-sheet.qp-cols-2 .qp-header p { font-size: 0.8rem; }
+
+    .qp-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    .qp-paper-sheet.qp-cols-2 .qp-meta-row { font-size: 0.8rem; }
+
+    .qp-question-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .qp-question-body {
+      flex: 1;
+      white-space: pre-line;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #000;
+    }
+    .qp-paper-sheet.qp-cols-2 .qp-question-body {
+      font-size: 0.82rem;
+      line-height: 1.42;
+    }
+    .qp-question-marks {
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      color: #000;
+    }
+    .qp-paper-sheet.qp-cols-2 .qp-question-marks {
+      font-size: 0.8rem;
     }
 
     .photo-picker-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -520,100 +659,6 @@
     .list-print-header h3 { margin: 0; color: #000; font-size: 1.35rem; }
     .list-print-header p { margin: 3px 0; font-size: 0.92rem; color: #222; }
 
-    /* প্রশ্নপত্র পেপার সাইজ ও কলাম লেআউট (MS Word এর মতো) */
-    .qp-sheet-wrap {
-      margin-top: 16px;
-      overflow-x: auto;
-    }
-    .qp-paper-sheet {
-      margin: 0 auto;
-      background: #ffffff;
-      color: #000;
-      border: 1px solid #cbd5e1;
-      padding: 8mm;
-      box-sizing: border-box;
-    }
-    .qp-paper-sheet.qp-cols-1 {
-      display: block;
-    }
-    .qp-paper-sheet.qp-cols-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6mm;
-      align-items: stretch;
-    }
-    .qp-paper-sheet.qp-cols-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 4.5mm;
-      align-items: stretch;
-    }
-    .qp-paper-sheet.qp-cols-2 .question-paper-box:not(:last-child)::after,
-    .qp-paper-sheet.qp-cols-3 .question-paper-box:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      right: -3.2mm;
-      border-right: 1px dashed #666;
-    }
-    .question-paper-box {
-      border: 1.5px solid #111;
-      padding: 12px 16px;
-      background: #fff;
-      color: #000;
-      border-radius: 4px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-    .qp-paper-sheet.qp-cols-2 .question-paper-box {
-      padding: 9px 11px;
-    }
-    .qp-paper-sheet.qp-cols-3 .question-paper-box {
-      padding: 7px 8px;
-    }
-    .qp-header {
-      text-align: center;
-      border-bottom: 1.5px solid #111;
-      padding-bottom: 5px;
-      margin-bottom: 7px;
-    }
-    .qp-header h3 {
-      margin: 0;
-      font-family: 'Tiro Bangla', 'Hind Siliguri', serif;
-      font-size: 1.28rem;
-      color: #000;
-      line-height: 1.2;
-    }
-    .qp-paper-sheet.qp-cols-2 .qp-header h3 { font-size: 1.08rem; }
-    .qp-paper-sheet.qp-cols-3 .qp-header h3 { font-size: 0.94rem; }
-    .qp-header p { margin: 2px 0; font-size: 0.86rem; font-weight: 600; }
-    .qp-paper-sheet.qp-cols-2 .qp-header p { font-size: 0.76rem; }
-    .qp-paper-sheet.qp-cols-3 .qp-header p { font-size: 0.7rem; }
-    .qp-meta-row {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border-bottom: 1px solid #333;
-      padding-bottom: 4px;
-      margin-bottom: 8px;
-    }
-    .qp-paper-sheet.qp-cols-2 .qp-meta-row { font-size: 0.78rem; margin-bottom: 6px; }
-    .qp-paper-sheet.qp-cols-3 .qp-meta-row { font-size: 0.72rem; margin-bottom: 5px; }
-    .qp-questions-text {
-      white-space: pre-line;
-      font-size: 0.94rem;
-      line-height: 1.62;
-      color: #000;
-    }
-    .qp-paper-sheet.qp-cols-2 .qp-questions-text { font-size: 0.83rem; line-height: 1.48; }
-    .qp-paper-sheet.qp-cols-3 .qp-questions-text { font-size: 0.76rem; line-height: 1.42; }
-
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
     .modal-overlay.open { display: flex; }
     .modal-box { background: #fff; width: 100%; max-width: 860px; max-height: 90vh; overflow-y: auto; border-radius: 10px; padding: 20px; }
@@ -623,7 +668,6 @@
 
     #cameraVideo { width: 100%; max-height: 320px; background: #000; border-radius: 8px; object-fit: cover; }
 
-    /* ভর্তি ফরম প্রিন্ট ডিজাইন */
     .print-doc-box {
       border: 1.5px solid #111;
       padding: 10px 14px;
@@ -820,7 +864,6 @@
       margin-top: 4px;
     }
 
-    /* আইডি কার্ড ডিজাইন */
     .id-toolbar { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
     .id-card-wrapper { display: flex; justify-content: center; margin-top: 16px; padding: 14px; background: #eef2f6; border-radius: 10px; }
     .id-card {
@@ -959,18 +1002,11 @@
       .print-target.qp-paper-sheet.qp-cols-2 {
         display: grid !important;
         grid-template-columns: 1fr 1fr !important;
-        gap: 6mm !important;
+        gap: 8mm !important;
         align-items: stretch !important;
       }
-      .print-target.qp-paper-sheet.qp-cols-3 {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr 1fr !important;
-        gap: 4.5mm !important;
-        align-items: stretch !important;
-      }
-      .print-target.qp-paper-sheet.qp-cols-2 .question-paper-box:not(:last-child)::after,
-      .print-target.qp-paper-sheet.qp-cols-3 .question-paper-box:not(:last-child)::after {
-        right: -3.2mm !important;
+      .print-target.qp-paper-sheet.qp-cols-2 .question-paper-box:not(:last-child)::after {
+        right: -4.2mm !important;
       }
       .print-target.print-doc-box {
         width: 100% !important;
@@ -1575,8 +1611,9 @@
         </div>
       </section>
 
+      <!-- ৯. প্রশ্ন তৈরি করুন (আপডেটেড অংশ) -->
       <section id="questionTab" class="section">
-        <h2>প্রশ্ন তৈরি করুন (সকল বিষয়)</h2>
+        <h2>প্রশ্ন তৈরি করুন</h2>
         <form id="questionForm" class="admin-only">
           <div class="form-grid">
             <div class="form-group">
@@ -1585,18 +1622,18 @@
             </div>
             <div class="form-group">
               <label>কোন পরীক্ষা *</label>
-              <input type="text" id="qpExamName" placeholder="যেমন: প্রথম সাময়িক / অর্ধবার্ষিক / বার্ষিক পরীক্ষা ২০২৬" required>
+              <input type="text" id="qpExamName" placeholder="যেমন: প্রথম সেমিস্টার (ফাইনাল) পরীক্ষা / ২০২৬" required>
             </div>
             <div class="form-group">
               <label>মোট নম্বর *</label>
-              <input type="text" id="qpTotalMarks" placeholder="যেমন: ১০০" required>
+              <input type="text" id="qpTotalMarks" placeholder="যেমন: ৫০ বা ১০০" required>
             </div>
             <div class="form-group">
-              <label>সময় (ঐচ্ছিক)</label>
-              <input type="text" id="qpDuration" placeholder="যেমন: ৩ ঘণ্টা">
+              <label>সময় *</label>
+              <input type="text" id="qpDuration" placeholder="যেমন: ১:৩০ ঘণ্টা বা ৩ ঘণ্টা" required>
             </div>
             <div class="form-group">
-              <label>পেপার সাইজ (Page Size) *</label>
+              <label>পেপার সাইজ *</label>
               <select id="qpPaperSize" onchange="updateQuestionLayoutControls()">
                 <option value="A4">A4 (210 × 297 mm)</option>
                 <option value="Legal">Legal (216 × 356 mm)</option>
@@ -1605,25 +1642,29 @@
               </select>
             </div>
             <div class="form-group">
-              <label>পেপার কলাম (Columns) *</label>
-              <select id="qpColumnCount" onchange="updateQuestionLayoutControls()">
-                <option value="1">১ কলাম (Single Column)</option>
-                <option value="2">২ কলাম (Two Columns)</option>
-                <option value="3">৩ কলাম (Three Columns)</option>
+              <label>পেপার কলাম / ওরিয়েন্টেশন *</label>
+              <select id="qpOrientation" onchange="updateQuestionLayoutControls()">
+                <option value="portrait">পোর্ট্রেট (Portrait — এক সাইড)</option>
+                <option value="landscape">ল্যান্ডস্কেপ (Landscape)</option>
               </select>
             </div>
           </div>
 
-          <div id="qpColumnFieldsWrap" class="qp-column-fields-wrap">
-            <div style="font-size:0.88rem; font-weight:700; color:#0f5132;">কলাম অনুযায়ী মাদ্রাসার নাম ও বিষয় নির্ধারণ করুন:</div>
-            <div id="qpColumnFieldsGrid" class="qp-column-fields-grid"></div>
+          <div id="qpDualPromptBox" class="qp-dual-prompt-box">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>ল্যান্ডস্কেপ দুই সাইডে প্রশ্ন করবেন কি? *</label>
+                <select id="qpTwoSidesChoice" onchange="updateQuestionLayoutControls()">
+                  <option value="no">না (এক সাইডের প্রশ্নপত্র)</option>
+                  <option value="yes">হ্যাঁ (প্রথম সাইড ও দ্বিতীয় সাইডে আলাদা বিষয়)</option>
+                </select>
+              </div>
+            </div>
           </div>
 
-          <div class="form-group" style="margin-top:12px;">
-            <label>সকল বিষয়ের প্রশ্নসমূহ (বিষয় অনুযায়ী প্রশ্ন লিখুন) *</label>
-            <textarea id="qpAllSubjectsText" rows="9" placeholder="যেমন:&#10;১. কুরআন ও তাজবীদ:&#10;(ক) মাখরাজ কাকে বলে? মাখরাজ কয়টি ও কী কী? (১০)&#10;&#10;২. হাদিস ও ফিকহ:&#10;(ক) ওযুর ফরজ কয়টি ও কী কী? (১০)&#10;&#10;৩. আরবি / বাংলা / ইংরেজি / গণিত:&#10;..." required></textarea>
-          </div>
-          <button type="submit" class="btn" id="qpSubmitBtn">প্রশ্ন সংরক্ষণ করুন</button>
+          <div id="qpSidesBuilderContainer" class="qp-sides-grid"></div>
+
+          <button type="submit" class="btn" id="qpSubmitBtn">প্রশ্নপত্র সংরক্ষণ করুন</button>
         </form>
 
         <div class="toolbar-actions no-print" style="margin-top:18px;">
@@ -1643,7 +1684,7 @@
           <table>
             <thead>
               <tr>
-                <th>শ্রেণি</th><th>পরীক্ষা</th><th>পেপার ও কলাম</th><th>মোট নম্বর</th><th>সময়</th><th class="no-print">অ্যাকশন</th>
+                <th>শ্রেণি</th><th>পরীক্ষা</th><th>সাইজ ও সাইড</th><th>মোট নম্বর</th><th>সময়</th><th class="no-print">অ্যাকশন</th>
               </tr>
             </thead>
             <tbody id="questionTableBody">
@@ -1859,7 +1900,7 @@
   const sb = hasValidSupabase ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
   const LOGO_CACHE_KEY = 'madrasa_cached_logo_url_v1';
-  const QUESTIONS_LOCAL_KEY = 'madrasa_question_papers_v1';
+  const QUESTIONS_LOCAL_KEY = 'madrasa_question_papers_v2';
   const MAX_PHOTO_BYTES = 300 * 1024;
   const CARDS_PER_A4_PAGE = 9;
   const CLASSES = ['নূরানী', 'নাযেরা', 'হিফজুল কুরআন', 'ইবতেদায়ী ১ম', 'ইবতেদায়ী ২য়', 'ইবতেদায়ী ৩য়', 'ইবতেদায়ী ৪র্থ', 'ইবতেদায়ী ৫ম', 'মিযান', 'নাহবেমীর', 'হেদায়াতুন্নাহু', 'কাফিয়া', 'শরহে বেকায়া'];
@@ -1891,6 +1932,11 @@
   let currentAuthMode = 'admin_login', currentUserRole = 'user';
   let cameraStream = null, activeCameraInputId = null, activeCameraStatusId = null, activeCameraPreviewId = null, activeCameraClearBtnId = null;
   let currentActiveQuestionPaper = null;
+
+  let questionDraftSides = {
+    side1: { label: 'প্রথম সাইড', subject: '', questions: [] },
+    side2: { label: 'দ্বিতীয় সাইড', subject: '', questions: [] }
+  };
 
   function toBnNum(num) {
     const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -3555,6 +3601,9 @@
     renderNoticesUI();
   }
 
+  /* =========================================================
+     ৯. প্রশ্ন তৈরি করুন — নতুন সিস্টেম ফাংশনসমূহ
+     ========================================================= */
   function saveLocalQuestions() {
     try { localStorage.setItem(QUESTIONS_LOCAL_KEY, JSON.stringify(allQuestions)); } catch (_e) {}
   }
@@ -3566,62 +3615,176 @@
     } catch (_e) { return []; }
   }
 
-  function updateQuestionLayoutControls() {
-    const colCount = Number(document.getElementById('qpColumnCount')?.value || 1);
-    const wrap = document.getElementById('qpColumnFieldsWrap');
-    const grid = document.getElementById('qpColumnFieldsGrid');
-    if (!wrap || !grid) return;
-
-    if (colCount >= 2) {
-      const prevMadrasas = [];
-      const prevSubjects = [];
-      for (let i = 1; i <= colCount; i++) {
-        prevMadrasas.push(document.getElementById(`qpColMadrasa_${i}`)?.value ?? (institutionData.madrasa_name || ''));
-        prevSubjects.push(document.getElementById(`qpColSubject_${i}`)?.value ?? '');
-      }
-      wrap.classList.add('visible');
-      let html = '';
-      for (let i = 1; i <= colCount; i++) {
-        html += `
-          <div class="qp-col-card">
-            <div class="qp-col-card-title">কলাম ${toBnNum(i)}</div>
-            <div class="form-group">
-              <label>মাদ্রাসার নাম (কলাম ${toBnNum(i)})</label>
-              <input type="text" id="qpColMadrasa_${i}" value="${prevMadrasas[i - 1].replace(/"/g, '&quot;')}" placeholder="মাদ্রাসার নাম লিখুন">
-            </div>
-            <div class="form-group">
-              <label>বিষয় (কলাম ${toBnNum(i)})</label>
-              <input type="text" id="qpColSubject_${i}" value="${prevSubjects[i - 1].replace(/"/g, '&quot;')}" placeholder="যেমন: কুরআন ও তাজবীদ / বাংলা">
-            </div>
-          </div>
-        `;
-      }
-      grid.innerHTML = html;
-    } else {
-      wrap.classList.remove('visible');
-      grid.innerHTML = '';
-    }
+  function isTwoSidesLandscapeActive() {
+    const orientation = document.getElementById('qpOrientation')?.value || 'portrait';
+    const twoSidesChoice = document.getElementById('qpTwoSidesChoice')?.value || 'no';
+    return orientation === 'landscape' && twoSidesChoice === 'yes';
   }
 
-  function collectQuestionColumnsMeta(colCount) {
-    const cols = [];
-    for (let i = 1; i <= colCount; i++) {
-      const mName = document.getElementById(`qpColMadrasa_${i}`)?.value.trim() || institutionData.madrasa_name;
-      const subj = document.getElementById(`qpColSubject_${i}`)?.value.trim() || '';
-      cols.push({ madrasa_name: mName, subject_name: subj });
+  function syncDraftSubjectsFromInputs() {
+    const s1Sub = document.getElementById('qpSubject_side1');
+    const s2Sub = document.getElementById('qpSubject_side2');
+    if (s1Sub) questionDraftSides.side1.subject = s1Sub.value;
+    if (s2Sub) questionDraftSides.side2.subject = s2Sub.value;
+  }
+
+  function renderSideAddedQuestions(sideKey) {
+    const listEl = document.getElementById(`qpAddedList_${sideKey}`);
+    if (!listEl) return;
+    const side = questionDraftSides[sideKey];
+    if (!side.questions.length) {
+      listEl.innerHTML = '<div style="font-size:0.82rem; color:#6b7280;">এখনো কোনো প্রশ্ন যুক্ত করা হয়নি।</div>';
+      return;
     }
-    return cols;
+    listEl.innerHTML = side.questions.map((item, idx) => `
+      <div class="qp-added-item">
+        <div class="qp-added-item-text"><strong>${toBnNum(idx + 1)}.</strong> ${item.text}</div>
+        <div class="qp-added-item-marks">${item.marks}</div>
+        <button type="button" class="btn btn-sm btn-danger" style="margin:0;" onclick="removeDraftQuestion('${sideKey}', ${idx})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function addDraftQuestion(sideKey) {
+    syncDraftSubjectsFromInputs();
+    const textInput = document.getElementById(`qpNewQuestionText_${sideKey}`);
+    const marksInput = document.getElementById(`qpNewQuestionMarks_${sideKey}`);
+    const qText = (textInput?.value || '').trim();
+    const qMarks = (marksInput?.value || '').trim();
+
+    if (!qText) {
+      alert('অনুগ্রহ করে প্রশ্ন লিখুন।');
+      textInput?.focus();
+      return;
+    }
+    if (!qMarks) {
+      alert('অনুগ্রহ করে প্রশ্নটিতে কত নম্বর পাবে তা লিখুন।');
+      marksInput?.focus();
+      return;
+    }
+
+    questionDraftSides[sideKey].questions.push({ text: qText, marks: qMarks });
+    if (textInput) textInput.value = '';
+    if (marksInput) marksInput.value = '';
+    renderSideAddedQuestions(sideKey);
+    textInput?.focus();
+  }
+
+  function removeDraftQuestion(sideKey, index) {
+    questionDraftSides[sideKey].questions.splice(index, 1);
+    renderSideAddedQuestions(sideKey);
+  }
+
+  function buildSingleSideBuilderHTML(sideKey, titleLabel, subjectPlaceholder) {
+    const side = questionDraftSides[sideKey];
+    const escapedSubject = (side.subject || '').replace(/"/g, '&quot;');
+    return `
+      <div class="qp-side-builder-card">
+        <div class="qp-side-builder-title">${titleLabel}</div>
+        <div class="form-group">
+          <label>বিষয়ের নাম *</label>
+          <input type="text" id="qpSubject_${sideKey}" value="${escapedSubject}" placeholder="${subjectPlaceholder}" oninput="questionDraftSides['${sideKey}'].subject = this.value">
+        </div>
+        <div class="qp-add-question-row">
+          <div class="form-group">
+            <label>প্রশ্ন লিখুন</label>
+            <textarea id="qpNewQuestionText_${sideKey}" rows="2" placeholder="যেমন: ক. সবচেয়ে শক্তিশালী কম্পিউটারের নাম --------- কম্পিউটার।"></textarea>
+          </div>
+          <div class="form-group">
+            <label>নম্বর</label>
+            <input type="text" id="qpNewQuestionMarks_${sideKey}" placeholder="যেমন: ১×৫=৫">
+          </div>
+          <button type="button" class="btn" style="margin-top:0; padding:8px 12px;" onclick="addDraftQuestion('${sideKey}')">+ এড প্রশ্ন</button>
+        </div>
+        <div class="qp-added-list" id="qpAddedList_${sideKey}"></div>
+      </div>
+    `;
+  }
+
+  function updateQuestionLayoutControls() {
+    syncDraftSubjectsFromInputs();
+    const orientation = document.getElementById('qpOrientation')?.value || 'portrait';
+    const dualPromptBox = document.getElementById('qpDualPromptBox');
+    const sidesContainer = document.getElementById('qpSidesBuilderContainer');
+    if (!dualPromptBox || !sidesContainer) return;
+
+    if (orientation === 'landscape') {
+      dualPromptBox.classList.add('visible');
+    } else {
+      dualPromptBox.classList.remove('visible');
+      const twoSidesSel = document.getElementById('qpTwoSidesChoice');
+      if (twoSidesSel) twoSidesSel.value = 'no';
+    }
+
+    if (isTwoSidesLandscapeActive()) {
+      sidesContainer.innerHTML =
+        buildSingleSideBuilderHTML('side1', 'প্রথম সাইড (বাম পাশের প্রশ্নপত্র)', 'যেমন: কম্পিউটার / কুরআন') +
+        buildSingleSideBuilderHTML('side2', 'দ্বিতীয় সাইড (ডান পাশের প্রশ্নপত্র)', 'যেমন: বাংলা / হাদিস');
+    } else {
+      sidesContainer.innerHTML =
+        buildSingleSideBuilderHTML('side1', 'প্রশ্নপত্র (এক সাইড)', 'যেমন: কম্পিউটার / আরবি / বাংলা');
+    }
+
+    renderSideAddedQuestions('side1');
+    if (isTwoSidesLandscapeActive()) {
+      renderSideAddedQuestions('side2');
+    }
   }
 
   document.getElementById('questionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন প্রশ্ন তৈরি করতে পারবেন।'); return; }
+    syncDraftSubjectsFromInputs();
+
+    const twoSides = isTwoSidesLandscapeActive();
+    const side1Subject = (questionDraftSides.side1.subject || '').trim();
+    const side1Questions = [...questionDraftSides.side1.questions];
+
+    if (!side1Subject) {
+      alert('অনুগ্রহ করে প্রথম সাইডের বিষয়ের নাম লিখুন।');
+      document.getElementById('qpSubject_side1')?.focus();
+      return;
+    }
+    if (!side1Questions.length) {
+      alert('অনুগ্রহ করে কমপক্ষে একটি প্রশ্ন লিখে "এড প্রশ্ন"-এ ক্লিক করুন।');
+      document.getElementById('qpNewQuestionText_side1')?.focus();
+      return;
+    }
+
+    const sidesPayload = [
+      { side_key: 'side1', side_label: 'প্রথম সাইড', subject_name: side1Subject, questions: side1Questions }
+    ];
+
+    if (twoSides) {
+      const side2Subject = (questionDraftSides.side2.subject || '').trim();
+      const side2Questions = [...questionDraftSides.side2.questions];
+      if (!side2Subject) {
+        alert('অনুগ্রহ করে দ্বিতীয় সাইডের বিষয়ের নাম লিখুন।');
+        document.getElementById('qpSubject_side2')?.focus();
+        return;
+      }
+      if (!side2Questions.length) {
+        alert('অনুগ্রহ করে দ্বিতীয় সাইডের কমপক্ষে একটি প্রশ্ন লিখে "এড প্রশ্ন"-এ ক্লিক করুন।');
+        document.getElementById('qpNewQuestionText_side2')?.focus();
+        return;
+      }
+      sidesPayload.push({
+        side_key: 'side2',
+        side_label: 'দ্বিতীয় সাইড',
+        subject_name: side2Subject,
+        questions: side2Questions
+      });
+    }
+
     const btn = document.getElementById('qpSubmitBtn');
     btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
 
     const paperSize = document.getElementById('qpPaperSize')?.value || 'A4';
-    const columnCount = Number(document.getElementById('qpColumnCount')?.value || 1);
-    const columnsMeta = columnCount >= 2 ? collectQuestionColumnsMeta(columnCount) : [];
+    const orientation = document.getElementById('qpOrientation')?.value || 'portrait';
+    const combinedSummaryText = sidesPayload.map(sp => {
+      const qLines = sp.questions.map((q, idx) => `${toBnNum(idx + 1)}. ${q.text} [${q.marks}]`).join('\n');
+      return `${twoSides ? sp.side_label + ' — ' : ''}বিষয়: ${sp.subject_name}\n${qLines}`;
+    }).join('\n\n');
 
     const payload = {
       id: Date.now(),
@@ -3630,9 +3793,11 @@
       total_marks: document.getElementById('qpTotalMarks').value.trim(),
       duration_text: document.getElementById('qpDuration').value.trim(),
       paper_size: paperSize,
-      column_count: columnCount,
-      columns_meta: columnsMeta,
-      questions_text: document.getElementById('qpAllSubjectsText').value.trim()
+      orientation,
+      two_sides: twoSides,
+      column_count: twoSides ? 2 : 1,
+      sides_data: sidesPayload,
+      questions_text: combinedSummaryText
     };
 
     if (sb) {
@@ -3649,10 +3814,15 @@
       }
     }
 
-    allQuestions = [payload, ...allQuestions.filter(q => q.id !== payload.id)];
+    allQuestions = [payload, ...allQuestions.filter(q => String(q.id) !== String(payload.id))];
     saveLocalQuestions();
 
-    btn.disabled = false; btn.textContent = 'প্রশ্ন সংরক্ষণ করুন';
+    questionDraftSides = {
+      side1: { label: 'প্রথম সাইড', subject: '', questions: [] },
+      side2: { label: 'দ্বিতীয় সাইড', subject: '', questions: [] }
+    };
+
+    btn.disabled = false; btn.textContent = 'প্রশ্নপত্র সংরক্ষণ করুন';
     e.target.reset();
     initClassDropdowns();
     renderQuestionsTable();
@@ -3673,7 +3843,11 @@
     } else {
       const dbItems = data || [];
       const dbIds = new Set(dbItems.map(x => String(x.id)));
-      allQuestions = [...dbItems, ...localItems.filter(x => !dbIds.has(String(x.id)))];
+      const merged = [...dbItems.map(dbItem => {
+        const matchLocal = localItems.find(loc => String(loc.id) === String(dbItem.id));
+        return matchLocal ? { ...dbItem, ...matchLocal } : dbItem;
+      }), ...localItems.filter(x => !dbIds.has(String(x.id)))];
+      allQuestions = merged;
       saveLocalQuestions();
     }
     renderQuestionsTable();
@@ -3695,12 +3869,14 @@
     }
     tbody.innerHTML = list.map(q => {
       const pSize = q.paper_size || 'A4';
-      const cCount = Number(q.column_count || 1);
+      const isDual = Boolean(q.two_sides);
+      const orientText = q.orientation === 'landscape' ? 'ল্যান্ডস্কেপ' : 'পোর্ট্রেট';
+      const sideText = isDual ? '২ সাইড' : '১ সাইড';
       return `
         <tr>
           <td><strong>${q.class_name}</strong></td>
           <td>${q.exam_name}</td>
-          <td>${pSize} • ${toBnNum(cCount)} কলাম</td>
+          <td>${pSize} (${orientText}) • ${sideText}</td>
           <td><strong>${q.total_marks}</strong></td>
           <td>${q.duration_text || '-'}</td>
           <td class="no-print">
@@ -3715,8 +3891,8 @@
   function getPaperDimensions(q) {
     const sizeKey = q?.paper_size && PAPER_SIZES[q.paper_size] ? q.paper_size : 'A4';
     const dim = PAPER_SIZES[sizeKey];
-    const colCount = Number(q?.column_count || 1);
-    if (colCount >= 2) {
+    const isLandscape = q?.orientation === 'landscape';
+    if (isLandscape) {
       return {
         sizeKey,
         widthMm: Math.max(dim.widthMm, dim.heightMm),
@@ -3726,31 +3902,50 @@
     }
     return {
       sizeKey,
-      widthMm: dim.widthMm,
-      heightMm: dim.heightMm,
+      widthMm: Math.min(dim.widthMm, dim.heightMm),
+      heightMm: Math.max(dim.widthMm, dim.heightMm),
       isLandscape: false
     };
   }
 
-  function buildColumnCardHTML(q, colMeta = null) {
-    const madrasaTitle = (colMeta && colMeta.madrasa_name) ? colMeta.madrasa_name : institutionData.madrasa_name;
-    const subjectText = (colMeta && colMeta.subject_name) ? colMeta.subject_name : '';
+  function buildQuestionPaperSideHTML(q, sideObj) {
+    const questionsList = Array.isArray(sideObj.questions) ? sideObj.questions : [];
+    const itemsHtml = questionsList.length
+      ? questionsList.map((item, idx) => `
+          <div class="qp-question-item-row">
+            <div class="qp-question-body"><strong>${toBnNum(idx + 1)}।</strong> ${item.text}</div>
+            <div class="qp-question-marks">${item.marks}</div>
+          </div>
+        `).join('')
+      : `<div class="qp-question-body">${q.questions_text || ''}</div>`;
+
     return `
       <div class="question-paper-box">
         <div class="qp-header">
-          <h3>${madrasaTitle}</h3>
-          <p>${institutionData.madrasa_address}</p>
-          <p style="margin-top:3px; font-size:0.96rem;"><strong>${q.exam_name}</strong></p>
+          <h3>${institutionData.madrasa_name}</h3>
+          <p>${q.exam_name}</p>
+          <p>শ্রেণিঃ ${q.class_name}</p>
+          <p>বিষয়ঃ ${sideObj.subject_name || ''}</p>
         </div>
         <div class="qp-meta-row">
-          <span>শ্রেণি: ${q.class_name}</span>
-          ${subjectText ? `<span>বিষয়: ${subjectText}</span>` : ''}
-          <span>${q.duration_text ? `সময়: ${q.duration_text}` : ''}</span>
-          <span>মোট নম্বর: ${q.total_marks}</span>
+          <span>সময়ঃ ${q.duration_text || ''}</span>
+          <span>পূর্ণমানঃ ${q.total_marks}</span>
         </div>
-        <div class="qp-questions-text">${q.questions_text}</div>
+        <div>${itemsHtml}</div>
       </div>
     `;
+  }
+
+  function normalizeQuestionSides(q) {
+    if (Array.isArray(q.sides_data) && q.sides_data.length) {
+      return q.sides_data;
+    }
+    return [{
+      side_key: 'side1',
+      side_label: 'প্রথম সাইড',
+      subject_name: '',
+      questions: []
+    }];
   }
 
   function viewQuestionPaper(id) {
@@ -3760,27 +3955,23 @@
     const box = document.getElementById('questionPaperPreviewContainer');
     const area = document.getElementById('questionPaperPreviewArea');
     const modeLabel = document.getElementById('qpLayoutModeLabel');
-    const colCount = Math.min(3, Math.max(1, Number(q.column_count || 1)));
+    const sides = normalizeQuestionSides(q);
+    const isDual = Boolean(q.two_sides) && sides.length >= 2;
     const dim = getPaperDimensions(q);
 
-    area.classList.remove('qp-cols-1', 'qp-cols-2', 'qp-cols-3');
-    area.classList.add(`qp-cols-${colCount}`);
+    area.classList.remove('qp-cols-1', 'qp-cols-2');
+    area.classList.add(isDual ? 'qp-cols-2' : 'qp-cols-1');
     area.style.width = `${dim.widthMm}mm`;
     area.style.minHeight = `${dim.heightMm}mm`;
 
-    if (colCount >= 2) {
-      const colsMeta = Array.isArray(q.columns_meta) && q.columns_meta.length ? q.columns_meta : [];
-      let cardsHtml = '';
-      for (let i = 0; i < colCount; i++) {
-        cardsHtml += buildColumnCardHTML(q, colsMeta[i] || { madrasa_name: institutionData.madrasa_name, subject_name: '' });
-      }
-      area.innerHTML = cardsHtml;
+    if (isDual) {
+      area.innerHTML = buildQuestionPaperSideHTML(q, sides[0]) + buildQuestionPaperSideHTML(q, sides[1]);
     } else {
-      area.innerHTML = buildColumnCardHTML(q, null);
+      area.innerHTML = buildQuestionPaperSideHTML(q, sides[0]);
     }
 
     if (modeLabel) {
-      modeLabel.textContent = `${dim.sizeKey} (${dim.widthMm} × ${dim.heightMm} মিমি) • ${toBnNum(colCount)} কলাম`;
+      modeLabel.textContent = `${dim.sizeKey} (${dim.isLandscape ? 'ল্যান্ডস্কেপ' : 'পোর্ট্রেট'} • ${dim.widthMm} × ${dim.heightMm} মিমি) • ${isDual ? '২ সাইড' : '১ সাইড'}`;
     }
 
     box.style.display = 'block';
@@ -3805,11 +3996,12 @@
     const area = document.getElementById('questionPaperPreviewArea');
     if (!area || !currentActiveQuestionPaper) return;
     const q = currentActiveQuestionPaper;
-    const colCount = Math.min(3, Math.max(1, Number(q.column_count || 1)));
+    const sides = normalizeQuestionSides(q);
+    const isDual = Boolean(q.two_sides) && sides.length >= 2;
     const dim = getPaperDimensions(q);
-    const gridStyle = colCount === 2
-      ? 'display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: stretch;'
-      : (colCount === 3 ? 'display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4.5mm; align-items: stretch;' : 'display: block;');
+    const gridStyle = isDual
+      ? 'display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; align-items: stretch;'
+      : 'display: block;';
 
     const pdfWin = window.open('', '_blank', 'width=1120,height=780');
     if (!pdfWin) {
@@ -3836,18 +4028,20 @@
           }
           .question-paper-box {
             border: 1.5px solid #111;
-            padding: ${colCount === 3 ? '7px 8px' : (colCount === 2 ? '9px 11px' : '12px 16px')};
+            padding: ${isDual ? '10px 12px' : '12px 16px'};
             border-radius: 4px;
             background: #fff;
             color: #000;
             position: relative;
           }
-          ${colCount >= 2 ? `.question-paper-box:not(:last-child)::after { content: ''; position: absolute; top: 0; bottom: 0; right: -3.2mm; border-right: 1px dashed #666; }` : ''}
-          .qp-header { text-align: center; border-bottom: 1.5px solid #111; padding-bottom: 5px; margin-bottom: 7px; }
-          .qp-header h3 { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: ${colCount === 3 ? '0.94rem' : (colCount === 2 ? '1.08rem' : '1.28rem')}; color: #000; line-height: 1.2; }
-          .qp-header p { margin: 2px 0; font-size: ${colCount === 3 ? '0.7rem' : (colCount === 2 ? '0.76rem' : '0.86rem')}; font-weight: 600; }
-          .qp-meta-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: ${colCount === 3 ? '0.72rem' : (colCount === 2 ? '0.78rem' : '0.88rem')}; font-weight: 700; border-bottom: 1px solid #333; padding-bottom: 4px; margin-bottom: ${colCount === 3 ? '5px' : (colCount === 2 ? '6px' : '8px')}; }
-          .qp-questions-text { white-space: pre-line; font-size: ${colCount === 3 ? '0.76rem' : (colCount === 2 ? '0.83rem' : '0.94rem')}; line-height: ${colCount === 3 ? '1.42' : (colCount === 2 ? '1.48' : '1.62')}; color: #000; }
+          ${isDual ? `.question-paper-box:not(:last-child)::after { content: ''; position: absolute; top: 0; bottom: 0; right: -4.2mm; border-right: 1.5px dashed #444; }` : ''}
+          .qp-header { text-align: center; padding-bottom: 4px; margin-bottom: 6px; }
+          .qp-header h3 { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: ${isDual ? '1.06rem' : '1.25rem'}; color: #000; line-height: 1.2; }
+          .qp-header p { margin: 2px 0; font-size: ${isDual ? '0.8rem' : '0.88rem'}; font-weight: 700; color: #000; }
+          .qp-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: ${isDual ? '0.8rem' : '0.9rem'}; font-weight: 700; padding-bottom: 4px; margin-bottom: 6px; }
+          .qp-question-item-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+          .qp-question-body { flex: 1; white-space: pre-line; font-size: ${isDual ? '0.82rem' : '0.92rem'}; line-height: ${isDual ? '1.42' : '1.5'}; color: #000; }
+          .qp-question-marks { font-weight: 700; font-size: ${isDual ? '0.8rem' : '0.9rem'}; white-space: nowrap; color: #000; }
           @page { size: ${dim.widthMm}mm ${dim.heightMm}mm; margin: 0; }
         </style>
       </head>
@@ -3878,8 +4072,8 @@
 
   function downloadQuestionsCSV() {
     const cls = document.getElementById('filterQuestionClass')?.value || 'ALL';
-    const rows = getFilteredQuestions().map(q => [q.class_name, q.exam_name, q.paper_size || 'A4', q.column_count || 1, q.total_marks, q.duration_text || '', q.questions_text]);
-    downloadCSV(`question_papers_${cls}.csv`, ['শ্রেণি', 'পরীক্ষা', 'পেপার সাইজ', 'কলাম সংখ্যা', 'মোট নম্বর', 'সময়', 'সকল বিষয়ের প্রশ্ন'], rows);
+    const rows = getFilteredQuestions().map(q => [q.class_name, q.exam_name, q.paper_size || 'A4', q.orientation || 'portrait', q.two_sides ? '২ সাইড' : '১ সাইড', q.total_marks, q.duration_text || '', q.questions_text]);
+    downloadCSV(`question_papers_${cls}.csv`, ['শ্রেণি', 'পরীক্ষা', 'পেপার সাইজ', 'ওরিয়েন্টেশন', 'সাইড', 'মোট নম্বর', 'সময়', 'প্রশ্নসমূহ'], rows);
   }
 
   document.getElementById('staffForm').addEventListener('submit', async (e) => {
