@@ -20,41 +20,41 @@
 
     :root {
 
-      \--primary: #0f5132;
+      --primary: #0f5132;
 
-      \--primary-light: #198754;
+      --primary-light: #198754;
 
-      \--danger: #dc3545;
+      --danger: #dc3545;
 
-      \--warning: #d97706;
+      --warning: #d97706;
 
-      \--info: #0284c7;
+      --info: #0284c7;
 
-      \--purple: #6d28d9;
+      --purple: #6d28d9;
 
-      \--bg: #f4f6f9;
+      --bg: #f4f6f9;
 
-      \--card: #ffffff;
+      --card: #ffffff;
 
-      \--text: #1f2937;
+      --text: #1f2937;
 
-      \--border: #d1d5db;
+      --border: #d1d5db;
 
       /* সংযুক্ত নীল ছবির (#1591EA) স্বয়ংক্রিয় আইডি কার্ড ব্যাকগ্রাউন্ড ভ্যারিয়েবল */
 
-      \--id-card-bg: #e0f2fe;
+      --id-card-bg: #e0f2fe;
 
-      \--id-card-border: #1591ea;
+      --id-card-border: #1591ea;
 
-      \--id-top-dark: #0a5899;
+      --id-top-dark: #0a5899;
 
-      \--id-top-mid: #127cc9;
+      --id-top-mid: #127cc9;
 
-      \--id-top-base: #1591ea;
+      --id-top-base: #1591ea;
 
-      \--id-bottom-dark: #0d6bb3;
+      --id-bottom-dark: #0d6bb3;
 
-      \--id-bottom-accent: #38bdf8;
+      --id-bottom-accent: #38bdf8;
 
     }
 
@@ -5054,7 +5054,7 @@
     );
 
     const rawBlob = await new Promise(resolve => outCanvas.toBlob(resolve, 'image/jpeg', 0.94));
-    if (!rawBlob) {
+    if (!rawBlob || rawBlob.size === 0) {
       alert('ক্রপ করা ছবি তৈরি করা যায়নি। আবার চেষ্টা করুন।');
       return;
     }
@@ -5065,6 +5065,10 @@
       MAX_PHOTO_BYTES
     );
 
+    if (!(croppedFile instanceof File) || !croppedFile.size) {
+      alert('ক্রপ করা ছবির ফাইল তৈরি হয়নি। আবার চেষ্টা করুন।');
+      return;
+    }
     croppedPhotoFiles[cropState.inputId] = croppedFile;
 
     const targetInput = document.getElementById(cropState.inputId);
@@ -5176,8 +5180,8 @@
       ctx.drawImage(img, 0, 0, w, h);
 
       blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', q));
-
-      if (blob && blob.size <= maxBytes) break;
+      if (!blob) throw new Error('ছবি কমপ্রেস করা যায়নি। অন্য ছবি ব্যবহার করুন।');
+      if (blob.size <= maxBytes) break;
 
       q -= 0.1;
 
@@ -5546,19 +5550,35 @@
   }
 
   async function uploadFile(file, folder) {
-
-    if (!file || !sb) return null;
-
-    const processed = file.type.startsWith('image/') ? await compressImageToMaxSize(file, MAX_PHOTO_BYTES) : file;
-
-    const fileName = `${folder}/${Date.now()}_${processed.name.replace(/\s+/g, '_')}`;
-
-    const { error } = await sb.storage.from('madrasa_files').upload(fileName, processed);
-
-    if (error) { alert('ফাইল আপলোড ত্রুটি: ' + error.message); return null; }
-
-    return sb.storage.from('madrasa_files').getPublicUrl(fileName).data.publicUrl;
-
+    if (!file) return null;
+    if (!sb) {
+      alert('Supabase সংযোগ পাওয়া যায়নি। SUPABASE_URL ও SUPABASE_ANON_KEY পরীক্ষা করুন।');
+      return null;
+    }
+    try {
+      let processed = file;
+      if (file.type && file.type.startsWith('image/')) {
+        processed = await compressImageToMaxSize(file, MAX_PHOTO_BYTES);
+      }
+      if (!processed || !processed.size) throw new Error('ছবির ফাইলটি খালি বা তৈরি করা যায়নি।');
+      const originalName = (processed.name || `${folder}_photo.jpg`).toString();
+      const safeName = originalName.normalize('NFKD').replace(/[^\w.-]+/g, '_').replace(/^\.+/, '') || `${folder}_photo.jpg`;
+      const fileName = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeName}`;
+      const { data, error } = await sb.storage.from('madrasa_files').upload(fileName, processed, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: processed.type || 'application/octet-stream'
+      });
+      if (error) throw error;
+      const publicResult = sb.storage.from('madrasa_files').getPublicUrl(data?.path || fileName);
+      const publicUrl = publicResult?.data?.publicUrl;
+      if (!publicUrl) throw new Error('আপলোড হয়েছে, কিন্তু Public URL পাওয়া যায়নি।');
+      return publicUrl;
+    } catch (err) {
+      console.error(`uploadFile(${folder}) error:`, err);
+      alert(`ফাইল আপলোড করা যায়নি: ${err?.message || err}`);
+      return null;
+    }
   }
 
   async function loadUsersList() {
@@ -5828,103 +5848,99 @@
   });
 
   document.getElementById('admissionForm').addEventListener('submit', async (e) => {
-
     e.preventDefault();
-
-    if (!sb) return;
-
-    const photoFile = croppedPhotoFiles['studentPhoto'] || null;
-
-    if (!photoFile) { alert('অনুগ্রহ করে ছবি নির্বাচন করুন বা ক্যামেরা দিয়ে তুলুন।'); return; }
+    if (!sb) { alert('Supabase সংযোগ পাওয়া যায়নি। কনফিগারেশন পরীক্ষা করুন।'); return; }
 
     const isAdmin = currentUserRole === 'admin';
-
     const btn = document.getElementById('submitBtn');
+    const originalLabel = isAdmin ? 'ভর্তি তথ্য সংরক্ষণ করুন' : 'ভর্তি আবেদন জমা দিন';
+    const photoFile = croppedPhotoFiles['studentPhoto'] || null;
 
-    btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
-
-    const photoUrl = await uploadFile(photoFile, 'students');
-    if (!photoUrl) {
-      btn.disabled = false;
-      btn.textContent = isAdmin ? 'ভর্তি তথ্য সংরক্ষণ করুন' : 'ভর্তি আবেদন জমা দিন';
-      alert('ক্রপ করা ছবি আপলোড হয়নি। আবার চেষ্টা করুন।');
+    if (!photoFile) {
+      alert('ছবি নির্বাচন করার পর ক্রপ উইন্ডোতে “ক্রপ নিশ্চিত করুন” চাপুন। ক্রপ সম্পন্ন না হলে ভর্তি ফরম জমা হবে না।');
+      return;
+    }
+    if (!e.target.checkValidity()) {
+      e.target.reportValidity();
       return;
     }
 
-    const stName = document.getElementById('studentName').value, admClass = document.getElementById('admissionClass').value;
+    btn.disabled = true;
+    btn.textContent = 'সংরক্ষণ হচ্ছে...';
+    try {
+      const photoUrl = await uploadFile(photoFile, 'students');
+      if (!photoUrl) throw new Error('ক্রপ করা ছবি Storage-এ আপলোড হয়নি। Bucket ও Storage policy পরীক্ষা করুন।');
 
-    const { error } = await sb.from('students').insert([{
+      const stName = document.getElementById('studentName').value.trim();
+      const admClass = document.getElementById('admissionClass').value;
+      const payload = {
+        form_no: document.getElementById('formNo').value,
+        student_category: document.getElementById('studentCategory').value,
+        admission_fee: document.getElementById('admissionFee').value,
+        oath_applicant_name: document.getElementById('oathApplicantName').value || stName,
+        application_date: document.getElementById('applicationDate').value || null,
+        student_name: stName,
+        father_name: document.getElementById('fatherName').value,
+        mother_name: document.getElementById('motherName').value || null,
+        village: document.getElementById('village').value,
+        post_office: document.getElementById('postOffice').value,
+        union_name: document.getElementById('unionName').value,
+        upazila: document.getElementById('upazila').value,
+        district: document.getElementById('district').value,
+        dob: document.getElementById('dob').value || null,
+        guardian_name: document.getElementById('guardianName').value,
+        guardian_mobile: document.getElementById('guardianMobile').value,
+        guardian_address: document.getElementById('guardianAddress').value,
+        guardian_relation: document.getElementById('guardianRelation').value,
+        previous_class: document.getElementById('previousClass').value,
+        admission_class: admClass,
+        previous_madrasa: document.getElementById('previousMadrasa').value,
+        examiner_name: document.getElementById('examinerName').value,
+        obtained_marks: document.getElementById('obtainedMarks').value,
+        examiner_sig_date: document.getElementById('examinerSigDate').value,
+        annual_result: document.getElementById('annualResult').value,
+        total_mark: document.getElementById('totalMark').value,
+        average_mark: document.getElementById('averageMark').value,
+        division_name: document.getElementById('divisionName').value,
+        nazim_decision: document.getElementById('nazimDecision').value,
+        nazim_date: document.getElementById('nazimDate').value || null,
+        ihtimam_date: document.getElementById('ihtimamDate').value || null,
+        photo_url: photoUrl,
+        application_status: isAdmin ? 'approved' : 'pending',
+        submitted_by: currentAuthUserId
+      };
 
-      form_no: document.getElementById('formNo').value, student_category: document.getElementById('studentCategory').value,
-
-      admission_fee: document.getElementById('admissionFee').value, oath_applicant_name: document.getElementById('oathApplicantName').value || stName,
-
-      application_date: document.getElementById('applicationDate').value || null, student_name: stName,
-
-      father_name: document.getElementById('fatherName').value, mother_name: document.getElementById('motherName').value || null,
-
-      village: document.getElementById('village').value, post_office: document.getElementById('postOffice').value,
-
-      union_name: document.getElementById('unionName').value, upazila: document.getElementById('upazila').value,
-
-      district: document.getElementById('district').value, dob: document.getElementById('dob').value || null,
-
-      guardian_name: document.getElementById('guardianName').value, guardian_mobile: document.getElementById('guardianMobile').value,
-
-      guardian_address: document.getElementById('guardianAddress').value, guardian_relation: document.getElementById('guardianRelation').value,
-
-      previous_class: document.getElementById('previousClass').value, admission_class: admClass,
-
-      previous_madrasa: document.getElementById('previousMadrasa').value, examiner_name: document.getElementById('examinerName').value,
-
-      obtained_marks: document.getElementById('obtainedMarks').value, examiner_sig_date: document.getElementById('examinerSigDate').value,
-
-      annual_result: document.getElementById('annualResult').value, total_mark: document.getElementById('totalMark').value,
-
-      average_mark: document.getElementById('averageMark').value, division_name: document.getElementById('divisionName').value,
-
-      nazim_decision: document.getElementById('nazimDecision').value, nazim_date: document.getElementById('nazimDate').value || null,
-
-      ihtimam_date: document.getElementById('ihtimamDate').value || null, photo_url: photoUrl,
-
-      application_status: isAdmin ? 'approved' : 'pending', submitted_by: currentAuthUserId
-
-    }]).select();
-
-    btn.disabled = false; btn.textContent = isAdmin ? 'ভর্তি তথ্য সংরক্ষণ করুন' : 'ভর্তি আবেদন জমা দিন';
-
-    if (error) { alert('ভর্তি সংরক্ষণ ত্রুটি: ' + error.message); }
-
-    else {
+      const { data, error } = await sb.from('students').insert([payload]).select();
+      if (error) throw error;
+      if (!Array.isArray(data) || !data[0]) throw new Error('ডাটাবেজে রেকর্ড তৈরি হয়েছে কি না নিশ্চিত হওয়া যায়নি।');
 
       if (!isAdmin) {
-
-        await createAppNotification({
-
-          recipientRole: 'admin', title: 'নতুন ভর্তি আবেদন জমা হয়েছে',
-
-          message: `শিক্ষার্থী "${stName}" (${admClass}) ভর্তির জন্য আবেদন করেছেন।`,
-
-          type: 'admission_request', targetTab: 'applicationsTab'
-
-        });
-
+        try {
+          await createAppNotification({
+            recipientRole: 'admin',
+            title: 'নতুন ভর্তি আবেদন জমা হয়েছে',
+            message: `শিক্ষার্থী "${stName}" (${admClass}) ভর্তির জন্য আবেদন করেছেন।`,
+            type: 'admission_request',
+            targetTab: 'applicationsTab'
+          });
+        } catch (notificationError) {
+          console.warn('Admission saved but notification failed:', notificationError);
+        }
       }
 
       alert('সফলভাবে সংরক্ষিত হয়েছে!');
-
       e.target.reset();
-
       resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'studentPhotoCropBtn');
-
       initClassDropdowns();
-
       await loadStudents();
-
       if (!isAdmin) jumpToTabByName('myApplicationsTab');
-
+    } catch (err) {
+      console.error('Admission submit error:', err);
+      alert('ভর্তি তথ্য সংরক্ষণ করা যায়নি: ' + (err?.message || err) + '\n\nSupabase Storage bucket, Database table ও RLS policy পরীক্ষা করুন।');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = originalLabel;
     }
-
   });
 
   async function loadStudents() {
@@ -8379,63 +8395,53 @@
   }
 
   document.getElementById('staffForm').addEventListener('submit', async (e) => {
-
     e.preventDefault();
-
-    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন স্টাফ তথ্য যুক্ত করতে পারবেন।'); return; }
+    if (!sb) { alert('Supabase সংযোগ পাওয়া যায়নি। কনফিগারেশন পরীক্ষা করুন।'); return; }
+    if (currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন স্টাফ তথ্য যুক্ত করতে পারবেন।'); return; }
+    if (!e.target.checkValidity()) { e.target.reportValidity(); return; }
 
     const btn = document.getElementById('staffSubmitBtn');
+    const originalLabel = 'স্টাফ তথ্য সংরক্ষণ করুন';
+    btn.disabled = true;
+    btn.textContent = 'সংরক্ষণ হচ্ছে...';
+    try {
+      // Upload the confirmed crop only. Staff photo is optional.
+      const photoFile = croppedPhotoFiles['staffPhoto'] || null;
+      const selectedOriginal = document.getElementById('staffPhoto')?.files?.[0] || rawOriginalPhotoFiles['staffPhoto'];
+      if (selectedOriginal && !photoFile) {
+        throw new Error('স্টাফের ছবি নির্বাচন করা হয়েছে, কিন্তু ক্রপ নিশ্চিত করা হয়নি। ছবিটি ক্রপ করে আবার সংরক্ষণ করুন।');
+      }
+      let photoUrl = '';
+      if (photoFile) {
+        photoUrl = await uploadFile(photoFile, 'staff');
+        if (!photoUrl) throw new Error('ক্রপ করা স্টাফের ছবি আপলোড হয়নি। Storage bucket ও policy পরীক্ষা করুন।');
+      }
 
-    btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
-
-    const photoFile = document.getElementById('staffPhoto').files[0];
-
-    const photoUrl = photoFile ? await uploadFile(photoFile, 'staff') : '';
-
-    const payload = {
-
-      staff_name: document.getElementById('staffName').value.trim(),
-
-      designation: document.getElementById('staffDesignation').value.trim(),
-
-      mobile: document.getElementById('staffMobile').value.trim(),
-
-      qualification: document.getElementById('staffQualification').value.trim(),
-
-      address: document.getElementById('staffAddress').value.trim(),
-
-      photo_url: photoUrl
-
-    };
-
-    const { data, error } = await sb.from('staff_members').insert([payload]).select();
-
-    btn.disabled = false; btn.textContent = 'স্টাফ তথ্য সংরক্ষণ করুন';
-
-    if (error) {
-
-      alert('স্টাফ তথ্য সংরক্ষণে ত্রুটি: ' + error.message);
-
-      return;
-
-    }
-
-    if (Array.isArray(data) && data[0]) {
+      const payload = {
+        staff_name: document.getElementById('staffName').value.trim(),
+        designation: document.getElementById('staffDesignation').value.trim(),
+        mobile: document.getElementById('staffMobile').value.trim(),
+        qualification: document.getElementById('staffQualification').value.trim(),
+        address: document.getElementById('staffAddress').value.trim(),
+        photo_url: photoUrl
+      };
+      const { data, error } = await sb.from('staff_members').insert([payload]).select();
+      if (error) throw error;
+      if (!Array.isArray(data) || !data[0]) throw new Error('স্টাফের তথ্য ডাটাবেজে সংরক্ষিত হয়েছে কি না নিশ্চিত হওয়া যায়নি।');
 
       allStaff = [data[0], ...allStaff.filter(x => x.id !== data[0].id)];
-
       renderStaffTable();
-
+      e.target.reset();
+      resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'staffPhotoCropBtn');
+      alert('স্টাফের তথ্য সফলভাবে সংরক্ষিত হয়েছে!');
+      await loadStaff();
+    } catch (err) {
+      console.error('Staff submit error:', err);
+      alert('স্টাফ তথ্য সংরক্ষণে ত্রুটি: ' + (err?.message || err) + '\n\nSupabase-এর staff_members table ও INSERT policy পরীক্ষা করুন।');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = originalLabel;
     }
-
-    e.target.reset();
-
-    resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'staffPhotoCropBtn');
-
-    alert('স্টাফের তথ্য সফলভাবে সংরক্ষিত হয়েছে!');
-
-    await loadStaff();
-
   });
 
   function renderStaffTable() {
