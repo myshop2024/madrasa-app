@@ -2856,6 +2856,14 @@
 
           </div>
 
+          <div class="form-group" style="min-width:170px;">
+
+            <label>শিক্ষাবর্ষ:</label>
+
+            <input id="batchCardAcademicYear" type="text" inputmode="numeric" placeholder="যেমন: ২০২৭" aria-label="ব্যাচ আইডি কার্ডের শিক্ষাবর্ষ">
+
+          </div>
+
           <div class="form-group" style="min-width:190px;">
 
             <label>ব্যাচে শিক্ষার্থী খুঁজুন:</label>
@@ -6512,7 +6520,8 @@
 
   function buildPortraitIdCardHTML(s) {
 
-    const yearLabel = (s.application_date && /^\d{4}/.test(s.application_date)) ? `${toBnNum(s.application_date.slice(0, 4))} খ্রিস্টাব্দ` : `${toBnNum(new Date().getFullYear())} খ্রিস্টাব্দ`;
+    const batchAcademicYear = (document.getElementById('batchCardAcademicYear')?.value || '').trim();
+    const yearLabel = batchAcademicYear || ((s.application_date && /^\d{4}/.test(s.application_date)) ? `${toBnNum(s.application_date.slice(0, 4))} খ্রিস্টাব্দ` : `${toBnNum(new Date().getFullYear())} খ্রিস্টাব্দ`);
 
     const photoSrc = getSafePhotoSrc(s.photo_url);
 
