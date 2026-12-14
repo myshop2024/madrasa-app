@@ -1914,7 +1914,11 @@
 
     .a4-page-sheet {
 
+      box-sizing: border-box;
+
       width: 210mm;
+
+      height: 297mm;
 
       min-height: 297mm;
 
@@ -1924,7 +1928,7 @@
 
       border: 1px solid #cbd5e1;
 
-      padding: 0.6in;
+      padding: 10mm;
 
       display: flex;
 
@@ -1936,7 +1940,9 @@
 
       align-items: flex-start;
 
-      gap: 0.16in;
+      gap: 4mm;
+
+      overflow: hidden;
 
     }
 
@@ -2044,11 +2050,15 @@
 
       .print-target .a4-page-sheet {
 
+        box-sizing: border-box !important;
+
         width: 100% !important;
 
         max-width: 100% !important;
 
-        min-height: auto !important;
+        height: 10.49in !important;
+
+        min-height: 10.49in !important;
 
         margin: 0 !important;
 
@@ -2068,7 +2078,9 @@
 
         align-items: flex-start !important;
 
-        gap: 0.16in !important;
+        gap: 4mm !important;
+
+        overflow: hidden !important;
 
         page-break-after: always !important;
 
@@ -6834,7 +6846,14 @@
   function getBatchIdCardStudents() {
     const cls = document.getElementById('batchCardClassFilter')?.value || 'ALL';
     const query = (document.getElementById('batchCardSearch')?.value || '').trim().toLocaleLowerCase();
-    return allStudents.filter(s => s.application_status !== 'pending' && s.application_status !== 'rejected' && (cls === 'ALL' || s.admission_class === cls) && (!query || String(s.student_name || '').toLocaleLowerCase().includes(query) || String(s.id).includes(query)));
+    const approved = allStudents.filter(s => s.application_status !== 'pending' && s.application_status !== 'rejected');
+
+    // নাম/আইডি দিয়ে খুঁজলে নির্দিষ্ট শিক্ষার্থীর কার্ড দেখাবে; খালি সার্চে নির্বাচিত শ্রেণির সবাই আসবে।
+    let matched = query
+      ? approved.filter(s => String(s.student_name || '').toLocaleLowerCase().includes(query) || String(s.id).toLocaleLowerCase() === query || String(s.id).toLocaleLowerCase().includes(query))
+      : approved.filter(s => cls === 'ALL' || s.admission_class === cls);
+
+    return matched.sort((a, b) => Number(a.id) - Number(b.id));
   }
 
   function renderBatchIdCardPages(students) {
@@ -6842,16 +6861,21 @@
     if (!pages) return;
     let html = '';
     for (let i = 0; i < students.length; i += CARDS_PER_A4_PAGE) {
-      html += `<div class="a4-page-sheet">${students.slice(i, i + CARDS_PER_A4_PAGE).map(st => `<div class="id-card">${buildPortraitIdCardHTML(st)}</div>`).join('')}</div>`;
+      const pageStudents = students.slice(i, i + CARDS_PER_A4_PAGE);
+      html += `<div class="a4-page-sheet">${pageStudents.map(st => `<div class="id-card">${buildPortraitIdCardHTML(st)}</div>`).join('')}</div>`;
     }
     pages.innerHTML = html;
     const cls = document.getElementById('batchCardClassFilter')?.value || 'ALL';
-    document.getElementById('batchIdCardHeading').textContent = `A4 ব্যাচ আইডি কার্ড — ${cls === 'ALL' ? 'সকল শ্রেণি' : cls} — মোট ${students.length} জন`;
+    const query = (document.getElementById('batchCardSearch')?.value || '').trim();
+    const heading = document.getElementById('batchIdCardHeading');
+    if (heading) heading.textContent = query
+      ? `শিক্ষার্থী খোঁজার ফলাফল — ${query} — মোট ${students.length} জন`
+      : `A4 ব্যাচ আইডি কার্ড — ${cls === 'ALL' ? 'সকল শ্রেণি' : cls} — মোট ${students.length} জন`;
   }
 
   function searchBatchIdCards() {
     const students = getBatchIdCardStudents();
-    if (!students.length) { alert('নির্বাচিত শ্রেণি/সার্চ অনুযায়ী কোনো শিক্ষার্থী পাওয়া যায়নি।'); return; }
+    if (!students.length) { alert('এই নাম/আইডি অথবা নির্বাচিত শ্রেণিতে কোনো অনুমোদিত শিক্ষার্থী পাওয়া যায়নি।'); return; }
     renderBatchIdCardPages(students);
     const container = document.getElementById('batchIdCardContainer');
     if (container) container.style.display = 'block';
@@ -6860,7 +6884,7 @@
   async function downloadAllIdCards() {
 
     const approved = getBatchIdCardStudents();
-    if (!approved.length) { alert('কোনো শিক্ষার্থী পাওয়া যায়নি।'); return; }
+    if (!approved.length) { alert('এই নাম/আইডি অথবা নির্বাচিত শ্রেণিতে কোনো অনুমোদিত শিক্ষার্থী পাওয়া যায়নি।'); return; }
     renderBatchIdCardPages(approved);
     const container = document.getElementById('batchIdCardContainer');
     if (container) container.style.display = 'block';
@@ -6896,7 +6920,7 @@
   function printAllIdCardsA4() {
 
     const approved = getBatchIdCardStudents();
-    if (!approved.length) { alert('নির্বাচিত শ্রেণি/সার্চ অনুযায়ী কোনো শিক্ষার্থী পাওয়া যায়নি।'); return; }
+    if (!approved.length) { alert('এই নাম/আইডি অথবা নির্বাচিত শ্রেণিতে কোনো অনুমোদিত শিক্ষার্থী পাওয়া যায়নি।'); return; }
     renderBatchIdCardPages(approved);
     printElement('batchIdCardContainer');
 
