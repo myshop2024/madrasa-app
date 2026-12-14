@@ -1962,6 +1962,8 @@
 
     @media print {
 
+      html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+      body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body * { visibility: hidden; }
 
       .print-target, .print-target * { visibility: visible; }
@@ -6858,9 +6860,7 @@
 
     document.getElementById('batchIdCardPages').innerHTML = `<div class="a4-page-sheet single-card-sheet"><div class="id-card">${buildPortraitIdCardHTML(s)}</div></div>`;
 
-    container.style.display = 'block';
-
-    container.classList.add('print-target'); window.print(); container.classList.remove('print-target');
+    printElement('batchIdCardContainer');
 
   }
 
@@ -6884,9 +6884,7 @@
 
     document.getElementById('batchIdCardPages').innerHTML = html;
 
-    container.style.display = 'block';
-
-    container.classList.add('print-target'); window.print(); container.classList.remove('print-target');
+    printElement('batchIdCardContainer');
 
   }
 
@@ -8437,7 +8435,11 @@
       await loadStaff();
     } catch (err) {
       console.error('Staff submit error:', err);
-      alert('স্টাফ তথ্য সংরক্ষণে ত্রুটি: ' + (err?.message || err) + '\n\nSupabase-এর staff_members table ও INSERT policy পরীক্ষা করুন।');
+      const message = String(err?.message || err);
+      const isMissingTable = /Could not find the table|relation .*staff_members.* does not exist|schema cache/i.test(message);
+      alert('স্টাফ তথ্য সংরক্ষণে ত্রুটি: ' + message + (isMissingTable
+        ? '\n\nসমাধান: Supabase SQL Editor-এ দেওয়া staff_members_setup.sql ফাইলের SQL চালান। এরপর Project Settings > API থেকে schema cache reload করুন অথবা কিছুক্ষণ অপেক্ষা করে অ্যাপ রিফ্রেশ করুন।'
+        : '\n\nSupabase-এর staff_members INSERT policy, Storage permission এবং সংযোগ পরীক্ষা করুন।'));
     } finally {
       btn.disabled = false;
       btn.textContent = originalLabel;
@@ -8520,19 +8522,80 @@
 
   }
 
+  let activePrintCleanup = null;
+
   function printElement(elementId) {
 
     const target = document.getElementById(elementId);
+    if (!target) {
+      alert('প্রিন্ট করার কনটেন্ট পাওয়া যায়নি।');
+      return;
+    }
 
-    if (!target) return;
+    // আগের কোনো প্রিন্ট সেশন থেকে গেলে আগে সেটি পরিষ্কার করুন।
+    if (typeof activePrintCleanup === 'function') activePrintCleanup();
 
-    document.querySelectorAll('.print-target').forEach(el => el.classList.remove('print-target'));
+    const previousTargets = Array.from(document.querySelectorAll('.print-target'));
+    const previousTargetClasses = previousTargets.map(el => [el, el.classList.contains('print-target')]);
+    const changedDisplays = [];
+    const changedHidden = [];
+
+    // প্রিন্টযোগ্য অংশ কোনো বন্ধ ট্যাব/সেকশনের মধ্যে থাকলে সাময়িকভাবে দৃশ্যমান করুন।
+    let node = target;
+    while (node && node !== document.body) {
+      const computed = window.getComputedStyle(node);
+      if (computed.display === 'none') {
+        changedDisplays.push([node, node.style.display]);
+        node.style.display = 'block';
+      }
+      if (node.hidden) {
+        changedHidden.push(node);
+        node.hidden = false;
+      }
+      node = node.parentElement;
+    }
+
+    const previousDisplay = target.style.display;
+    if (window.getComputedStyle(target).display === 'none') target.style.display = 'block';
 
     target.classList.add('print-target');
 
-    window.print();
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      window.removeEventListener('afterprint', cleanup);
+      target.classList.remove('print-target');
+      if (target.style.display !== previousDisplay) target.style.display = previousDisplay;
+      changedDisplays.forEach(([el, value]) => { el.style.display = value; });
+      changedHidden.forEach(el => { el.hidden = true; });
+      previousTargetClasses.forEach(([el, hadClass]) => {
+        if (hadClass) el.classList.add('print-target');
+        else el.classList.remove('print-target');
+      });
+      activePrintCleanup = null;
+    };
 
-    target.classList.remove('print-target');
+    activePrintCleanup = cleanup;
+    window.addEventListener('afterprint', cleanup, { once: true });
+
+    // Fonts/images লোড হওয়ার সামান্য সময় দিয়ে তারপর প্রিন্ট ডায়ালগ খুলুন।
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.resolve(ready).catch(() => {}).then(() => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          try { window.print(); }
+          catch (err) {
+            cleanup();
+            console.error('Print error:', err);
+            alert('প্রিন্ট চালু করা যায়নি: ' + (err?.message || err));
+          }
+        });
+      });
+    });
+
+    // কিছু মোবাইল ব্রাউজারে afterprint event না এলে দীর্ঘ সময় পর পরিষ্কার হবে।
+    setTimeout(() => { if (activePrintCleanup === cleanup) cleanup(); }, 600000);
 
   }
 
