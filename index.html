@@ -19,6 +19,15 @@
       --card: #ffffff;
       --text: #1f2937;
       --border: #d1d5db;
+
+      /* সংযুক্ত নীল ছবির (#1591EA) স্বয়ংক্রিয় আইডি কার্ড ব্যাকগ্রাউন্ড ভ্যারিয়েবল */
+      --id-card-bg: #e0f2fe;
+      --id-card-border: #1591ea;
+      --id-top-dark: #0a5899;
+      --id-top-mid: #127cc9;
+      --id-top-base: #1591ea;
+      --id-bottom-dark: #0d6bb3;
+      --id-bottom-accent: #38bdf8;
     }
 
     * { box-sizing: border-box; font-family: 'Noto Sans Bengali', sans-serif; }
@@ -617,18 +626,71 @@
     .btn-picker:hover { background: var(--primary); color: #fff; }
     .btn-picker.camera-btn { border-color: var(--info); background: #f0f9ff; color: #0369a1; }
     .btn-picker.camera-btn:hover { background: var(--info); color: #fff; }
+    .btn-picker.crop-btn { border-color: var(--warning); background: #fffbeb; color: #b45309; display: none; }
+    .btn-picker.crop-btn:hover { background: var(--warning); color: #fff; }
+
     .photo-preview-row {
       display: flex; align-items: center; gap: 10px; margin-top: 7px;
       background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 6px 8px;
     }
     .photo-preview-thumb {
-      width: 44px; height: 52px; object-fit: cover; border-radius: 4px;
-      border: 1px solid var(--border); background: #e2e8f0; display: none; flex-shrink: 0;
+      width: 46px; height: 46px; object-fit: cover; border-radius: 50%;
+      border: 2px solid var(--primary); background: #e2e8f0; display: none; flex-shrink: 0;
     }
     .photo-status-text { font-size: 0.78rem; color: #0f5132; font-weight: 600; line-height: 1.35; flex: 1; }
     .btn-clear-photo {
       border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;
       border-radius: 4px; padding: 3px 7px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: none;
+    }
+
+    /* ছবি ক্রপ মোডাল স্টাইল */
+    .crop-stage-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 10px auto;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid var(--primary);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .crop-stage-wrap:active { cursor: grabbing; }
+    #cropCanvas {
+      width: 280px;
+      height: 280px;
+      display: block;
+    }
+    .crop-circle-guide {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px dashed rgba(251, 191, 36, 0.95);
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.45);
+      pointer-events: none;
+    }
+    .crop-controls-bar {
+      max-width: 320px;
+      margin: 12px auto 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+    .crop-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .crop-slider-row input[type="range"] {
+      flex: 1;
+      padding: 0;
+      accent-color: var(--primary);
     }
 
     .btn { background: var(--primary); color: #fff; border: none; padding: 9px 18px; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 14px; }
@@ -864,12 +926,13 @@
       margin-top: 4px;
     }
 
+    /* আইডি কার্ড ডিজাইন (সংযুক্ত ছবির ব্যাকগ্রাউন্ড কালারসহ) */
     .id-toolbar { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
     .id-card-wrapper { display: flex; justify-content: center; margin-top: 16px; padding: 14px; background: #eef2f6; border-radius: 10px; }
     .id-card {
       position: relative; width: 2.125in; height: 3.375in; border-radius: 12px; overflow: hidden;
-      background: #d8f0fc; border: 1px solid #7ab2d1; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
-      display: flex; flex-direction: column; justify-content: space-between; color: #0b3b49;
+      background: var(--id-card-bg); border: 1.2px solid var(--id-card-border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      display: flex; flex-direction: column; justify-content: space-between; color: #082f49;
       flex-shrink: 0;
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
@@ -881,21 +944,21 @@
     .id-card-watermark img { width: 100%; height: 100%; object-fit: contain; }
     .id-top-bg {
       position: relative; height: 1.52in;
-      background-color: #066375;
+      background-color: var(--id-top-base);
       background-image:
-        repeating-linear-gradient(60deg, rgba(255,255,255,0.055) 0px, rgba(255,255,255,0.055) 1px, transparent 1px, transparent 10px),
-        repeating-linear-gradient(-60deg, rgba(255,255,255,0.055) 0px, rgba(255,255,255,0.055) 1px, transparent 1px, transparent 10px),
-        linear-gradient(135deg, #044c5b 0%, #077487 58%, #09889c 100%);
+        repeating-linear-gradient(60deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 10px),
+        repeating-linear-gradient(-60deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 10px),
+        linear-gradient(135deg, var(--id-top-dark) 0%, var(--id-top-mid) 52%, var(--id-top-base) 100%);
       padding: 4px 5px 0; text-align: center; color: #ffffff;
     }
     .id-top-diag-overlay {
       position: absolute; inset: 0;
-      background: linear-gradient(162deg, transparent 54%, rgba(3, 56, 68, 0.36) 54.4%);
+      background: linear-gradient(162deg, transparent 54%, rgba(7, 57, 102, 0.34) 54.4%);
       pointer-events: none; z-index: 0;
     }
     .id-wave-cut {
       position: absolute; left: -10%; right: -10%; bottom: -17px; height: 34px;
-      background: #d8f0fc; border-top-left-radius: 56% 18px; border-top-right-radius: 44% 32px; z-index: 1;
+      background: var(--id-card-bg); border-top-left-radius: 56% 18px; border-top-right-radius: 44% 32px; z-index: 1;
     }
     .id-header-stack { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1px; }
     .id-logo-box { width: 15px; height: 15px; border-radius: 50%; background: #ffffff; border: 1.2px solid #f59e0b; overflow: hidden; }
@@ -930,14 +993,14 @@
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       object-fit: cover;
-      object-position: center top;
-      border: 2px solid #08788a;
+      object-position: center center;
+      border: 2px solid var(--id-top-base);
       background: #ffffff;
       display: block;
       flex-shrink: 0;
     }
     .id-body { position: relative; z-index: 3; padding: 7px 9px 1px; text-align: center; flex: 1; display: flex; flex-direction: column; }
-    .id-student-name { margin: 0 0 3px; font-size: 12.2px; font-weight: 700; color: #054a58; }
+    .id-student-name { margin: 0 0 3px; font-size: 12.2px; font-weight: 700; color: var(--id-top-dark); }
     .id-details { text-align: left; font-size: 8.6px; font-weight: 600; line-height: 1.22; color: #0f172a; }
     .id-info-row { display: flex; align-items: baseline; margin-bottom: 0.6px; }
     .id-info-label { width: 50px; flex-shrink: 0; }
@@ -945,10 +1008,10 @@
     .id-info-val { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .id-sig-footer { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; padding: 0 9px 1px; margin-top: auto; }
     .id-muhtamim-sig-img { max-height: 14px; max-width: 56px; object-fit: contain; }
-    .id-muhtamim-sig-line { font-size: 6.4px; font-weight: 700; color: #054a58; border-top: 0.8px solid #054a58; padding-top: 0.5px; }
+    .id-muhtamim-sig-line { font-size: 6.4px; font-weight: 700; color: var(--id-top-dark); border-top: 0.8px solid var(--id-top-dark); padding-top: 0.5px; }
     .id-bottom-area { position: relative; z-index: 3; height: 13px; }
-    .id-bottom-bar { position: relative; height: 11px; background: linear-gradient(90deg, #065a69 0%, #0b8396 100%); border-top-left-radius: 14px; margin-left: 36px; margin-top: 2px; }
-    .id-bottom-left-accent { position: absolute; left: -36px; bottom: 0; width: 28px; height: 11px; background: #14bce0; border-top-right-radius: 12px; }
+    .id-bottom-bar { position: relative; height: 11px; background: linear-gradient(90deg, var(--id-bottom-dark) 0%, var(--id-top-base) 100%); border-top-left-radius: 14px; margin-left: 36px; margin-top: 2px; }
+    .id-bottom-left-accent { position: absolute; left: -36px; bottom: 0; width: 28px; height: 11px; background: var(--id-bottom-accent); border-top-right-radius: 12px; }
     .id-leaf-cluster { position: absolute; right: 4px; bottom: 1px; font-size: 12.5px; line-height: 1; }
 
     #batchIdCardContainer { display: none; margin-top: 20px; }
@@ -1270,16 +1333,17 @@
           <div class="form-section-title">ফরমের প্রাথমিক ও অঙ্গীকার অংশ</div>
           <div class="form-grid">
             <div class="form-group">
-              <label>শিক্ষার্থীর ছবি (১কপি ছবি, সর্বোচ্চ ৩০০ KB) *</label>
-              <input type="file" id="studentPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn')">
+              <label>শিক্ষার্থীর ছবি (১কপি ছবি, সর্বোচ্চ ৩০০ KB — ক্রপসহ) *</label>
+              <input type="file" id="studentPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn', 'studentPhotoCropBtn')">
               <div class="photo-picker-group">
-                <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn')">📷 ক্যামেরা দিয়ে তুলুন</button>
+                <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn', 'studentPhotoCropBtn')">📷 ক্যামেরা দিয়ে তুলুন</button>
                 <button type="button" class="btn-picker" onclick="triggerGalleryInput('studentPhoto')">🖼️ গ্যালারি থেকে নিন</button>
+                <button type="button" id="studentPhotoCropBtn" class="btn-picker crop-btn" onclick="reopenCropModal('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn', 'studentPhotoCropBtn')">✂️ আবার ক্রপ করুন</button>
               </div>
               <div class="photo-preview-row">
                 <img id="studentPhotoPreview" class="photo-preview-thumb" src="" alt="ছবির প্রিভিউ">
                 <div id="studentPhotoStatus" class="photo-status-text">কোনো ছবি নির্বাচন করা হয়নি</div>
-                <button type="button" id="studentPhotoClearBtn" class="btn-clear-photo" onclick="resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn')">বাদ দিন</button>
+                <button type="button" id="studentPhotoClearBtn" class="btn-clear-photo" onclick="resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'studentPhotoCropBtn')">বাদ দিন</button>
               </div>
             </div>
             <div class="form-group"><label>ফরম নং</label><input type="text" id="formNo" placeholder="যেমন: ১০১"></div>
@@ -1611,7 +1675,6 @@
         </div>
       </section>
 
-      <!-- ৯. প্রশ্ন তৈরি করুন (আপডেটেড অংশ) -->
       <section id="questionTab" class="section">
         <h2>প্রশ্ন তৈরি করুন</h2>
         <form id="questionForm" class="admin-only">
@@ -1710,16 +1773,17 @@
         <form id="staffForm">
           <div class="form-grid">
             <div class="form-group">
-              <label>ছবি (সর্বোচ্চ ৩০০ KB)</label>
-              <input type="file" id="staffPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn')">
+              <label>ছবি (সর্বোচ্চ ৩০০ KB — ক্রপসহ)</label>
+              <input type="file" id="staffPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn', 'staffPhotoCropBtn')">
               <div class="photo-picker-group">
-                <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn')">📷 ক্যামেরা দিয়ে তুলুন</button>
+                <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn', 'staffPhotoCropBtn')">📷 ক্যামেরা দিয়ে তুলুন</button>
                 <button type="button" class="btn-picker" onclick="triggerGalleryInput('staffPhoto')">🖼️ গ্যালারি থেকে নিন</button>
+                <button type="button" id="staffPhotoCropBtn" class="btn-picker crop-btn" onclick="reopenCropModal('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn', 'staffPhotoCropBtn')">✂️ আবার ক্রপ করুন</button>
               </div>
               <div class="photo-preview-row">
                 <img id="staffPhotoPreview" class="photo-preview-thumb" src="" alt="ছবির প্রিভিউ">
                 <div id="staffPhotoStatus" class="photo-status-text">কোনো ছবি নির্বাচন করা হয়নি</div>
-                <button type="button" id="staffPhotoClearBtn" class="btn-clear-photo" onclick="resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn')">বাদ দিন</button>
+                <button type="button" id="staffPhotoClearBtn" class="btn-clear-photo" onclick="resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'staffPhotoCropBtn')">বাদ দিন</button>
               </div>
             </div>
             <div class="form-group"><label>শিক্ষক/স্টাফের নাম *</label><input type="text" id="staffName" required></div>
@@ -1760,6 +1824,11 @@
             <div class="form-group"><label>মুহতামিম/পরিচালকের মোবাইল নাম্বার</label><input type="tel" id="setMuhtamimMobile"></div>
             <div class="form-group"><label>মাদ্রাসার লোগো আপলোড</label><input type="file" id="setLogoFile" accept="image/*"></div>
             <div class="form-group"><label>মুহতামিম/পরিচালকের স্বাক্ষর আপলোড</label><input type="file" id="setSigFile" accept="image/*"></div>
+            <div class="form-group">
+              <label>আইডি কার্ড ব্যাকগ্রাউন্ড কালার ছবি (ঐচ্ছিক)</label>
+              <input type="file" id="setIdBgColorFile" accept="image/*" onchange="handleIdBgColorImageUpload(this)">
+              <small id="idBgColorAppliedNote" style="color:#0369a1; font-weight:600; margin-top:4px;">বর্তমান কার্ড ব্যাকগ্রাউন্ড: সংযুক্ত নীল রঙ (#1591EA)</small>
+            </div>
           </div>
           <button type="submit" class="btn" id="settingsSubmitBtn">তথ্য সংরক্ষণ করুন</button>
         </form>
@@ -1834,6 +1903,33 @@
   </div>
 </div>
 
+<!-- ছবি ক্রপ মোডাল -->
+<div id="cropModal" class="modal-overlay">
+  <div class="modal-box camera-modal-box" style="max-width:440px;">
+    <div class="modal-header">
+      <h3 style="margin:0;">✂️ ছবি ক্রপ করুন (আইডি কার্ডের জন্য)</h3>
+      <button type="button" class="close-btn" onclick="closeCropModal()">&times;</button>
+    </div>
+    <p style="font-size:0.82rem; color:#4b5563; margin:0 0 8px;">ছবিটি মাউস বা আঙুল দিয়ে সরিয়ে এবং জুম করে বৃত্তের ভেতর মুখমণ্ডল ঠিক করুন</p>
+    <div class="crop-stage-wrap" id="cropStageWrap">
+      <canvas id="cropCanvas" width="280" height="280"></canvas>
+      <div class="crop-circle-guide"></div>
+    </div>
+    <div class="crop-controls-bar">
+      <div class="crop-slider-row">
+        <span>🔍 জুম:</span>
+        <input type="range" id="cropZoomSlider" min="1" max="3" step="0.02" value="1" oninput="updateCropZoom(this.value)">
+        <span id="cropZoomValue">১০০%</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
+      <button type="button" class="btn" style="margin-top:0;" onclick="applyPhotoCrop()">✓ ক্রপ সম্পন্ন করুন</button>
+      <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="resetCropPosition()">রিসেট</button>
+      <button type="button" class="btn btn-danger" style="margin-top:0;" onclick="closeCropModal()">বাতিল</button>
+    </div>
+  </div>
+</div>
+
 <div id="editModal" class="modal-overlay">
   <div class="modal-box">
     <div class="modal-header">
@@ -1845,16 +1941,17 @@
       <input type="hidden" id="editExistingPhotoUrl">
       <div class="form-grid">
         <div class="form-group">
-          <label>নতুন ছবি (সর্বোচ্চ ৩০০ KB)</label>
-          <input type="file" id="editStudentPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'editPhotoClearBtn')">
+          <label>নতুন ছবি (সর্বোচ্চ ৩০০ KB — ক্রপসহ)</label>
+          <input type="file" id="editStudentPhoto" accept="image/*" style="display:none;" onchange="handlePhotoInputChange('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'editPhotoClearBtn', 'editPhotoCropBtn')">
           <div class="photo-picker-group">
-            <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'editPhotoClearBtn')">📷 ক্যামেরা দিয়ে তুলুন</button>
+            <button type="button" class="btn-picker camera-btn" onclick="openCameraModal('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'editPhotoClearBtn', 'editPhotoCropBtn')">📷 ক্যামেরা দিয়ে তুলুন</button>
             <button type="button" class="btn-picker" onclick="triggerGalleryInput('editStudentPhoto')">🖼️ গ্যালারি থেকে নিন</button>
+            <button type="button" id="editPhotoCropBtn" class="btn-picker crop-btn" onclick="reopenCropModal('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'editPhotoClearBtn', 'editPhotoCropBtn')">✂️ আবার ক্রপ করুন</button>
           </div>
           <div class="photo-preview-row">
             <img id="editPhotoPreview" class="photo-preview-thumb" src="" alt="ছবির প্রিভিউ">
             <div id="editPhotoStatus" class="photo-status-text">নতুন ছবি নির্বাচন করা হয়নি</div>
-            <button type="button" id="editPhotoClearBtn" class="btn-clear-photo" onclick="resetPhotoPickerUI('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'editPhotoClearBtn', 'নতুন ছবি বাদ দেওয়া হয়েছে')">বাদ দিন</button>
+            <button type="button" id="editPhotoClearBtn" class="btn-clear-photo" onclick="resetPhotoPickerUI('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'editPhotoClearBtn', 'নতুন ছবি বাদ দেওয়া হয়েছে', 'editPhotoCropBtn')">বাদ দিন</button>
           </div>
         </div>
         <div class="form-group"><label>ফরম নং</label><input type="text" id="editFormNo"></div>
@@ -1901,6 +1998,8 @@
 
   const LOGO_CACHE_KEY = 'madrasa_cached_logo_url_v1';
   const QUESTIONS_LOCAL_KEY = 'madrasa_question_papers_v2';
+  const ID_BG_COLOR_CACHE_KEY = 'madrasa_id_card_bg_hex_v1';
+  const DEFAULT_ATTACHED_BLUE_HEX = '#1591ea';
   const MAX_PHOTO_BYTES = 300 * 1024;
   const CARDS_PER_A4_PAGE = 9;
   const CLASSES = ['নূরানী', 'নাযেরা', 'হিফজুল কুরআন', 'ইবতেদায়ী ১ম', 'ইবতেদায়ী ২য়', 'ইবতেদায়ী ৩য়', 'ইবতেদায়ী ৪র্থ', 'ইবতেদায়ী ৫ম', 'মিযান', 'নাহবেমীর', 'হেদায়াতুন্নাহু', 'কাফিয়া', 'শরহে বেকায়া'];
@@ -1914,6 +2013,10 @@
 
   const cachedLogoUrl = (() => {
     try { return localStorage.getItem(LOGO_CACHE_KEY) || ''; } catch (_e) { return ''; }
+  })();
+
+  let currentIdCardBaseHex = (() => {
+    try { return localStorage.getItem(ID_BG_COLOR_CACHE_KEY) || DEFAULT_ATTACHED_BLUE_HEX; } catch (_e) { return DEFAULT_ATTACHED_BLUE_HEX; }
   })();
 
   let institutionData = {
@@ -1930,13 +2033,130 @@
   let allStudents = [], allFees = [], allRoutines = [], allResults = [], allNotices = [], allQuestions = [], allStaff = [], allUsersList = [], appNotifications = [];
   let currentAuthUserId = null, appInitialized = false, signingUpInProgress = false, notifChannel = null;
   let currentAuthMode = 'admin_login', currentUserRole = 'user';
-  let cameraStream = null, activeCameraInputId = null, activeCameraStatusId = null, activeCameraPreviewId = null, activeCameraClearBtnId = null;
+  let cameraStream = null, activeCameraInputId = null, activeCameraStatusId = null, activeCameraPreviewId = null, activeCameraClearBtnId = null, activeCameraCropBtnId = null;
   let currentActiveQuestionPaper = null;
+
+  /* ক্রপ স্টেট */
+  const rawOriginalPhotoFiles = {};
+  let cropState = {
+    inputId: null,
+    statusId: null,
+    previewId: null,
+    clearBtnId: null,
+    cropBtnId: null,
+    img: null,
+    fileName: 'cropped_photo.jpg',
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    dragging: false,
+    startX: 0,
+    startY: 0
+  };
 
   let questionDraftSides = {
     side1: { label: 'প্রথম সাইড', subject: '', questions: [] },
     side2: { label: 'দ্বিতীয় সাইড', subject: '', questions: [] }
   };
+
+  /* =========================================================
+     সংযুক্ত ছবির রঙ থেকে স্বয়ংক্রিয় আইডি কার্ড ব্যাকগ্রাউন্ড ক্যালকুলেশন
+     ========================================================= */
+  function hexToRgb(hex) {
+    const clean = String(hex || '').replace('#', '').trim();
+    if (clean.length !== 6) return { r: 21, g: 145, b: 234 };
+    return {
+      r: parseInt(clean.slice(0, 2), 16),
+      g: parseInt(clean.slice(2, 4), 16),
+      b: parseInt(clean.slice(4, 6), 16)
+    };
+  }
+
+  function mixRgb(rgb1, rgb2, weight) {
+    const w = Math.max(0, Math.min(1, weight));
+    const r = Math.round(rgb1.r * (1 - w) + rgb2.r * w);
+    const g = Math.round(rgb1.g * (1 - w) + rgb2.g * w);
+    const b = Math.round(rgb1.b * (1 - w) + rgb2.b * w);
+    return `#${[r, g, b].map(x => x.toString(16).padStart(2, '0')).join('')}`;
+  }
+
+  function applyIdCardThemeColor(hexColor, saveCache = true) {
+    const baseRgb = hexToRgb(hexColor);
+    const white = { r: 255, g: 255, b: 255 };
+    const black = { r: 6, g: 22, b: 42 };
+
+    const palette = {
+      cardBg: mixRgb(baseRgb, white, 0.84),
+      cardBorder: hexColor,
+      topDark: mixRgb(baseRgb, black, 0.46),
+      topMid: mixRgb(baseRgb, black, 0.2),
+      topBase: hexColor,
+      bottomDark: mixRgb(baseRgb, black, 0.34),
+      bottomAccent: mixRgb(baseRgb, white, 0.28)
+    };
+
+    currentIdCardBaseHex = hexColor;
+    const root = document.documentElement;
+    root.style.setProperty('--id-card-bg', palette.cardBg);
+    root.style.setProperty('--id-card-border', palette.cardBorder);
+    root.style.setProperty('--id-top-dark', palette.topDark);
+    root.style.setProperty('--id-top-mid', palette.topMid);
+    root.style.setProperty('--id-top-base', palette.topBase);
+    root.style.setProperty('--id-bottom-dark', palette.bottomDark);
+    root.style.setProperty('--id-bottom-accent', palette.bottomAccent);
+
+    if (saveCache) {
+      try { localStorage.setItem(ID_BG_COLOR_CACHE_KEY, hexColor); } catch (_e) {}
+    }
+    const noteEl = document.getElementById('idBgColorAppliedNote');
+    if (noteEl) {
+      noteEl.textContent = `বর্তমান কার্ড ব্যাকগ্রাউন্ড রঙ: ${hexColor.toUpperCase()}`;
+    }
+    generateIdCard();
+    return palette;
+  }
+
+  async function extractDominantHexFromFile(file) {
+    const dataUrl = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+    const img = await new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = rej;
+      im.src = dataUrl;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 32;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, 32, 32);
+    const data = ctx.getImageData(0, 0, 32, 32).data;
+    let rSum = 0, gSum = 0, bSum = 0, count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      rSum += data[i];
+      gSum += data[i + 1];
+      bSum += data[i + 2];
+      count++;
+    }
+    if (!count) return DEFAULT_ATTACHED_BLUE_HEX;
+    const r = Math.round(rSum / count);
+    const g = Math.round(gSum / count);
+    const b = Math.round(bSum / count);
+    return `#${[r, g, b].map(x => x.toString(16).padStart(2, '0')).join('')}`;
+  }
+
+  async function handleIdBgColorImageUpload(inputEl) {
+    const file = inputEl?.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const extractedHex = await extractDominantHexFromFile(file);
+    applyIdCardThemeColor(extractedHex, true);
+    alert(`সংযুক্ত ছবি থেকে স্বয়ংক্রিয়ভাবে ব্যাকগ্রাউন্ড রঙ (${extractedHex.toUpperCase()}) নির্ধারণ করে আইডি কার্ডে প্রয়োগ করা হয়েছে!`);
+  }
 
   function toBnNum(num) {
     const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -2303,39 +2523,224 @@
     if (submitBtn) submitBtn.textContent = isAdmin ? 'ভর্তি তথ্য সংরক্ষণ করুন' : 'ভর্তি আবেদন জমা দিন';
   }
 
-  function resetPhotoPickerUI(inputId, statusId, previewId, clearBtnId, defaultText = 'কোনো ছবি নির্বাচন করা হয়নি') {
+  /* =========================================================
+     ছবি নির্বাচন, ক্যামেরা এবং ১:১ ক্রপ ফাংশনসমূহ
+     ========================================================= */
+  function resetPhotoPickerUI(inputId, statusId, previewId, clearBtnId, defaultText = 'কোনো ছবি নির্বাচন করা হয়নি', cropBtnId = null) {
     const input = document.getElementById(inputId), statusEl = document.getElementById(statusId), previewEl = document.getElementById(previewId), clearBtn = document.getElementById(clearBtnId);
+    const cropBtn = cropBtnId ? document.getElementById(cropBtnId) : null;
     if (input) input.value = '';
+    delete rawOriginalPhotoFiles[inputId];
     if (statusEl) statusEl.textContent = defaultText;
     if (previewEl) { previewEl.src = ''; previewEl.style.display = 'none'; }
     if (clearBtn) clearBtn.style.display = 'none';
+    if (cropBtn) cropBtn.style.display = 'none';
   }
 
-  function showPhotoPreview(previewId, fileOrUrl, clearBtnId) {
+  function showPhotoPreview(previewId, fileOrUrl, clearBtnId, cropBtnId = null) {
     const previewEl = document.getElementById(previewId), clearBtn = document.getElementById(clearBtnId);
+    const cropBtn = cropBtnId ? document.getElementById(cropBtnId) : null;
     if (!previewEl) return;
-    if (!fileOrUrl) { previewEl.src = ''; previewEl.style.display = 'none'; if (clearBtn) clearBtn.style.display = 'none'; return; }
-    if (typeof fileOrUrl === 'string') { previewEl.src = fileOrUrl; previewEl.style.display = 'block'; if (clearBtn) clearBtn.style.display = 'none'; return; }
+    if (!fileOrUrl) {
+      previewEl.src = '';
+      previewEl.style.display = 'none';
+      if (clearBtn) clearBtn.style.display = 'none';
+      if (cropBtn) cropBtn.style.display = 'none';
+      return;
+    }
+    if (typeof fileOrUrl === 'string') {
+      previewEl.src = fileOrUrl;
+      previewEl.style.display = 'block';
+      if (clearBtn) clearBtn.style.display = 'none';
+      if (cropBtn) cropBtn.style.display = 'none';
+      return;
+    }
     const reader = new FileReader();
-    reader.onload = () => { previewEl.src = reader.result; previewEl.style.display = 'block'; if (clearBtn) clearBtn.style.display = 'inline-block'; };
+    reader.onload = () => {
+      previewEl.src = reader.result;
+      previewEl.style.display = 'block';
+      if (clearBtn) clearBtn.style.display = 'inline-block';
+      if (cropBtn) cropBtn.style.display = 'inline-block';
+    };
     reader.readAsDataURL(fileOrUrl);
   }
 
   function triggerGalleryInput(inputId) { document.getElementById(inputId)?.click(); }
 
-  async function handlePhotoInputChange(inputId, statusId, previewId, clearBtnId) {
+  async function handlePhotoInputChange(inputId, statusId, previewId, clearBtnId, cropBtnId = null) {
     const file = document.getElementById(inputId)?.files?.[0];
-    const statusEl = document.getElementById(statusId);
-    if (!file) { resetPhotoPickerUI(inputId, statusId, previewId, clearBtnId); return; }
-    if (statusEl) statusEl.textContent = `ছবি প্রস্তুত হচ্ছে (${formatKB(file.size)})...`;
-    const compressed = await compressImageToMaxSize(file, MAX_PHOTO_BYTES);
-    if (typeof DataTransfer !== 'undefined') {
+    if (!file) { resetPhotoPickerUI(inputId, statusId, previewId, clearBtnId, 'কোনো ছবি নির্বাচন করা হয়নি', cropBtnId); return; }
+    rawOriginalPhotoFiles[inputId] = file;
+    await openCropModalWithFile(file, inputId, statusId, previewId, clearBtnId, cropBtnId);
+  }
+
+  async function reopenCropModal(inputId, statusId, previewId, clearBtnId, cropBtnId) {
+    const sourceFile = rawOriginalPhotoFiles[inputId] || document.getElementById(inputId)?.files?.[0];
+    if (!sourceFile) { alert('প্রথমে একটি ছবি নির্বাচন করুন বা তুলুন।'); return; }
+    await openCropModalWithFile(sourceFile, inputId, statusId, previewId, clearBtnId, cropBtnId);
+  }
+
+  async function openCropModalWithFile(file, inputId, statusId, previewId, clearBtnId, cropBtnId) {
+    const dataUrl = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+    const img = await new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = rej;
+      im.src = dataUrl;
+    });
+
+    cropState = {
+      inputId,
+      statusId,
+      previewId,
+      clearBtnId,
+      cropBtnId,
+      img,
+      fileName: file.name || `cropped_${Date.now()}.jpg`,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0
+    };
+
+    const slider = document.getElementById('cropZoomSlider');
+    const zoomLabel = document.getElementById('cropZoomValue');
+    if (slider) slider.value = '1';
+    if (zoomLabel) zoomLabel.textContent = '১০০%';
+
+    document.getElementById('cropModal').classList.add('open');
+    drawCropCanvas();
+  }
+
+  function drawCropCanvas() {
+    const canvas = document.getElementById('cropCanvas');
+    if (!canvas || !cropState.img) return;
+    const ctx = canvas.getContext('2d');
+    const size = canvas.width;
+    ctx.clearRect(0, 0, size, size);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, size, size);
+
+    const img = cropState.img;
+    const baseScale = Math.max(size / img.width, size / img.height);
+    const totalScale = baseScale * cropState.zoom;
+    const drawW = img.width * totalScale;
+    const drawH = img.height * totalScale;
+
+    const maxPanX = Math.max(0, (drawW - size) / 2);
+    const maxPanY = Math.max(0, (drawH - size) / 2);
+    cropState.offsetX = Math.max(-maxPanX, Math.min(maxPanX, cropState.offsetX));
+    cropState.offsetY = Math.max(-maxPanY, Math.min(maxPanY, cropState.offsetY));
+
+    const dx = (size - drawW) / 2 + cropState.offsetX;
+    const dy = (size - drawH) / 2 + cropState.offsetY;
+    ctx.drawImage(img, dx, dy, drawW, drawH);
+  }
+
+  function updateCropZoom(val) {
+    cropState.zoom = Number(val) || 1;
+    const zoomLabel = document.getElementById('cropZoomValue');
+    if (zoomLabel) zoomLabel.textContent = `${toBnNum(Math.round(cropState.zoom * 100))}%`;
+    drawCropCanvas();
+  }
+
+  function resetCropPosition() {
+    cropState.zoom = 1;
+    cropState.offsetX = 0;
+    cropState.offsetY = 0;
+    const slider = document.getElementById('cropZoomSlider');
+    const zoomLabel = document.getElementById('cropZoomValue');
+    if (slider) slider.value = '1';
+    if (zoomLabel) zoomLabel.textContent = '১০০%';
+    drawCropCanvas();
+  }
+
+  function closeCropModal() {
+    document.getElementById('cropModal').classList.remove('open');
+  }
+
+  async function applyPhotoCrop() {
+    if (!cropState.img || !cropState.inputId) { closeCropModal(); return; }
+    const outCanvas = document.createElement('canvas');
+    const outSize = 420;
+    outCanvas.width = outSize;
+    outCanvas.height = outSize;
+    const ctx = outCanvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, outSize, outSize);
+
+    const stageSize = 280;
+    const ratioFactor = outSize / stageSize;
+    const img = cropState.img;
+    const baseScale = Math.max(stageSize / img.width, stageSize / img.height);
+    const totalScale = baseScale * cropState.zoom * ratioFactor;
+    const drawW = img.width * totalScale;
+    const drawH = img.height * totalScale;
+    const dx = (outSize - drawW) / 2 + cropState.offsetX * ratioFactor;
+    const dy = (outSize - drawH) / 2 + cropState.offsetY * ratioFactor;
+    ctx.drawImage(img, dx, dy, drawW, drawH);
+
+    const rawBlob = await new Promise(r => outCanvas.toBlob(r, 'image/jpeg', 0.92));
+    const cleanName = cropState.fileName.replace(/\.[^.]+$/, '') + '_cropped.jpg';
+    const croppedFile = await compressImageToMaxSize(new File([rawBlob], cleanName, { type: 'image/jpeg' }), MAX_PHOTO_BYTES);
+
+    const targetInput = document.getElementById(cropState.inputId);
+    if (targetInput && typeof DataTransfer !== 'undefined') {
       const dt = new DataTransfer();
-      dt.items.add(compressed);
-      document.getElementById(inputId).files = dt.files;
+      dt.items.add(croppedFile);
+      targetInput.files = dt.files;
     }
-    showPhotoPreview(previewId, compressed, clearBtnId);
-    if (statusEl) statusEl.textContent = `✓ প্রস্তুত: ${file.name} (${formatKB(compressed.size)})`;
+
+    showPhotoPreview(cropState.previewId, croppedFile, cropState.clearBtnId, cropState.cropBtnId);
+    const statusEl = document.getElementById(cropState.statusId);
+    if (statusEl) {
+      statusEl.textContent = `✓ ক্রপ ও প্রস্তুত সম্পন্ন (${formatKB(croppedFile.size)})`;
+    }
+    closeCropModal();
+  }
+
+  function initCropStageEvents() {
+    const stage = document.getElementById('cropStageWrap');
+    if (!stage) return;
+
+    const getClientPoint = (ev) => {
+      if (ev.touches && ev.touches[0]) return { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+      return { x: ev.clientX, y: ev.clientY };
+    };
+
+    const startDrag = (ev) => {
+      if (!cropState.img) return;
+      const pt = getClientPoint(ev);
+      cropState.dragging = true;
+      cropState.startX = pt.x - cropState.offsetX;
+      cropState.startY = pt.y - cropState.offsetY;
+    };
+
+    const moveDrag = (ev) => {
+      if (!cropState.dragging) return;
+      ev.preventDefault();
+      const pt = getClientPoint(ev);
+      cropState.offsetX = pt.x - cropState.startX;
+      cropState.offsetY = pt.y - cropState.startY;
+      drawCropCanvas();
+    };
+
+    const endDrag = () => { cropState.dragging = false; };
+
+    stage.addEventListener('mousedown', startDrag);
+    window.addEventListener('mousemove', moveDrag);
+    window.addEventListener('mouseup', endDrag);
+
+    stage.addEventListener('touchstart', startDrag, { passive: true });
+    stage.addEventListener('touchmove', moveDrag, { passive: false });
+    stage.addEventListener('touchend', endDrag);
   }
 
   async function compressImageToMaxSize(file, maxBytes = MAX_PHOTO_BYTES) {
@@ -2356,8 +2761,8 @@
     return blob ? new File([blob], (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
   }
 
-  async function openCameraModal(inputId, statusId, previewId, clearBtnId) {
-    activeCameraInputId = inputId; activeCameraStatusId = statusId; activeCameraPreviewId = previewId; activeCameraClearBtnId = clearBtnId;
+  async function openCameraModal(inputId, statusId, previewId, clearBtnId, cropBtnId = null) {
+    activeCameraInputId = inputId; activeCameraStatusId = statusId; activeCameraPreviewId = previewId; activeCameraClearBtnId = clearBtnId; activeCameraCropBtnId = cropBtnId;
     try {
       stopCameraStream();
       cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
@@ -2377,13 +2782,18 @@
     if (!video.videoWidth) return;
     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0);
-    const rawBlob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
-    const compressed = await compressImageToMaxSize(new File([rawBlob], `camera_${Date.now()}.jpg`, { type: 'image/jpeg' }), MAX_PHOTO_BYTES);
-    const targetInput = document.getElementById(activeCameraInputId);
-    if (targetInput && typeof DataTransfer !== 'undefined') { const dt = new DataTransfer(); dt.items.add(compressed); targetInput.files = dt.files; }
-    showPhotoPreview(activeCameraPreviewId, compressed, activeCameraClearBtnId);
-    document.getElementById(activeCameraStatusId).textContent = `✓ ক্যামেরা থেকে তোলা হয়েছে (${formatKB(compressed.size)})`;
+    const rawBlob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92));
+    const capturedFile = new File([rawBlob], `camera_${Date.now()}.jpg`, { type: 'image/jpeg' });
+    rawOriginalPhotoFiles[activeCameraInputId] = capturedFile;
+
+    const savedInputId = activeCameraInputId;
+    const savedStatusId = activeCameraStatusId;
+    const savedPreviewId = activeCameraPreviewId;
+    const savedClearBtnId = activeCameraClearBtnId;
+    const savedCropBtnId = activeCameraCropBtnId;
+
     closeCameraModal();
+    await openCropModalWithFile(capturedFile, savedInputId, savedStatusId, savedPreviewId, savedClearBtnId, savedCropBtnId);
   }
 
   function applyLogoWatermark(logoUrl) {
@@ -2757,7 +3167,7 @@
       }
       alert('সফলভাবে সংরক্ষিত হয়েছে!');
       e.target.reset();
-      resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn');
+      resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'studentPhotoCropBtn');
       initClassDropdowns();
       await loadStudents();
       if (!isAdmin) jumpToTabByName('myApplicationsTab');
@@ -2914,7 +3324,7 @@
     document.getElementById('editModalIdLabel').textContent = s.id;
     document.getElementById('editStudentId').value = s.id;
     document.getElementById('editExistingPhotoUrl').value = s.photo_url || '';
-    resetPhotoPickerUI('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'editPhotoClearBtn', 'নতুন ছবি নির্বাচন করা হয়নি');
+    resetPhotoPickerUI('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'editPhotoClearBtn', 'নতুন ছবি নির্বাচন করা হয়নি', 'editPhotoCropBtn');
     if (s.photo_url) showPhotoPreview('editPhotoPreview', s.photo_url, 'editPhotoClearBtn');
     ['FormNo','StudentCategory','AdmissionFee','StudentName','FatherName','MotherName','Village','PostOffice','UnionName','Upazila','District','Dob','GuardianName','GuardianMobile','GuardianAddress','GuardianRelation','PreviousClass','AdmissionClass','PreviousMadrasa','ExaminerName','ObtainedMarks','ExaminerSigDate','AnnualResult','TotalMark','AverageMark','DivisionName','NazimDecision'].forEach(k => {
       const el = document.getElementById('edit' + k);
@@ -3184,11 +3594,12 @@
       await document.fonts.ready;
     }
     await waitForImagesInElement(targetEl);
+    const activeCardBg = getComputedStyle(document.documentElement).getPropertyValue('--id-card-bg').trim() || '#e0f2fe';
     const canvas = await html2canvas(targetEl, {
       scale: 3,
       useCORS: true,
       allowTaint: true,
-      backgroundColor: '#d8f0fc',
+      backgroundColor: activeCardBg,
       onclone: (clonedDoc) => {
         clonedDoc.querySelectorAll('.id-photo').forEach(el => {
           el.style.width = '63px';
@@ -3200,7 +3611,7 @@
           el.style.aspectRatio = '1 / 1';
           el.style.borderRadius = '50%';
           el.style.objectFit = 'cover';
-          el.style.objectPosition = 'center top';
+          el.style.objectPosition = 'center center';
         });
         clonedDoc.querySelectorAll('.id-name-ar').forEach(el => {
           el.style.fontFamily = "'Amiri', 'Aref Ruqaa', serif";
@@ -3602,7 +4013,7 @@
   }
 
   /* =========================================================
-     ৯. প্রশ্ন তৈরি করুন — নতুন সিস্টেম ফাংশনসমূহ
+     ৯. প্রশ্ন তৈরি করুন — ফাংশনসমূহ
      ========================================================= */
   function saveLocalQuestions() {
     try { localStorage.setItem(QUESTIONS_LOCAL_KEY, JSON.stringify(allQuestions)); } catch (_e) {}
@@ -3840,22 +4251,28 @@
     const { data, error } = await sb.from('question_papers').select('*').order('id', { ascending: false });
     if (error) {
       allQuestions = localItems;
-    } else {
-      const dbItems = data || [];
-      const dbIds = new Set(dbItems.map(x => String(x.id)));
-      const merged = [...dbItems.map(dbItem => {
-        const matchLocal = localItems.find(loc => String(loc.id) === String(dbItem.id));
-        return matchLocal ? { ...dbItem, ...matchLocal } : dbItem;
-      }), ...localItems.filter(x => !dbIds.has(String(x.id)))];
-      allQuestions = merged;
-      saveLocalQuestions();
+      renderQuestionsTable();
+      return;
     }
+    const dbRows = (data || []).map(row => {
+      const localMatch = localItems.find(l => String(l.id) === String(row.id));
+      return localMatch ? { ...row, ...localMatch } : row;
+    });
+    const extraLocal = localItems.filter(l => !dbRows.some(d => String(d.id) === String(l.id)));
+    allQuestions = [...extraLocal, ...dbRows];
     renderQuestionsTable();
   }
 
   function getFilteredQuestions() {
     const cls = document.getElementById('filterQuestionClass')?.value || 'ALL';
     return cls === 'ALL' ? allQuestions : allQuestions.filter(q => q.class_name === cls);
+  }
+
+  function formatQuestionModeBadge(q) {
+    const pSize = q.paper_size || 'A4';
+    const orientText = q.orientation === 'landscape' ? 'Landscape' : 'Portrait';
+    const sideText = (q.two_sides || Number(q.column_count) === 2) ? 'দুই সাইড' : 'এক সাইড';
+    return `${pSize} (${orientText} — ${sideText})`;
   }
 
   function renderQuestionsTable() {
@@ -3867,186 +4284,228 @@
       tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#6b7280;">কোনো প্রশ্ন তৈরি করা হয়নি</td></tr>';
       return;
     }
-    tbody.innerHTML = list.map(q => {
-      const pSize = q.paper_size || 'A4';
-      const isDual = Boolean(q.two_sides);
-      const orientText = q.orientation === 'landscape' ? 'ল্যান্ডস্কেপ' : 'পোর্ট্রেট';
-      const sideText = isDual ? '২ সাইড' : '১ সাইড';
-      return `
-        <tr>
-          <td><strong>${q.class_name}</strong></td>
-          <td>${q.exam_name}</td>
-          <td>${pSize} (${orientText}) • ${sideText}</td>
-          <td><strong>${q.total_marks}</strong></td>
-          <td>${q.duration_text || '-'}</td>
-          <td class="no-print">
-            <button type="button" class="btn btn-sm" onclick="viewQuestionPaper(${q.id})">প্রশ্নপত্র দেখুন / প্রিন্ট</button>
-            ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestionPaper(${q.id})">ডিলিট</button>` : ''}
-          </td>
-        </tr>
-      `;
-    }).join('');
+    tbody.innerHTML = list.map(q => `
+      <tr>
+        <td><strong>${q.class_name}</strong></td>
+        <td>${q.exam_name}</td>
+        <td>${formatQuestionModeBadge(q)}</td>
+        <td>${q.total_marks}</td>
+        <td>${q.duration_text}</td>
+        <td class="no-print">
+          <button type="button" class="btn btn-sm" onclick="viewQuestionPaper(${q.id})">প্রশ্নপত্র দেখুন</button>
+          ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestionPaper(${q.id})">ডিলিট</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
   }
 
-  function getPaperDimensions(q) {
-    const sizeKey = q?.paper_size && PAPER_SIZES[q.paper_size] ? q.paper_size : 'A4';
-    const dim = PAPER_SIZES[sizeKey];
-    const isLandscape = q?.orientation === 'landscape';
-    if (isLandscape) {
-      return {
-        sizeKey,
-        widthMm: Math.max(dim.widthMm, dim.heightMm),
-        heightMm: Math.min(dim.widthMm, dim.heightMm),
-        isLandscape: true
-      };
+  async function deleteQuestionPaper(id) {
+    if (currentUserRole !== 'admin' || !confirm('এই প্রশ্নপত্রটি মুছে ফেলতে চান?')) return;
+    if (sb) {
+      await sb.from('question_papers').delete().eq('id', id);
     }
-    return {
-      sizeKey,
-      widthMm: Math.min(dim.widthMm, dim.heightMm),
-      heightMm: Math.max(dim.widthMm, dim.heightMm),
-      isLandscape: false
-    };
+    allQuestions = allQuestions.filter(q => String(q.id) !== String(id));
+    saveLocalQuestions();
+    renderQuestionsTable();
   }
 
-  function buildQuestionPaperSideHTML(q, sideObj) {
-    const questionsList = Array.isArray(sideObj.questions) ? sideObj.questions : [];
-    const itemsHtml = questionsList.length
-      ? questionsList.map((item, idx) => `
-          <div class="qp-question-item-row">
-            <div class="qp-question-body"><strong>${toBnNum(idx + 1)}।</strong> ${item.text}</div>
-            <div class="qp-question-marks">${item.marks}</div>
-          </div>
-        `).join('')
-      : `<div class="qp-question-body">${q.questions_text || ''}</div>`;
+  function downloadQuestionsCSV() {
+    const cls = document.getElementById('filterQuestionClass')?.value || 'ALL';
+    const rows = getFilteredQuestions().map(q => [q.class_name, q.exam_name, formatQuestionModeBadge(q), q.total_marks, q.duration_text, q.questions_text]);
+    downloadCSV(`questions_${cls}.csv`, ['শ্রেণি', 'পরীক্ষা', 'সাইজ ও সাইড', 'মোট নম্বর', 'সময়', 'প্রশ্নাবলি'], rows);
+  }
+
+  function escapeHtmlText(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function buildSingleQuestionCardHTML(q, sideObj, isTwoSides) {
+    const madrasaTitle = escapeHtmlText(institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ');
+    const examName = escapeHtmlText(q.exam_name || '');
+    const className = escapeHtmlText(q.class_name || '');
+    const subjectName = escapeHtmlText(sideObj.subject_name || '');
+    const totalMarks = escapeHtmlText(q.total_marks || '');
+    const durationText = escapeHtmlText(q.duration_text || '');
+
+    let bodyHTML = '';
+    if (Array.isArray(sideObj.questions) && sideObj.questions.length > 0) {
+      bodyHTML = sideObj.questions.map((item, idx) => `
+        <div class="qp-question-item-row">
+          <div class="qp-question-body">${toBnNum(idx + 1)}. ${escapeHtmlText(item.text)}</div>
+          <div class="qp-question-marks">${escapeHtmlText(item.marks)}</div>
+        </div>
+      `).join('');
+    } else {
+      bodyHTML = `<div class="qp-question-body">${escapeHtmlText(q.questions_text || '')}</div>`;
+    }
 
     return `
       <div class="question-paper-box">
         <div class="qp-header">
-          <h3>${institutionData.madrasa_name}</h3>
-          <p>${q.exam_name}</p>
-          <p>শ্রেণিঃ ${q.class_name}</p>
-          <p>বিষয়ঃ ${sideObj.subject_name || ''}</p>
+          <h3>${madrasaTitle}</h3>
+          <p>${examName}</p>
+          <p>শ্রেণি : ${className}${subjectName ? ` &nbsp;|&nbsp; বিষয় : ${subjectName}` : ''}</p>
         </div>
         <div class="qp-meta-row">
-          <span>সময়ঃ ${q.duration_text || ''}</span>
-          <span>পূর্ণমানঃ ${q.total_marks}</span>
+          <span>পূর্ণমান : ${totalMarks}</span>
+          <span>সময় : ${durationText}</span>
         </div>
-        <div>${itemsHtml}</div>
+        <div style="flex:1;">
+          ${bodyHTML}
+        </div>
       </div>
     `;
   }
 
-  function normalizeQuestionSides(q) {
-    if (Array.isArray(q.sides_data) && q.sides_data.length) {
-      return q.sides_data;
-    }
-    return [{
-      side_key: 'side1',
-      side_label: 'প্রথম সাইড',
-      subject_name: '',
-      questions: []
-    }];
+  function getQuestionSheetDimensions(q) {
+    const spec = PAPER_SIZES[q.paper_size] || PAPER_SIZES.A4;
+    const isLandscape = q.orientation === 'landscape';
+    const widthMm = isLandscape ? spec.heightMm : spec.widthMm;
+    const heightMm = isLandscape ? spec.widthMm : spec.heightMm;
+    return { spec, isLandscape, widthMm, heightMm };
   }
 
   function viewQuestionPaper(id) {
-    const q = allQuestions.find(x => String(x.id) === String(id));
+    const q = allQuestions.find(item => String(item.id) === String(id));
     if (!q) return;
     currentActiveQuestionPaper = q;
-    const box = document.getElementById('questionPaperPreviewContainer');
+
+    const container = document.getElementById('questionPaperPreviewContainer');
     const area = document.getElementById('questionPaperPreviewArea');
-    const modeLabel = document.getElementById('qpLayoutModeLabel');
-    const sides = normalizeQuestionSides(q);
-    const isDual = Boolean(q.two_sides) && sides.length >= 2;
-    const dim = getPaperDimensions(q);
+    const labelEl = document.getElementById('qpLayoutModeLabel');
+    container.style.display = 'block';
 
-    area.classList.remove('qp-cols-1', 'qp-cols-2');
-    area.classList.add(isDual ? 'qp-cols-2' : 'qp-cols-1');
-    area.style.width = `${dim.widthMm}mm`;
-    area.style.minHeight = `${dim.heightMm}mm`;
+    const twoSides = Boolean(q.two_sides || Number(q.column_count) === 2);
+    const { spec, isLandscape, widthMm, heightMm } = getQuestionSheetDimensions(q);
 
-    if (isDual) {
-      area.innerHTML = buildQuestionPaperSideHTML(q, sides[0]) + buildQuestionPaperSideHTML(q, sides[1]);
-    } else {
-      area.innerHTML = buildQuestionPaperSideHTML(q, sides[0]);
+    area.className = `qp-paper-sheet ${twoSides ? 'qp-cols-2' : 'qp-cols-1'}`;
+    area.style.width = `${widthMm}mm`;
+    area.style.maxWidth = '100%';
+    area.style.minHeight = `${Math.round(heightMm * 0.9)}mm`;
+
+    let sides = Array.isArray(q.sides_data) && q.sides_data.length ? q.sides_data : [
+      { side_key: 'side1', side_label: 'প্রথম সাইড', subject_name: '', questions: [] }
+    ];
+
+    if (twoSides && sides.length === 1) {
+      sides = [sides[0], sides[0]];
     }
 
-    if (modeLabel) {
-      modeLabel.textContent = `${dim.sizeKey} (${dim.isLandscape ? 'ল্যান্ডস্কেপ' : 'পোর্ট্রেট'} • ${dim.widthMm} × ${dim.heightMm} মিমি) • ${isDual ? '২ সাইড' : '১ সাইড'}`;
+    const activeSides = twoSides ? sides.slice(0, 2) : [sides[0]];
+    area.innerHTML = activeSides.map(sideObj => buildSingleQuestionCardHTML(q, sideObj, twoSides)).join('');
+
+    if (labelEl) {
+      labelEl.textContent = `পেপার: ${spec.label} | ওরিয়েন্টেশন: ${isLandscape ? 'Landscape' : 'Portrait'} | লেআউট: ${twoSides ? 'দুই সাইড (বাম ও ডান)' : 'এক সাইড'}`;
     }
 
-    box.style.display = 'block';
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  function printQuestionPaper() {
-    const area = document.getElementById('questionPaperPreviewArea');
-    if (!area || !currentActiveQuestionPaper) return;
-    const dim = getPaperDimensions(currentActiveQuestionPaper);
-    const styleEl = document.createElement('style');
-    styleEl.id = 'tempQuestionPaperPrintStyle';
-    styleEl.textContent = `@page { size: ${dim.widthMm}mm ${dim.heightMm}mm; margin: 0; }`;
-    document.head.appendChild(styleEl);
-    area.classList.add('print-target');
-    window.print();
-    area.classList.remove('print-target');
-    styleEl.remove();
-  }
+  function buildPrintableQuestionDocumentHTML(q) {
+    const twoSides = Boolean(q.two_sides || Number(q.column_count) === 2);
+    const { spec, isLandscape, widthMm, heightMm } = getQuestionSheetDimensions(q);
+    let sides = Array.isArray(q.sides_data) && q.sides_data.length ? q.sides_data : [
+      { side_key: 'side1', side_label: 'প্রথম সাইড', subject_name: '', questions: [] }
+    ];
+    if (twoSides && sides.length === 1) sides = [sides[0], sides[0]];
+    const activeSides = twoSides ? sides.slice(0, 2) : [sides[0]];
+    const cardsHTML = activeSides.map(sideObj => buildSingleQuestionCardHTML(q, sideObj, twoSides)).join('');
 
-  function downloadQuestionPaperPDF() {
-    const area = document.getElementById('questionPaperPreviewArea');
-    if (!area || !currentActiveQuestionPaper) return;
-    const q = currentActiveQuestionPaper;
-    const sides = normalizeQuestionSides(q);
-    const isDual = Boolean(q.two_sides) && sides.length >= 2;
-    const dim = getPaperDimensions(q);
-    const gridStyle = isDual
-      ? 'display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; align-items: stretch;'
-      : 'display: block;';
-
-    const pdfWin = window.open('', '_blank', 'width=1120,height=780');
-    if (!pdfWin) {
-      printQuestionPaper();
-      return;
-    }
-    pdfWin.document.open();
-    pdfWin.document.write(`
+    return `
       <!DOCTYPE html>
       <html lang="bn">
       <head>
         <meta charset="UTF-8" />
-        <title>${q.exam_name} — ${q.class_name}</title>
+        <title>${escapeHtmlText(q.class_name)} - ${escapeHtmlText(q.exam_name)}</title>
         <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
         <style>
           * { box-sizing: border-box; font-family: 'Noto Sans Bengali', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           body { margin: 0; padding: 0; background: #fff; color: #000; }
-          .qp-paper-sheet {
-            width: ${dim.widthMm}mm;
-            height: ${dim.heightMm}mm;
-            padding: 6mm;
-            background: #fff;
-            ${gridStyle}
+          .qp-print-sheet {
+            width: 100%;
+            min-height: ${Math.max(120, heightMm - 16)}mm;
+            ${twoSides
+              ? 'display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; align-items: stretch;'
+              : 'display: flex; flex-direction: column;'}
           }
           .question-paper-box {
             border: 1.5px solid #111;
-            padding: ${isDual ? '10px 12px' : '12px 16px'};
+            padding: ${twoSides ? '10px 12px' : '14px 18px'};
             border-radius: 4px;
             background: #fff;
             color: #000;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
             position: relative;
           }
-          ${isDual ? `.question-paper-box:not(:last-child)::after { content: ''; position: absolute; top: 0; bottom: 0; right: -4.2mm; border-right: 1.5px dashed #444; }` : ''}
-          .qp-header { text-align: center; padding-bottom: 4px; margin-bottom: 6px; }
-          .qp-header h3 { margin: 0; font-family: 'Tiro Bangla', 'Hind Siliguri', serif; font-size: ${isDual ? '1.06rem' : '1.25rem'}; color: #000; line-height: 1.2; }
-          .qp-header p { margin: 2px 0; font-size: ${isDual ? '0.8rem' : '0.88rem'}; font-weight: 700; color: #000; }
-          .qp-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: ${isDual ? '0.8rem' : '0.9rem'}; font-weight: 700; padding-bottom: 4px; margin-bottom: 6px; }
-          .qp-question-item-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
-          .qp-question-body { flex: 1; white-space: pre-line; font-size: ${isDual ? '0.82rem' : '0.92rem'}; line-height: ${isDual ? '1.42' : '1.5'}; color: #000; }
-          .qp-question-marks { font-weight: 700; font-size: ${isDual ? '0.8rem' : '0.9rem'}; white-space: nowrap; color: #000; }
-          @page { size: ${dim.widthMm}mm ${dim.heightMm}mm; margin: 0; }
+          ${twoSides ? `
+          .question-paper-box:first-child::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: -4.2mm;
+            border-right: 1.5px dashed #444;
+          }` : ''}
+          .qp-header {
+            text-align: center;
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+          }
+          .qp-header h3 {
+            margin: 0;
+            font-family: 'Tiro Bangla', 'Hind Siliguri', serif;
+            font-size: ${twoSides ? '1.08rem' : '1.3rem'};
+            color: #000;
+            line-height: 1.2;
+          }
+          .qp-header p {
+            margin: 2px 0;
+            font-size: ${twoSides ? '0.82rem' : '0.92rem'};
+            font-weight: 700;
+            color: #000;
+          }
+          .qp-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: ${twoSides ? '0.82rem' : '0.92rem'};
+            font-weight: 700;
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+          }
+          .qp-question-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 6px;
+          }
+          .qp-question-body {
+            flex: 1;
+            white-space: pre-line;
+            font-size: ${twoSides ? '0.82rem' : '0.94rem'};
+            line-height: ${twoSides ? '1.42' : '1.52'};
+            color: #000;
+          }
+          .qp-question-marks {
+            font-weight: 700;
+            font-size: ${twoSides ? '0.8rem' : '0.9rem'};
+            white-space: nowrap;
+            color: #000;
+          }
+          @page {
+            size: ${spec.label} ${isLandscape ? 'landscape' : 'portrait'};
+            margin: 8mm;
+          }
         </style>
       </head>
       <body>
-        ${area.outerHTML}
+        <div class="qp-print-sheet">${cardsHTML}</div>
         <script>
           window.onload = function() {
             setTimeout(function() { window.print(); }, 250);
@@ -4054,26 +4513,24 @@
         <\/script>
       </body>
       </html>
-    `);
-    pdfWin.document.close();
+    `;
   }
 
-  async function deleteQuestionPaper(id) {
-    if (currentUserRole !== 'admin' || !confirm('এই প্রশ্নপত্রটি মুছে ফেলতে চান?')) return;
-    allQuestions = allQuestions.filter(q => String(q.id) !== String(id));
-    saveLocalQuestions();
-    if (sb) {
-      await sb.from('question_papers').delete().eq('id', id);
+  function printQuestionPaper() {
+    const q = currentActiveQuestionPaper || allQuestions[0];
+    if (!q) { printElement('questionPaperPreviewArea'); return; }
+    const printWin = window.open('', '_blank', 'width=1050,height=750');
+    if (!printWin) {
+      printElement('questionPaperPreviewArea');
+      return;
     }
-    const previewBox = document.getElementById('questionPaperPreviewContainer');
-    if (previewBox) previewBox.style.display = 'none';
-    renderQuestionsTable();
+    printWin.document.open();
+    printWin.document.write(buildPrintableQuestionDocumentHTML(q));
+    printWin.document.close();
   }
 
-  function downloadQuestionsCSV() {
-    const cls = document.getElementById('filterQuestionClass')?.value || 'ALL';
-    const rows = getFilteredQuestions().map(q => [q.class_name, q.exam_name, q.paper_size || 'A4', q.orientation || 'portrait', q.two_sides ? '২ সাইড' : '১ সাইড', q.total_marks, q.duration_text || '', q.questions_text]);
-    downloadCSV(`question_papers_${cls}.csv`, ['শ্রেণি', 'পরীক্ষা', 'পেপার সাইজ', 'ওরিয়েন্টেশন', 'সাইড', 'মোট নম্বর', 'সময়', 'প্রশ্নসমূহ'], rows);
+  function downloadQuestionPaperPDF() {
+    printQuestionPaper();
   }
 
   document.getElementById('staffForm').addEventListener('submit', async (e) => {
@@ -4083,7 +4540,7 @@
     btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
 
     const photoFile = document.getElementById('staffPhoto').files[0];
-    const photoUrl = photoFile ? await uploadFile(photoFile, 'staff') : null;
+    const photoUrl = photoFile ? await uploadFile(photoFile, 'staff') : '';
 
     const payload = {
       staff_name: document.getElementById('staffName').value.trim(),
@@ -4094,7 +4551,7 @@
       photo_url: photoUrl
     };
 
-    const { data, error } = await sb.from('staff').insert([payload]).select();
+    const { data, error } = await sb.from('staff_members').insert([payload]).select();
     btn.disabled = false; btn.textContent = 'স্টাফ তথ্য সংরক্ষণ করুন';
 
     if (error) {
@@ -4107,15 +4564,14 @@
       renderStaffTable();
     }
     e.target.reset();
-    resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn');
+    resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'staffPhotoCropBtn');
     alert('স্টাফের তথ্য সফলভাবে সংরক্ষিত হয়েছে!');
     await loadStaff();
   });
 
   function renderStaffTable() {
-    const dashStaffEl = document.getElementById('dashTotalStaff');
-    if (dashStaffEl) dashStaffEl.textContent = `${toBnNum(allStaff.length)} জন`;
-
+    document.getElementById('dashTotalStaff').textContent = `${toBnNum(allStaff.length)} জন`;
+    const isAdmin = currentUserRole === 'admin';
     const tbody = document.getElementById('staffTableBody');
     if (!tbody) return;
     if (!allStaff.length) {
@@ -4130,7 +4586,7 @@
         <td>${st.mobile}</td>
         <td>${st.qualification || '-'}</td>
         <td>${st.address || '-'}</td>
-        <td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('staff', ${st.id}, loadStaff)">ডিলিট</button></td>
+        <td class="no-print">${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('staff_members', ${st.id}, loadStaff)">ডিলিট</button>` : ''}</td>
       </tr>
     `).join('');
   }
@@ -4142,7 +4598,7 @@
 
   async function loadStaff() {
     if (!sb) return;
-    const { data, error } = await sb.from('staff').select('*').order('id', { ascending: false });
+    const { data, error } = await sb.from('staff_members').select('*').order('id', { ascending: false });
     if (error) { console.error('loadStaff error:', error); return; }
     allStaff = data || [];
     renderStaffTable();
@@ -4151,30 +4607,35 @@
   async function deleteRecord(table, id, reloadFn) {
     if (!sb || currentUserRole !== 'admin' || !confirm('মুছে ফেলতে চান?')) return;
     const { error } = await sb.from(table).delete().eq('id', id);
-    if (error) { alert('মুছে ফেলার ত্রুটি: ' + error.message); return; }
-    if (typeof reloadFn === 'function') await reloadFn();
+    if (error) alert('ডিলিট ত্রুটি: ' + error.message);
+    else await reloadFn();
   }
 
   function printElement(elementId) {
-    const el = document.getElementById(elementId);
-    el.classList.add('print-target'); window.print(); el.classList.remove('print-target');
+    const target = document.getElementById(elementId);
+    if (!target) return;
+    document.querySelectorAll('.print-target').forEach(el => el.classList.remove('print-target'));
+    target.classList.add('print-target');
+    window.print();
+    target.classList.remove('print-target');
   }
 
-  window.addEventListener('DOMContentLoaded', async () => {
+  (async function init() {
     initClassDropdowns();
+    initCropStageEvents();
+    applyIdCardThemeColor(currentIdCardBaseHex, false);
+    switchAuthMode('admin_login');
     syncLoginMadrasaBanner();
-    generateIdCard();
     if (!sb) { showLogin(); return; }
-    await loadSettings();
-    const { data: { session } } = await sb.auth.getSession();
-    if (session) await showApp(session.user);
-    else showLogin();
-    sb.auth.onAuthStateChange(async (_event, session) => {
+    sb.auth.onAuthStateChange(async (event, session) => {
       if (signingUpInProgress) return;
       if (session) await showApp(session.user);
       else showLogin();
     });
-  });
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) await showApp(session.user);
+    else { await resolveLogoFromStorageIfMissing(); showLogin(); }
+  })();
 </script>
 </body>
 </html>
