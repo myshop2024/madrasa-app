@@ -5010,31 +5010,60 @@
 
     ctx.fillRect(0, 0, outSize, outSize);
 
-    const stageSize = 280;
-    const guideInset = 14;
-    const guideSize = stageSize - (guideInset * 2);
+    const canvas = document.getElementById('cropCanvas');
+    const guide = document.querySelector('.crop-circle-guide');
+    if (!canvas || !guide) {
+      alert('ক্রপ বক্স পাওয়া যায়নি। আবার চেষ্টা করুন।');
+      return;
+    }
+
+    // Read the actual visible guide bounds so the exported image always
+    // matches the exact area shown to the user (including responsive scaling).
+    const canvasRect = canvas.getBoundingClientRect();
+    const guideRect = guide.getBoundingClientRect();
+    const scaleX = canvas.width / canvasRect.width;
+    const scaleY = canvas.height / canvasRect.height;
+    const guideLeft = (guideRect.left - canvasRect.left) * scaleX;
+    const guideTop = (guideRect.top - canvasRect.top) * scaleY;
+    const guideWidth = guideRect.width * scaleX;
+    const guideHeight = guideRect.height * scaleY;
+
+    // The crop guide is circular; its square bounding area is saved as a
+    // square photo. The ID-card's existing circular mask shows precisely
+    // the same circular portion that was visible in the crop guide.
+    const stageSize = canvas.width;
     const img = cropState.img;
     const baseScale = Math.max(stageSize / img.width, stageSize / img.height);
     const totalScale = baseScale * cropState.zoom;
-
-    // Export exactly the area inside the visible circular crop guide.
     const renderedX = (stageSize - img.width * totalScale) / 2 + cropState.offsetX;
     const renderedY = (stageSize - img.height * totalScale) / 2 + cropState.offsetY;
-    const sourceX = (guideInset - renderedX) / totalScale;
-    const sourceY = (guideInset - renderedY) / totalScale;
-    const sourceSize = guideSize / totalScale;
+    const sourceX = (guideLeft - renderedX) / totalScale;
+    const sourceY = (guideTop - renderedY) / totalScale;
+    const sourceWidth = guideWidth / totalScale;
+    const sourceHeight = guideHeight / totalScale;
+
+    if (![sourceX, sourceY, sourceWidth, sourceHeight].every(Number.isFinite) || sourceWidth <= 0 || sourceHeight <= 0) {
+      alert('ছবির ক্রপ নির্ধারণ করা যায়নি। আবার ক্রপ করুন।');
+      return;
+    }
 
     ctx.drawImage(
       img,
-      sourceX, sourceY, sourceSize, sourceSize,
+      sourceX, sourceY, sourceWidth, sourceHeight,
       0, 0, outSize, outSize
     );
 
-    const rawBlob = await new Promise(r => outCanvas.toBlob(r, 'image/jpeg', 0.92));
+    const rawBlob = await new Promise(resolve => outCanvas.toBlob(resolve, 'image/jpeg', 0.94));
+    if (!rawBlob) {
+      alert('ক্রপ করা ছবি তৈরি করা যায়নি। আবার চেষ্টা করুন।');
+      return;
+    }
 
-    const cleanName = cropState.fileName.replace(/\.[^.]+$/, '') + '_cropped.jpg';
-
-    const croppedFile = await compressImageToMaxSize(new File([rawBlob], cleanName, { type: 'image/jpeg' }), MAX_PHOTO_BYTES);
+    const cleanName = (cropState.fileName || 'student_photo').replace(/\.[^.]+$/, '') + '_cropped.jpg';
+    const croppedFile = await compressImageToMaxSize(
+      new File([rawBlob], cleanName, { type: 'image/jpeg' }),
+      MAX_PHOTO_BYTES
+    );
 
     croppedPhotoFiles[cropState.inputId] = croppedFile;
 
@@ -5199,6 +5228,8 @@
     const capturedFile = new File([rawBlob], `camera_${Date.now()}.jpg`, { type: 'image/jpeg' });
 
     rawOriginalPhotoFiles[activeCameraInputId] = capturedFile;
+    // A newly captured image must never reuse a previous crop result.
+    delete croppedPhotoFiles[activeCameraInputId];
 
     const savedInputId = activeCameraInputId;
 
@@ -5813,6 +5844,12 @@
     btn.disabled = true; btn.textContent = 'সংরক্ষণ হচ্ছে...';
 
     const photoUrl = await uploadFile(photoFile, 'students');
+    if (!photoUrl) {
+      btn.disabled = false;
+      btn.textContent = isAdmin ? 'ভর্তি তথ্য সংরক্ষণ করুন' : 'ভর্তি আবেদন জমা দিন';
+      alert('ক্রপ করা ছবি আপলোড হয়নি। আবার চেষ্টা করুন।');
+      return;
+    }
 
     const stName = document.getElementById('studentName').value, admClass = document.getElementById('admissionClass').value;
 
@@ -6194,7 +6231,14 @@
 
     let photoUrl = document.getElementById('editExistingPhotoUrl').value || null;
 
-    if (newPhoto) photoUrl = await uploadFile(newPhoto, 'students') || photoUrl;
+    if (newPhoto) {
+      const uploadedPhotoUrl = await uploadFile(newPhoto, 'students');
+      if (!uploadedPhotoUrl) {
+        alert('ক্রপ করা নতুন ছবি আপলোড হয়নি। আবার চেষ্টা করুন।');
+        return;
+      }
+      photoUrl = uploadedPhotoUrl;
+    }
 
     const { error } = await sb.from('students').update({
 
