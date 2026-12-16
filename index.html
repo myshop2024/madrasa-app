@@ -4649,11 +4649,11 @@
 
       return `
 
-        <div class="notif-item ${n.is_read ? '' : 'unread'}" onclick="handleNotificationClick(${n.id}, '${n.target_tab || ''}')">
+        <div class="notif-item ${n.is_read ? '' : 'unread'}" onclick="handleNotificationClick(${safeNumericId(n.id)}, '${escapeHTML(String(n.target_tab || '').replace(/[^a-zA-Z0-9_-]/g, ''))}')">
 
-          <div class="notif-item-title">${n.title}</div>
+          <div class="notif-item-title">${escapeHTML(n.title)}</div>
 
-          <div class="notif-item-msg">${n.message}</div>
+          <div class="notif-item-msg">${escapeHTML(n.message)}</div>
 
           <div class="notif-item-time">${dateStr}</div>
 
@@ -4663,6 +4663,66 @@
 
     }).join('');
 
+  }
+
+  // নিরাপদভাবে HTML text/attribute context-এ ডাইনামিক মান বসানোর সহায়ক ফাংশন।
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+  }
+
+  // ছবি/লোগোর URL-এ javascript:, data: ইত্যাদি নিষিদ্ধ।
+  function safeNumericId(value) {
+    const number = Number(value);
+    return Number.isSafeInteger(number) && number >= 0 ? String(number) : '0';
+  }
+
+  function safeImageURL(value) {
+    const url = String(value ?? '').trim();
+    if (!url) return '';
+    try {
+      const parsed = new URL(url, window.location.href);
+      return ['http:', 'https:'].includes(parsed.protocol) ? escapeHTML(parsed.href) : '';
+    } catch (_) { return ''; }
+  }
+
+  // সম্পাদিত প্রশ্নপত্রে প্রয়োজনীয় ফরম্যাটিং রাখা হয়, কিন্তু script/event handler/ঝুঁকিপূর্ণ URL বাদ দেওয়া হয়।
+  function sanitizeQuestionPaperHTML(html) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(String(html ?? ''), 'text/html');
+    const allowedTags = new Set(['DIV','P','SPAN','BR','STRONG','B','EM','I','U','S','SUB','SUP','OL','UL','LI','TABLE','THEAD','TBODY','TR','TH','TD','H1','H2','H3','H4','IMG']);
+    const allowedAttrs = new Set(['class','style','colspan','rowspan','align','valign','src','alt','width','height']);
+    const blockedTags = new Set(['SCRIPT','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','LINK','META','BASE','SVG','MATH']);
+    const walk = node => {
+      [...node.childNodes].forEach(child => {
+        if (child.nodeType === Node.ELEMENT_NODE) {
+          if (blockedTags.has(child.tagName)) { child.remove(); return; }
+          if (!allowedTags.has(child.tagName)) {
+            // অজানা wrapper সরানোর আগে তার ভেতরের নোডগুলোও sanitize করি।
+            walk(child);
+            child.replaceWith(...child.childNodes);
+            return;
+          }
+          [...child.attributes].forEach(attr => {
+            const name = attr.name.toLowerCase();
+            if (!allowedAttrs.has(name) || name.startsWith('on')) { child.removeAttribute(attr.name); return; }
+            if (name === 'src') {
+              const value = attr.value.trim();
+              try {
+                const parsed = new URL(value, window.location.href);
+                if (!['http:', 'https:'].includes(parsed.protocol)) child.removeAttribute(attr.name);
+                else child.setAttribute('src', parsed.href);
+              } catch (_) { child.removeAttribute(attr.name); }
+            }
+            if (name === 'style' && /url\s*\(|expression\s*\(|javascript:/i.test(attr.value)) child.removeAttribute(attr.name);
+          });
+          walk(child);
+        } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
+      });
+    };
+    walk(doc.body);
+    return doc.body.innerHTML;
   }
 
   function toggleNotificationDropdown(event) {
@@ -4684,13 +4744,14 @@
     const target = appNotifications.find(n => n.id === notifId);
 
     if (target && !target.is_read && sb) {
-
+      const { data, error } = await sb.from('app_notifications')
+        .update({ is_read: true }).eq('id', notifId).select('id');
+      if (error || !Array.isArray(data) || !data.length) {
+        alert('নোটিফিকেশন আপডেট করা যায়নি: ' + (error?.message || 'রেকর্ডটি পাওয়া যায়নি অথবা অনুমতি নেই।'));
+        return;
+      }
       target.is_read = true;
-
       renderNotificationsDropdown();
-
-      await sb.from('app_notifications').update({ is_read: true }).eq('id', notifId);
-
     }
 
     const dd = document.getElementById('notifDropdown');
@@ -4709,11 +4770,15 @@
 
     if (!unreadIds.length) return;
 
-    appNotifications.forEach(n => { n.is_read = true; });
-
+    const { data, error } = await sb.from('app_notifications')
+      .update({ is_read: true }).in('id', unreadIds).select('id');
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('সব নোটিফিকেশন আপডেট করা যায়নি: ' + (error?.message || 'কোনো রেকর্ড আপডেট হয়নি।'));
+      return;
+    }
+    const updatedIds = new Set(data.map(row => String(row.id)));
+    appNotifications.forEach(n => { if (updatedIds.has(String(n.id))) n.is_read = true; });
     renderNotificationsDropdown();
-
-    await sb.from('app_notifications').update({ is_read: true }).in('id', unreadIds);
 
   }
 
@@ -5582,13 +5647,16 @@
 
     if (data.user) {
 
-      await sb.from('user_profiles').upsert({
-
+      const { data: profileRows, error: profileError } = await sb.from('user_profiles').upsert({
         id: data.user.id, email, full_name: fullName, user_type: userType, mobile,
-
         role: 'user', is_active: true, is_approved: false
-
-      }, { onConflict: 'id' });
+      }, { onConflict: 'id' }).select('id');
+      if (profileError || !Array.isArray(profileRows) || !profileRows.length) {
+        signingUpInProgress = false; btn.disabled = false; btn.textContent = 'সাইন-আপ করুন';
+        showAuthError('অ্যাকাউন্ট প্রোফাইল সংরক্ষণ করা যায়নি: ' + (profileError?.message || 'প্রোফাইল তৈরি হয়েছে বলে নিশ্চিত হওয়া যায়নি।'));
+        await sb.auth.signOut();
+        return;
+      }
 
       await createAppNotification({
 
@@ -5688,19 +5756,19 @@
 
     document.querySelectorAll('.class-select').forEach(sel => {
 
-      sel.innerHTML = '<option value="">শ্রেণি নির্বাচন করুন</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+      sel.innerHTML = '<option value="">শ্রেণি নির্বাচন করুন</option>' + CLASSES.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
 
     });
 
     document.querySelectorAll('.class-select-optional').forEach(sel => {
 
-      sel.innerHTML = '<option value="">নির্বাচন করুন</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+      sel.innerHTML = '<option value="">নির্বাচন করুন</option>' + CLASSES.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
 
     });
 
     document.querySelectorAll('.class-filter-select').forEach(sel => {
 
-      sel.innerHTML = '<option value="ALL">সকল শ্রেণি</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+      sel.innerHTML = '<option value="ALL">সকল শ্রেণি</option>' + CLASSES.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
 
     });
 
@@ -5792,7 +5860,7 @@
 
     const { data, error } = await sb.from('user_profiles').select('*').order('created_at', { ascending: false });
 
-    if (error) { document.getElementById('usersTableBody').innerHTML = `<tr><td colspan="7" style="color:#b91c1c;">${error.message}</td></tr>`; return; }
+    if (error) { document.getElementById('usersTableBody').innerHTML = `<tr><td colspan="7" style="color:#b91c1c;">${escapeHTML(error.message)}</td></tr>`; return; }
 
     allUsersList = (data || []).map(u => ({ ...u, is_approved: u.is_approved === undefined || u.is_approved === null ? (u.role === 'admin') : Boolean(u.is_approved) }));
 
@@ -5820,7 +5888,7 @@
 
       const matchApproval = approvalFilter === 'ALL' || (approvalFilter === 'pending' && !u.is_approved) || (approvalFilter === 'approved' && u.is_approved);
 
-      const hay = `${u.full_name || ''} ${u.email || ''} ${u.mobile || ''} ${u.user_type || ''}`.toLowerCase();
+      const hay = `${escapeHTML(u.full_name || '')} ${escapeHTML(u.email || '')} ${escapeHTML(u.mobile || '')} ${escapeHTML(u.user_type || '')}`.toLowerCase();
 
       return matchRole && matchApproval && (!query || hay.includes(query));
 
@@ -5840,11 +5908,11 @@
 
       <tr>
 
-        <td><strong>${u.full_name || '-'}</strong></td><td>${u.email}</td><td>${u.user_type || '-'}</td><td>${u.mobile || '-'}</td>
+        <td><strong>${escapeHTML(u.full_name || '-')}</strong></td><td>${escapeHTML(u.email)}</td><td>${escapeHTML(u.user_type || '-')}</td><td>${escapeHTML(u.mobile || '-')}</td>
 
         <td>
 
-          <select onchange="updateUserRole('${u.id}', this.value)">
+          <select onchange="updateUserRole('${safeNumericId(u.id)}', this.value)">
 
             <option value="user" ${u.role === 'user' ? 'selected' : ''}>ইউজার</option>
 
@@ -5858,9 +5926,9 @@
 
         <td class="no-print">
 
-          ${!u.is_approved ? `<button type="button" class="btn btn-sm" onclick="toggleUserApproval('${u.id}', true)">✓ অনুমোদন করুন</button>` : `<button type="button" class="btn btn-sm btn-outline" onclick="toggleUserApproval('${u.id}', false)">অনুমোদন বাতিল</button>`}
+          ${!u.is_approved ? `<button type="button" class="btn btn-sm" onclick="toggleUserApproval('${safeNumericId(u.id)}', true)">✓ অনুমোদন করুন</button>` : `<button type="button" class="btn btn-sm btn-outline" onclick="toggleUserApproval('${safeNumericId(u.id)}', false)">অনুমোদন বাতিল</button>`}
 
-          <button type="button" class="btn btn-sm ${u.is_active ? 'btn-warning' : ''}" onclick="toggleUserActive('${u.id}', ${!u.is_active})">${u.is_active ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}</button>
+          <button type="button" class="btn btn-sm ${u.is_active ? 'btn-warning' : ''}" onclick="toggleUserActive('${safeNumericId(u.id)}', ${!u.is_active})">${u.is_active ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}</button>
 
         </td>
 
@@ -5888,9 +5956,11 @@
 
     if (!sb || currentUserRole !== 'admin') return;
 
-    const { error } = await sb.from('user_profiles').update({ is_approved: nextApproved }).eq('id', userId);
-
-    if (error) { alert('ত্রুটি: ' + error.message); return; }
+    const { data, error } = await sb.from('user_profiles').update({ is_approved: nextApproved }).eq('id', userId).select('id');
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('ইউজারের অনুমোদন আপডেট করা যায়নি: ' + (error?.message || 'ইউজারটি পাওয়া যায়নি অথবা আপডেটের অনুমতি নেই।'));
+      return;
+    }
 
     const targetUser = allUsersList.find(u => u.id === userId);
 
@@ -5924,9 +5994,12 @@
 
     const payload = newRole === 'admin' ? { role: 'admin', is_approved: true } : { role: 'user' };
 
-    await sb.from('user_profiles').update(payload).eq('id', userId);
-
-    loadUsersList();
+    const { data, error } = await sb.from('user_profiles').update(payload).eq('id', userId).select('id');
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('ইউজারের ভূমিকা আপডেট করা যায়নি: ' + (error?.message || 'ইউজারটি পাওয়া যায়নি অথবা আপডেটের অনুমতি নেই।'));
+      return;
+    }
+    await loadUsersList();
 
   }
 
@@ -5934,9 +6007,12 @@
 
     if (!sb || currentUserRole !== 'admin') return;
 
-    await sb.from('user_profiles').update({ is_active: nextActive }).eq('id', userId);
-
-    loadUsersList();
+    const { data, error } = await sb.from('user_profiles').update({ is_active: nextActive }).eq('id', userId).select('id');
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('ইউজারের সক্রিয় অবস্থা আপডেট করা যায়নি: ' + (error?.message || 'ইউজারটি পাওয়া যায়নি অথবা আপডেটের অনুমতি নেই।'));
+      return;
+    }
+    await loadUsersList();
 
   }
 
@@ -6018,14 +6094,15 @@
 
     const arVal = document.getElementById('setMadrasaNameAr')?.value.trim() || '';
 
-    let { error } = await sb.from('institution_settings').upsert({ ...payload, madrasa_name_ar: arVal }).select();
+    let { data: settingsData, error } = await sb.from('institution_settings').upsert({ ...payload, madrasa_name_ar: arVal }).select('id');
 
     if (error && String(error.message || '').includes('madrasa_name_ar')) {
-
-      const retry = await sb.from('institution_settings').upsert(payload).select();
-
+      const retry = await sb.from('institution_settings').upsert(payload).select('id');
+      settingsData = retry.data;
       error = retry.error;
-
+    }
+    if (!error && (!Array.isArray(settingsData) || !settingsData.length)) {
+      error = { message: 'কোনো সেটিংস রেকর্ড সংরক্ষিত হয়েছে বলে নিশ্চিত হওয়া যায়নি।' };
     }
 
     btn.disabled = false; btn.textContent = 'তথ্য সংরক্ষণ করুন';
@@ -6196,13 +6273,13 @@
 
       <tr>
 
-        <td>${s.id}</td><td class="no-print"><img class="thumb" src="${s.photo_url || ''}" alt=""></td><td><strong>${s.student_name}</strong></td>
+        <td>${safeNumericId(s.id)}</td><td class="no-print"><img class="thumb" src="${safeImageURL(s.photo_url)}" alt=""></td><td><strong>${escapeHTML(s.student_name)}</strong></td>
 
-        <td>${s.father_name}</td><td>${s.admission_class}</td><td>${s.application_date || '-'}</td>
+        <td>${escapeHTML(s.father_name)}</td><td>${escapeHTML(s.admission_class)}</td><td>${escapeHTML(s.application_date || '-')}</td>
 
         <td>${formatStatusBadge(s.application_status || 'pending')}</td>
 
-        <td class="no-print"><button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button></td>
+        <td class="no-print"><button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${safeNumericId(s.id)})">ফরম দেখুন</button></td>
 
       </tr>
 
@@ -6244,19 +6321,19 @@
 
         <tr>
 
-          <td>${s.id}</td><td class="no-print"><img class="thumb" src="${s.photo_url || ''}" alt=""></td><td><strong>${s.student_name}</strong></td>
+          <td>${safeNumericId(s.id)}</td><td class="no-print"><img class="thumb" src="${safeImageURL(s.photo_url)}" alt=""></td><td><strong>${escapeHTML(s.student_name)}</strong></td>
 
-          <td>${s.father_name}</td><td>${s.admission_class}</td><td>${s.guardian_mobile}</td><td>${formatStatusBadge(st)}</td>
+          <td>${escapeHTML(s.father_name)}</td><td>${escapeHTML(s.admission_class)}</td><td>${escapeHTML(s.guardian_mobile)}</td><td>${formatStatusBadge(st)}</td>
 
           <td class="no-print">
 
-            <button type="button" class="btn btn-sm btn-outline" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="viewAdmissionForm(${safeNumericId(s.id)})">ফরম দেখুন</button>
 
-            ${st !== 'approved' ? `<button type="button" class="btn btn-sm" onclick="setApplicationStatus(${s.id}, 'approved')">অনুমোদন</button>` : ''}
+            ${st !== 'approved' ? `<button type="button" class="btn btn-sm" onclick="setApplicationStatus(${safeNumericId(s.id)}, 'approved')">অনুমোদন</button>` : ''}
 
-            ${st !== 'rejected' ? `<button type="button" class="btn btn-sm btn-warning" onclick="setApplicationStatus(${s.id}, 'rejected')">বাতিল</button>` : ''}
+            ${st !== 'rejected' ? `<button type="button" class="btn btn-sm btn-warning" onclick="setApplicationStatus(${safeNumericId(s.id)}, 'rejected')">বাতিল</button>` : ''}
 
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">ডিলিট</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteStudent(${safeNumericId(s.id)})">ডিলিট</button>
 
           </td>
 
@@ -6280,9 +6357,11 @@
 
     if (!sb || currentUserRole !== 'admin') return;
 
-    const { error } = await sb.from('students').update({ application_status: status }).eq('id', id);
-
-    if (error) { alert('ত্রুটি: ' + error.message); return; }
+    const { data, error } = await sb.from('students').update({ application_status: status }).eq('id', id).select('id');
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('ভর্তি আবেদনের অবস্থা আপডেট করা যায়নি: ' + (error?.message || 'রেকর্ডটি পাওয়া যায়নি অথবা আপডেটের অনুমতি নেই।'));
+      return;
+    }
 
     const appStudent = allStudents.find(x => x.id === id);
 
@@ -6318,11 +6397,11 @@
 
       <tr>
 
-        <td>${s.id}</td><td><img class="thumb" src="${s.photo_url || ''}" alt=""></td><td><strong>${s.student_name}</strong></td>
+        <td>${safeNumericId(s.id)}</td><td><img class="thumb" src="${safeImageURL(s.photo_url)}" alt=""></td><td><strong>${escapeHTML(s.student_name)}</strong></td>
 
-        <td>${s.father_name}</td><td>${s.admission_class}</td><td>${s.guardian_mobile}</td>
+        <td>${escapeHTML(s.father_name)}</td><td>${escapeHTML(s.admission_class)}</td><td>${escapeHTML(s.guardian_mobile)}</td>
 
-        <td><button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button></td>
+        <td><button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${safeNumericId(s.id)})">ফরম দেখুন</button></td>
 
       </tr>
 
@@ -6334,7 +6413,7 @@
 
     const approved = allStudents.filter(s => s.application_status !== 'pending' && s.application_status !== 'rejected');
 
-    const options = '<option value="">শিক্ষার্থী নির্বাচন করুন</option>' + approved.map(s => `<option value="${s.id}">${s.student_name} (${s.admission_class}) - ID: ${s.id}</option>`).join('');
+    const options = '<option value="">শিক্ষার্থী নির্বাচন করুন</option>' + approved.map(s => `<option value="${safeNumericId(s.id)}">${escapeHTML(s.student_name)} (${escapeHTML(s.admission_class)}) - ID: ${safeNumericId(s.id)}</option>`).join('');
 
     document.querySelectorAll('.student-dropdown').forEach(sel => { const prev = sel.value; sel.innerHTML = options; if (prev) sel.value = prev; });
 
@@ -6362,17 +6441,17 @@
 
       <tr>
 
-        <td>${s.id}</td><td>${s.form_no || '-'}</td><td class="no-print"><img class="thumb" src="${s.photo_url || ''}" alt=""></td>
+        <td>${safeNumericId(s.id)}</td><td>${escapeHTML(s.form_no || '-')}</td><td class="no-print"><img class="thumb" src="${safeImageURL(s.photo_url)}" alt=""></td>
 
-        <td><strong>${s.student_name}</strong></td><td>${s.father_name}</td><td>${s.admission_class}</td><td>${s.guardian_mobile}</td>
+        <td><strong>${escapeHTML(s.student_name)}</strong></td><td>${escapeHTML(s.father_name)}</td><td>${escapeHTML(s.admission_class)}</td><td>${escapeHTML(s.guardian_mobile)}</td>
 
         <td class="no-print">
 
-          <button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${s.id})">ফরম দেখুন</button>
+          <button type="button" class="btn btn-sm" onclick="viewAdmissionForm(${safeNumericId(s.id)})">ফরম দেখুন</button>
 
-          <button type="button" class="btn btn-sm btn-outline" onclick="openStudentIdCard(${s.id})">আইডি কার্ড</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="openStudentIdCard(${safeNumericId(s.id)})">আইডি কার্ড</button>
 
-          ${isAdmin ? `<button type="button" class="btn btn-sm btn-warning" onclick="openEditModal(${s.id})">এডিট</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">ডিলিট</button>` : ''}
+          ${isAdmin ? `<button type="button" class="btn btn-sm btn-warning" onclick="openEditModal(${safeNumericId(s.id)})">এডিট</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteStudent(${safeNumericId(s.id)})">ডিলিট</button>` : ''}
 
         </td>
 
@@ -6461,7 +6540,7 @@
       photoUrl = uploadedPhotoUrl;
     }
 
-    const { error } = await sb.from('students').update({
+    const { data, error } = await sb.from('students').update({
 
       form_no: document.getElementById('editFormNo').value, student_category: document.getElementById('editStudentCategory').value,
 
@@ -6491,9 +6570,15 @@
 
       nazim_decision: document.getElementById('editNazimDecision').value, photo_url: photoUrl
 
-    }).eq('id', id).select();
+    }).eq('id', id).select('id');
 
-    if (error) alert('ত্রুটি: ' + error.message); else { alert('আপডেট হয়েছে!'); closeEditModal(); await loadStudents(); }
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('শিক্ষার্থীর তথ্য আপডেট করা যায়নি: ' + (error?.message || 'শিক্ষার্থীটি পাওয়া যায়নি অথবা আপডেটের অনুমতি নেই।'));
+      return;
+    }
+    alert('শিক্ষার্থীর তথ্য সফলভাবে আপডেট হয়েছে!');
+    closeEditModal();
+    await loadStudents();
 
   });
 
@@ -6501,11 +6586,13 @@
 
     if (!sb || currentUserRole !== 'admin' || !confirm('মুছে ফেলতে চান?')) return;
 
-    const { error } = await sb.from('students').delete().eq('id', id);
-
-    if (error) alert('ডিলিট ত্রুটি: ' + error.message);
-
-    else await loadStudents();
+    const { data, error } = await sb.from('students').delete().eq('id', id).select('id');
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('শিক্ষার্থী ডিলিট করা যায়নি: ' + (error?.message || 'রেকর্ডটি পাওয়া যায়নি অথবা ডিলিটের অনুমতি নেই।'));
+      return;
+    }
+    await loadStudents();
+    alert('শিক্ষার্থীর তথ্য সফলভাবে ডিলিট হয়েছে।');
 
   }
 
@@ -6529,25 +6616,25 @@
 
       <div class="madrasa-form-top">
 
-        ${institutionData.logo_url ? `<img class="madrasa-form-logo" src="${institutionData.logo_url}" alt="Logo">` : '<div class="madrasa-form-logo">লোগো</div>'}
+        ${institutionData.logo_url ? `<img class="madrasa-form-logo" src="${safeImageURL(institutionData.logo_url)}" alt="Logo">` : '<div class="madrasa-form-logo">লোগো</div>'}
 
         <div class="madrasa-form-center">
 
-          <h2 class="main-title">${institutionData.madrasa_name}</h2>
+          <h2 class="main-title">${escapeHTML(institutionData.madrasa_name)}</h2>
 
-          <p class="sub-addr">${institutionData.madrasa_address}</p>
+          <p class="sub-addr">${escapeHTML(institutionData.madrasa_address)}</p>
 
           <div class="form-badge-title">ভর্তি ফরম</div>
 
           <div class="form-meta-bar">
 
-            <span>ফরম নং- <span class="fill-line">${s.form_no || ''}</span></span>
+            <span>ফরম নং- <span class="fill-line">${escapeHTML(s.form_no || '')}</span></span>
 
             <span><span class="form-check-box">${isNew ? '✓' : ''}</span>নতুন</span>
 
             <span><span class="form-check-box">${isOld ? '✓' : ''}</span>পুরাতন</span>
 
-            <span>ভর্তি ফি <span class="form-fee-box">${s.admission_fee || ''}</span></span>
+            <span>ভর্তি ফি <span class="form-fee-box">${escapeHTML(s.admission_fee || '')}</span></span>
 
           </div>
 
@@ -6555,7 +6642,7 @@
 
         </div>
 
-        <div class="form-photo-box">${s.photo_url ? `<img src="${s.photo_url}" alt="ছবি">` : 'ছবি'}</div>
+        <div class="form-photo-box">${s.photo_url ? `<img src="${safeImageURL(s.photo_url)}" alt="ছবি">` : 'ছবি'}</div>
 
       </div>
 
@@ -6567,7 +6654,7 @@
 
           <div>
 
-            আমি <span class="fill-line">${oathApplicant}</span> '${institutionData.madrasa_name}ে' ভর্তি হতে আগ্রহী। আমি এই মর্মে ওয়াদা করছি যে, মাদ্রাসার সমূহ আইন-কানুন আন্তরিকতার সঙ্গে মেনে নিয়ে সে অনুযায়ী নিজের জীবন পরিচালনা করব।
+            আমি <span class="fill-line">${escapeHTML(oathApplicant)}</span> '${escapeHTML(institutionData.madrasa_name)}ে' ভর্তি হতে আগ্রহী। আমি এই মর্মে ওয়াদা করছি যে, মাদ্রাসার সমূহ আইন-কানুন আন্তরিকতার সঙ্গে মেনে নিয়ে সে অনুযায়ী নিজের জীবন পরিচালনা করব।
 
           </div>
 
@@ -6577,7 +6664,7 @@
 
           <div>শিক্ষার্থীর স্বাক্ষর: <span class="fill-line" style="min-width:74px;"></span></div>
 
-          <div>তারিখ: <span class="fill-line" style="min-width:92px;">${s.application_date || ''}</span></div>
+          <div>তারিখ: <span class="fill-line" style="min-width:92px;">${escapeHTML(s.application_date || '')}</span></div>
 
         </div>
 
@@ -6585,77 +6672,77 @@
 
       <div class="dept-banner">শিক্ষার্থীর পূরণের জন্য</div>
 
-      <div class="dept-row">শিক্ষার্থীর নাম : <span class="fill-line" style="min-width:250px;">${s.student_name || ''}</span></div>
+      <div class="dept-row">শিক্ষার্থীর নাম : <span class="fill-line" style="min-width:250px;">${escapeHTML(s.student_name || '')}</span></div>
 
       <div class="dept-grid-2">
 
-        <div>পিতার নাম : <span class="fill-line" style="min-width:165px;">${s.father_name || ''}</span></div>
+        <div>পিতার নাম : <span class="fill-line" style="min-width:165px;">${escapeHTML(s.father_name || '')}</span></div>
 
-        <div>গ্রাম: <span class="fill-line" style="min-width:165px;">${s.village || ''}</span></div>
+        <div>গ্রাম: <span class="fill-line" style="min-width:165px;">${escapeHTML(s.village || '')}</span></div>
 
-        <div>ডাকঘর : <span class="fill-line" style="min-width:170px;">${s.post_office || ''}</span></div>
+        <div>ডাকঘর : <span class="fill-line" style="min-width:170px;">${escapeHTML(s.post_office || '')}</span></div>
 
-        <div>ইউনিয়ন: <span class="fill-line" style="min-width:158px;">${s.union_name || ''}</span></div>
+        <div>ইউনিয়ন: <span class="fill-line" style="min-width:158px;">${escapeHTML(s.union_name || '')}</span></div>
 
-        <div>উপজেলা : <span class="fill-line" style="min-width:165px;">${s.upazila || ''}</span></div>
+        <div>উপজেলা : <span class="fill-line" style="min-width:165px;">${escapeHTML(s.upazila || '')}</span></div>
 
-        <div>জেলা : <span class="fill-line" style="min-width:170px;">${s.district || upazilaDistrict || ''}</span></div>
+        <div>জেলা : <span class="fill-line" style="min-width:170px;">${escapeHTML(s.district || upazilaDistrict || '')}</span></div>
 
       </div>
 
-      <div class="dept-row">জন্ম তারিখ (জন্মনিবন্ধন অনুযায়ী) : <span class="fill-line" style="min-width:180px;">${s.dob || ''}</span></div>
+      <div class="dept-row">জন্ম তারিখ (জন্মনিবন্ধন অনুযায়ী) : <span class="fill-line" style="min-width:180px;">${escapeHTML(s.dob || '')}</span></div>
 
       <div class="dept-grid-2">
 
-        <div>অভিভাবকের নাম : <span class="fill-line" style="min-width:135px;">${s.guardian_name || ''}</span></div>
+        <div>অভিভাবকের নাম : <span class="fill-line" style="min-width:135px;">${escapeHTML(s.guardian_name || '')}</span></div>
 
-        <div>মোবাইল নং : <span class="fill-line" style="min-width:150px;">${s.guardian_mobile || ''}</span></div>
+        <div>মোবাইল নং : <span class="fill-line" style="min-width:150px;">${escapeHTML(s.guardian_mobile || '')}</span></div>
 
       </div>
 
-      <div class="dept-row">অভিভাবকের পূর্ণ ঠিকানা : <span class="fill-line" style="min-width:225px;">${s.guardian_address || ''}</span></div>
+      <div class="dept-row">অভিভাবকের পূর্ণ ঠিকানা : <span class="fill-line" style="min-width:225px;">${escapeHTML(s.guardian_address || '')}</span></div>
 
-      <div class="dept-row">অভিভাবকের সাথে সম্পর্ক : <span class="fill-line" style="min-width:215px;">${s.guardian_relation || ''}</span></div>
+      <div class="dept-row">অভিভাবকের সাথে সম্পর্ক : <span class="fill-line" style="min-width:215px;">${escapeHTML(s.guardian_relation || '')}</span></div>
 
       <div class="dept-grid-2">
 
-        <div>কোন শ্রেণীতে পড়েছে : <span class="fill-line" style="min-width:125px;">${s.previous_class || ''}</span></div>
+        <div>কোন শ্রেণীতে পড়েছে : <span class="fill-line" style="min-width:125px;">${escapeHTML(s.previous_class || '')}</span></div>
 
-        <div>কোন শ্রেণিতে পড়তে ইচ্ছুক : <span class="fill-line" style="min-width:110px;">${s.admission_class || ''}</span></div>
+        <div>কোন শ্রেণিতে পড়তে ইচ্ছুক : <span class="fill-line" style="min-width:110px;">${escapeHTML(s.admission_class || '')}</span></div>
 
       </div>
 
-      <div class="dept-row">পূর্ববর্তী প্রতিষ্ঠানের নাম (নতুনের ক্ষেত্রে) : <span class="fill-line" style="min-width:175px;">${s.previous_madrasa || ''}</span></div>
+      <div class="dept-row">পূর্ববর্তী প্রতিষ্ঠানের নাম (নতুনের ক্ষেত্রে) : <span class="fill-line" style="min-width:175px;">${escapeHTML(s.previous_madrasa || '')}</span></div>
 
       <div class="dept-banner">তা'লিমাত বিভাগের ব্যবহারের জন্য</div>
 
-      <div class="dept-row">পরীক্ষক (নতুনের জন্য) : <span class="fill-line" style="min-width:230px;">${s.examiner_name || ''}</span></div>
+      <div class="dept-row">পরীক্ষক (নতুনের জন্য) : <span class="fill-line" style="min-width:230px;">${escapeHTML(s.examiner_name || '')}</span></div>
 
       <div class="dept-grid-2">
 
-        <div>প্রাপ্ত নম্বর : <span class="fill-line" style="min-width:110px;">${s.obtained_marks || ''}</span></div>
+        <div>প্রাপ্ত নম্বর : <span class="fill-line" style="min-width:110px;">${escapeHTML(s.obtained_marks || '')}</span></div>
 
-        <div>পরীক্ষকের স্বাক্ষর ও তারিখ : <span class="fill-line" style="min-width:115px;">${s.examiner_sig_date || ''}</span></div>
+        <div>পরীক্ষকের স্বাক্ষর ও তারিখ : <span class="fill-line" style="min-width:115px;">${escapeHTML(s.examiner_sig_date || '')}</span></div>
 
       </div>
 
       <div class="dept-grid-3">
 
-        <div>বার্ষিক পরীক্ষার ফলাফল (পুরাতনের জন্য) : <span class="fill-line" style="min-width:65px;">${s.annual_result || ''}</span></div>
+        <div>বার্ষিক পরীক্ষার ফলাফল (পুরাতনের জন্য) : <span class="fill-line" style="min-width:65px;">${escapeHTML(s.annual_result || '')}</span></div>
 
-        <div>মোট মার্ক : <span class="fill-line" style="min-width:50px;">${s.total_mark || ''}</span></div>
+        <div>মোট মার্ক : <span class="fill-line" style="min-width:50px;">${escapeHTML(s.total_mark || '')}</span></div>
 
-        <div>গড় : <span class="fill-line" style="min-width:42px;">${s.average_mark || ''}</span> &nbsp; বিভাগ : <span class="fill-line" style="min-width:42px;">${s.division_name || ''}</span></div>
+        <div>গড় : <span class="fill-line" style="min-width:42px;">${escapeHTML(s.average_mark || '')}</span> &nbsp; বিভাগ : <span class="fill-line" style="min-width:42px;">${escapeHTML(s.division_name || '')}</span></div>
 
       </div>
 
-      <div class="dept-row">নাযিমে তা'লিমাতের সিদ্ধান্ত : <span class="fill-line" style="min-width:225px;">${s.nazim_decision || ''}</span></div>
+      <div class="dept-row">নাযিমে তা'লিমাতের সিদ্ধান্ত : <span class="fill-line" style="min-width:225px;">${escapeHTML(s.nazim_decision || '')}</span></div>
 
       <div class="talimat-sign-block">
 
         <div>স্বাক্ষর: <span class="fill-line" style="min-width:105px;"></span></div>
 
-        <div>তারিখ: <span class="fill-line" style="min-width:105px;">${s.nazim_date || ''}</span></div>
+        <div>তারিখ: <span class="fill-line" style="min-width:105px;">${escapeHTML(s.nazim_date || '')}</span></div>
 
       </div>
 
@@ -6665,7 +6752,7 @@
 
         <div>পরিচালকের স্বাক্ষর: <span class="fill-line" style="min-width:110px;"></span></div>
 
-        <div>তারিখ: <span class="fill-line" style="min-width:110px;">${s.ihtimam_date || ''}</span></div>
+        <div>তারিখ: <span class="fill-line" style="min-width:110px;">${escapeHTML(s.ihtimam_date || '')}</span></div>
 
       </div>
 
@@ -6685,7 +6772,7 @@
 
     if (!trimmed) return '';
 
-    return encodeURI(decodeURI(trimmed));
+    return safeImageURL(trimmed);
 
   }
 
@@ -6714,11 +6801,11 @@
 
           ${logoSrc ? `<div class="id-logo-box"><img src="${logoSrc}" crossorigin="anonymous" referrerpolicy="no-referrer" alt="Logo" onerror="this.parentElement.style.display='none';"></div>` : ''}
 
-          <span class="id-name-ar" dir="rtl" lang="ar">${institutionData.madrasa_name_ar || ''}</span>
+          <span class="id-name-ar" dir="rtl" lang="ar">${escapeHTML(institutionData.madrasa_name_ar || '')}</span>
 
-          <h4 class="id-name-bn">${institutionData.madrasa_name}</h4>
+          <h4 class="id-name-bn">${escapeHTML(institutionData.madrasa_name)}</h4>
 
-          <span class="id-name-en">${institutionData.madrasa_name_en || ''}</span>
+          <span class="id-name-en">${escapeHTML(institutionData.madrasa_name_en || '')}</span>
 
         </div>
 
@@ -6732,25 +6819,25 @@
 
         <div class="id-avatar-arc"></div>
 
-        <img class="id-photo" src="${photoSrc || fallbackAvatarSvg}" crossorigin="anonymous" referrerpolicy="no-referrer" alt="${s.student_name || 'ছবি'}" onerror="if(this.dataset.fb){return;} this.dataset.fb='1'; this.removeAttribute('crossorigin'); this.src='${photoSrc || fallbackAvatarSvg}';">
+        <img class="id-photo" src="${photoSrc || fallbackAvatarSvg}" crossorigin="anonymous" referrerpolicy="no-referrer" alt="${escapeHTML(s.student_name || 'ছবি')}" onerror="this.onerror=null; this.removeAttribute('crossorigin'); this.src='${fallbackAvatarSvg}';">
 
       </div>
 
       <div class="id-body">
 
-        <div class="id-student-name">${s.student_name || '-'}</div>
+        <div class="id-student-name">${escapeHTML(s.student_name || '-')}</div>
 
         <div class="id-details">
 
-          <div class="id-info-row"><span class="id-info-label">পিতা</span><span class="id-info-colon">:</span><span class="id-info-val">${s.father_name || '-'}</span></div>
+          <div class="id-info-row"><span class="id-info-label">পিতা</span><span class="id-info-colon">:</span><span class="id-info-val">${escapeHTML(s.father_name || '-')}</span></div>
 
-          <div class="id-info-row"><span class="id-info-label">জামাত</span><span class="id-info-colon">:</span><span class="id-info-val">${s.admission_class || '-'}</span></div>
+          <div class="id-info-row"><span class="id-info-label">জামাত</span><span class="id-info-colon">:</span><span class="id-info-val">${escapeHTML(s.admission_class || '-')}</span></div>
 
           <div class="id-info-row"><span class="id-info-label">আইডি নং</span><span class="id-info-colon">:</span><span class="id-info-val">${toBnNum(s.id)}</span></div>
 
-          <div class="id-info-row"><span class="id-info-label">শিক্ষাবর্ষ</span><span class="id-info-colon">:</span><span class="id-info-val">${yearLabel}</span></div>
+          <div class="id-info-row"><span class="id-info-label">শিক্ষাবর্ষ</span><span class="id-info-colon">:</span><span class="id-info-val">${escapeHTML(yearLabel)}</span></div>
 
-          <div class="id-info-row"><span class="id-info-label">মোবাইল</span><span class="id-info-colon">:</span><span class="id-info-val">${s.guardian_mobile || '-'}</span></div>
+          <div class="id-info-row"><span class="id-info-label">মোবাইল</span><span class="id-info-colon">:</span><span class="id-info-val">${escapeHTML(s.guardian_mobile || '-')}</span></div>
 
         </div>
 
@@ -7004,7 +7091,7 @@
 
     const safeName = String(s.student_name || 'Student').replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_');
 
-    await renderElementToJpgDownload(previewCard, `ID_Card_${s.id}_${safeName}.jpg`);
+    await renderElementToJpgDownload(previewCard, `ID_Card_${safeNumericId(s.id)}_${safeName}.jpg`);
 
   }
 
@@ -7016,7 +7103,7 @@
     const approved = allStudents.filter(s => s.application_status !== 'pending' && s.application_status !== 'rejected');
     const current = selectEl.value;
     const matched = approved.filter(s => !query || String(s.student_name || '').toLocaleLowerCase().includes(query) || String(s.id).includes(query));
-    selectEl.innerHTML = '<option value="">শিক্ষার্থী নির্বাচন করুন</option>' + matched.map(s => `<option value="${s.id}">${s.student_name} (${s.admission_class}) - ID: ${s.id}</option>`).join('');
+    selectEl.innerHTML = '<option value="">শিক্ষার্থী নির্বাচন করুন</option>' + matched.map(s => `<option value="${safeNumericId(s.id)}">${escapeHTML(s.student_name)} (${escapeHTML(s.admission_class)}) - ID: ${safeNumericId(s.id)}</option>`).join('');
     if (matched.some(s => String(s.id) === current)) selectEl.value = current;
     else if (matched.length === 1) selectEl.value = String(matched[0].id);
     generateIdCard();
@@ -7089,7 +7176,7 @@
 
     const container = document.getElementById('batchIdCardContainer');
 
-    document.getElementById('batchIdCardHeading').textContent = `A4 একক কার্ড — ${s.student_name}`;
+    document.getElementById('batchIdCardHeading').textContent = `A4 একক কার্ড — ${escapeHTML(s.student_name)}`;
 
     document.getElementById('batchIdCardPages').innerHTML = `<div class="a4-page-sheet single-card-sheet"><div class="id-card">${buildPortraitIdCardHTML(s)}</div></div>`;
 
@@ -7126,9 +7213,12 @@
 
     const total = vals.reduce((a, b) => a + b, 0);
 
-    const { error } = await sb.from('results').insert([{ student_id: Number(document.getElementById('resStudentId').value), exam_name: document.getElementById('resExamName').value, quran: vals[0], hadith: vals[1], arabic: vals[2], bangla: vals[3], general: vals[4], total_marks: total, grade: calcGrade(total) }]).select();
+    const { data, error } = await sb.from('results').insert([{ student_id: Number(document.getElementById('resStudentId').value), exam_name: document.getElementById('resExamName').value, quran: vals[0], hadith: vals[1], arabic: vals[2], bangla: vals[3], general: vals[4], total_marks: total, grade: calcGrade(total) }]).select('id');
 
-    if (error) { alert('রেজাল্ট সংরক্ষণ ত্রুটি: ' + error.message); return; }
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('রেজাল্ট সংরক্ষণ করা যায়নি: ' + (error?.message || 'ডাটাবেজে রেকর্ড তৈরি হয়েছে বলে নিশ্চিত হওয়া যায়নি।'));
+      return;
+    }
 
     e.target.reset();
 
@@ -7152,7 +7242,7 @@
 
       const s = allStudents.find(x => x.id === r.student_id) || {};
 
-      return `<tr><td>${s.student_name || 'ID: ' + r.student_id}</td><td>${s.admission_class || '-'}</td><td>${r.exam_name}</td><td>${r.total_marks} / 500</td><td><strong>${r.grade}</strong></td><td class="no-print"><button type="button" class="btn btn-sm" onclick="viewMarksheet(${r.id})">মার্কশিট</button>${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${r.id}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
+      return `<tr><td>${escapeHTML(s.student_name || ('ID: ' + r.student_id))}</td><td>${escapeHTML(s.admission_class || '-')}</td><td>${escapeHTML(r.exam_name)}</td><td>${escapeHTML(r.total_marks)} / 500</td><td><strong>${escapeHTML(r.grade)}</strong></td><td class="no-print"><button type="button" class="btn btn-sm" onclick="viewMarksheet(${safeNumericId(r.id)})">মার্কশিট</button>${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${safeNumericId(r.id)}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
 
     }).join('') : '<tr><td colspan="6" style="text-align:center; color:#6b7280;">কোনো রেজাল্ট পাওয়া যায়নি</td></tr>';
 
@@ -7180,7 +7270,7 @@
 
     container.style.display = 'block';
 
-    document.getElementById('marksheetPrintArea').innerHTML = `<h3>মার্কশিট (${r.exam_name})</h3><p><strong>নাম:</strong> ${s.student_name || '-'} | <strong>শ্রেণি:</strong> ${s.admission_class || '-'} | <strong>মোট:</strong> ${r.total_marks} (${r.grade})</p>`;
+    document.getElementById('marksheetPrintArea').innerHTML = `<h3>মার্কশিট (${escapeHTML(r.exam_name)})</h3><p><strong>নাম:</strong> ${escapeHTML(s.student_name || '-')} | <strong>শ্রেণি:</strong> ${escapeHTML(s.admission_class || '-')} | <strong>মোট:</strong> ${escapeHTML(r.total_marks)} (${escapeHTML(r.grade)})</p>`;
 
   }
 
@@ -7212,12 +7302,9 @@
 
     btn.disabled = false; btn.textContent = 'ফি জমা রেকর্ড করুন';
 
-    if (error) {
-
-      alert('ফি জমা সংরক্ষণে ত্রুটি: ' + error.message);
-
+    if (error || !Array.isArray(data) || !data[0]) {
+      alert('ফি জমা সংরক্ষণ করা যায়নি: ' + (error?.message || 'ডাটাবেজে রেকর্ড তৈরি হয়েছে বলে নিশ্চিত হওয়া যায়নি।'));
       return;
-
     }
 
     if (Array.isArray(data) && data[0]) {
@@ -7292,9 +7379,9 @@
 
     grid.innerHTML = summaryList.map(item => `
 
-      <div class="class-fee-card" onclick="selectFeeClassFilter('${item.class_name}')">
+      <div class="class-fee-card" onclick="selectFeeClassFilter(decodeURIComponent('${encodeURIComponent(String(item.class_name || ''))}'))">
 
-        <div class="class-fee-card-title">${item.class_name}</div>
+        <div class="class-fee-card-title">${escapeHTML(item.class_name)}</div>
 
         <div class="class-fee-card-amount">${toBnNum(item.total.toLocaleString())} ৳</div>
 
@@ -7340,19 +7427,19 @@
 
       <tr>
 
-        <td>${f.paid_date || '-'}</td>
+        <td>${escapeHTML(f.paid_date || '-')}</td>
 
-        <td><strong>${f.student_name}</strong></td>
+        <td><strong>${escapeHTML(f.student_name)}</strong></td>
 
-        <td>${f.class_name}</td>
+        <td>${escapeHTML(f.class_name)}</td>
 
-        <td>${f.fee_type || '-'}</td>
+        <td>${escapeHTML(f.fee_type || '-')}</td>
 
-        <td>${f.fee_month || '-'}</td>
+        <td>${escapeHTML(f.fee_month || '-')}</td>
 
         <td><strong>${toBnNum(Number(f.amount || 0).toLocaleString())} ৳</strong></td>
 
-        <td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('fees', ${f.id}, loadFees)">ডিলিট</button></td>
+        <td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('fees', ${safeNumericId(f.id)}, loadFees)">ডিলিট</button></td>
 
       </tr>
 
@@ -7444,12 +7531,9 @@
 
     btn.disabled = false; btn.textContent = 'রুটিনে যুক্ত করুন';
 
-    if (error) {
-
-      alert('রুটিন যুক্ত করতে ত্রুটি: ' + error.message);
-
+    if (error || !Array.isArray(data) || !data[0]) {
+      alert('রুটিন যুক্ত করা যায়নি: ' + (error?.message || 'ডাটাবেজে রেকর্ড তৈরি হয়েছে বলে নিশ্চিত হওয়া যায়নি।'));
       return;
-
     }
 
     if (Array.isArray(data) && data[0]) {
@@ -7514,17 +7598,17 @@
 
       <tr>
 
-        <td>${r.day_name}</td>
+        <td>${escapeHTML(r.day_name)}</td>
 
-        <td>${r.class_name}</td>
+        <td>${escapeHTML(r.class_name)}</td>
 
-        <td>${r.period_time}</td>
+        <td>${escapeHTML(r.period_time)}</td>
 
-        <td>${r.subject_name}</td>
+        <td>${escapeHTML(r.subject_name)}</td>
 
-        <td><strong>${r.teacher_name}</strong></td>
+        <td><strong>${escapeHTML(r.teacher_name)}</strong></td>
 
-        ${isAdmin ? `<td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('class_routines', ${r.id}, loadRoutines)">ডিলিট</button></td>` : ''}
+        ${isAdmin ? `<td class="no-print"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('class_routines', ${safeNumericId(r.id)}, loadRoutines)">ডিলিট</button></td>` : ''}
 
       </tr>
 
@@ -7562,12 +7646,9 @@
 
     btn.disabled = false; btn.textContent = 'নোটিশ প্রকাশ করুন';
 
-    if (error) {
-
-      alert('নোটিশ প্রকাশে ত্রুটি: ' + error.message);
-
+    if (error || !Array.isArray(data) || !data[0]) {
+      alert('নোটিশ প্রকাশ করা যায়নি: ' + (error?.message || 'ডাটাবেজে রেকর্ড তৈরি হয়েছে বলে নিশ্চিত হওয়া যায়নি।'));
       return;
-
     }
 
     if (Array.isArray(data) && data[0]) {
@@ -7610,9 +7691,9 @@
 
         <div class="notice-card dash-notice">
 
-          <strong>${n.title}</strong> <small>(${n.notice_date || '-'})</small>
+          <strong>${escapeHTML(n.title)}</strong> <small>(${escapeHTML(n.notice_date || '-')})</small>
 
-          <p style="margin:6px 0 0;">${n.body}</p>
+          <p style="margin:6px 0 0;">${escapeHTML(n.body)}</p>
 
         </div>
 
@@ -7630,13 +7711,13 @@
 
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
 
-            <strong>${n.title} <small>(${n.notice_date || '-'})</small></strong>
+            <strong>${escapeHTML(n.title)} <small>(${escapeHTML(n.notice_date || '-')})</small></strong>
 
-            ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger no-print" onclick="deleteRecord('notices', ${n.id}, loadNotices)">মুছুন</button>` : ''}
+            ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger no-print" onclick="deleteRecord('notices', ${safeNumericId(n.id)}, loadNotices)">মুছুন</button>` : ''}
 
           </div>
 
-          <p style="margin:6px 0 0;">${n.body}</p>
+          <p style="margin:6px 0 0;">${escapeHTML(n.body)}</p>
 
         </div>
 
@@ -7734,9 +7815,9 @@
 
       <div class="qp-added-item">
 
-        <div class="qp-added-item-text"><strong>${toBnNum(idx + 1)}.</strong> ${item.text}</div>
+        <div class="qp-added-item-text"><strong>${toBnNum(idx + 1)}.</strong> ${escapeHTML(item.text)}</div>
 
-        <div class="qp-added-item-marks">${item.marks}</div>
+        <div class="qp-added-item-marks">${escapeHTML(item.marks)}</div>
 
         <button type="button" class="btn btn-sm btn-danger" style="margin:0;" onclick="removeDraftQuestion('${sideKey}', ${idx})">✕</button>
 
@@ -7990,7 +8071,7 @@
 
     const combinedSummaryText = sidesPayload.map(sp => {
 
-      const qLines = sp.questions.map((q, idx) => `${toBnNum(idx + 1)}. ${q.text} [${q.marks}]`).join('\n');
+      const qLines = sp.questions.map((q, idx) => `${toBnNum(idx + 1)}. ${escapeHTML(q.text)} [${escapeHTML(q.marks)}]`).join('\n');
 
       return `${twoSides ? sp.side_label + ' — ' : ''}বিষয়: ${sp.subject_name}\n${qLines}`;
 
@@ -8052,13 +8133,10 @@
         questionPaperCloudSaved = true;
 
       } else {
-
         console.error('Question paper Supabase insert error:', error);
-
-        alert('Supabase-এ প্রশ্নপত্র সংরক্ষণ হয়নি। স্থানীয় কপিটি রাখা হবে। টেবিলে paper_data কলাম আছে কি না পরীক্ষা করুন।');
-
+        alert('প্রশ্নপত্র ডাটাবেজে সংরক্ষণ করা যায়নি: ' + (error?.message || 'রেকর্ড তৈরি হয়েছে বলে নিশ্চিত হওয়া যায়নি।') + '\n\nতালিকায় যোগ করা হয়নি। টেবিলের paper_data কলাম ও INSERT permission পরীক্ষা করুন।');
+        return;
       }
-
     }
 
     allQuestions = [payload, ...allQuestions.filter(q => String(q.id) !== String(payload.id))];
@@ -8173,21 +8251,21 @@
 
       <tr>
 
-        <td><strong>${q.class_name}</strong></td>
+        <td><strong>${escapeHTML(q.class_name)}</strong></td>
 
-        <td>${q.exam_name}</td>
+        <td>${escapeHTML(q.exam_name)}</td>
 
         <td>${formatQuestionModeBadge(q)}</td>
 
-        <td>${q.total_marks}</td>
+        <td>${escapeHTML(q.total_marks)}</td>
 
-        <td>${q.duration_text}</td>
+        <td>${escapeHTML(q.duration_text)}</td>
 
         <td class="no-print">
 
-          <button type="button" class="btn btn-sm" onclick="viewQuestionPaper(${q.id})">প্রশ্নপত্র দেখুন</button>
+          <button type="button" class="btn btn-sm" onclick="viewQuestionPaper(${safeNumericId(q.id)})">প্রশ্নপত্র দেখুন</button>
 
-          ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestionPaper(${q.id})">ডিলিট</button>` : ''}
+          ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestionPaper(${safeNumericId(q.id)})">ডিলিট</button>` : ''}
 
         </td>
 
@@ -8200,18 +8278,17 @@
   async function deleteQuestionPaper(id) {
 
     if (currentUserRole !== 'admin' || !confirm('এই প্রশ্নপত্রটি মুছে ফেলতে চান?')) return;
-
     if (sb) {
-
-      await sb.from('question_papers').delete().eq('id', id);
-
+      const { data, error } = await sb.from('question_papers').delete().eq('id', id).select('id');
+      if (error || !Array.isArray(data) || !data.length) {
+        alert('প্রশ্নপত্র ডিলিট করা যায়নি: ' + (error?.message || 'রেকর্ডটি পাওয়া যায়নি অথবা ডিলিটের অনুমতি নেই।'));
+        return;
+      }
     }
-
     allQuestions = allQuestions.filter(q => String(q.id) !== String(id));
-
     saveLocalQuestions();
-
     renderQuestionsTable();
+    alert('প্রশ্নপত্র সফলভাবে ডিলিট হয়েছে।');
 
   }
 
@@ -8323,10 +8400,10 @@
 
   function viewQuestionPaper(id) {
 
-    const q = allQuestions.find(item => String(item.id) === String(id));
-
-    if (!q) return;
-
+    const storedQuestionPaper = allQuestions.find(item => String(item.id) === String(id));
+    if (!storedQuestionPaper) return;
+    // সম্পাদনার ড্রাফট আলাদা রাখুন; ডাটাবেজে সফল সেভ না হওয়া পর্যন্ত তালিকার রেকর্ড বদলাবে না।
+    const q = { ...storedQuestionPaper };
     currentActiveQuestionPaper = q;
 
     const container = document.getElementById('questionPaperPreviewContainer');
@@ -8370,12 +8447,11 @@
     area.style.setProperty('--qp-font-size', `${Math.min(30, Math.max(8, Number(q.font_size) || 14))}px`);
     const fontInput = document.getElementById('qpPreviewFontSize');
     if (fontInput) fontInput.value = Math.min(30, Math.max(8, Number(q.font_size) || 14));
-    if (q.edited_html) area.innerHTML = q.edited_html;
+    if (q.edited_html) area.innerHTML = sanitizeQuestionPaperHTML(q.edited_html);
     area.oninput = function() {
       if (!currentActiveQuestionPaper) return;
+      // এটি কেবল অস্থায়ী সম্পাদনা; Save না করা পর্যন্ত তালিকা/লোকাল স্টোরেজ বদলাবে না।
       currentActiveQuestionPaper.edited_html = area.innerHTML;
-      const idx = allQuestions.findIndex(item => String(item.id) === String(currentActiveQuestionPaper.id));
-      if (idx >= 0) { allQuestions[idx].edited_html = area.innerHTML; saveLocalQuestions(); }
     };
 
     if (labelEl) {
@@ -8406,31 +8482,38 @@
     const area = document.getElementById('questionPaperPreviewArea');
     if (!q || !area) { alert('সংরক্ষণের জন্য কোনো প্রশ্নপত্র খোলা নেই।'); return; }
 
-    q.edited_html = area.innerHTML;
-    q.font_size = Math.min(30, Math.max(8, Number(document.getElementById('qpPreviewFontSize')?.value) || Number(q.font_size) || 14));
-    const idx = allQuestions.findIndex(item => String(item.id) === String(q.id));
-    if (idx >= 0) allQuestions[idx] = { ...allQuestions[idx], ...q };
-    saveLocalQuestions();
+    const draft = { ...q,
+      edited_html: sanitizeQuestionPaperHTML(area.innerHTML),
+      font_size: Math.min(30, Math.max(8, Number(document.getElementById('qpPreviewFontSize')?.value) || Number(q.font_size) || 14))
+    };
 
     if (!sb) {
+      Object.assign(q, draft);
+      const localIdx = allQuestions.findIndex(item => String(item.id) === String(q.id));
+      if (localIdx >= 0) allQuestions[localIdx] = { ...allQuestions[localIdx], ...draft };
+      saveLocalQuestions();
       alert('প্রশ্নপত্রের পরিবর্তন এই ডিভাইসে সংরক্ষিত হয়েছে। Supabase সংযোগ না থাকায় অন্য ডিভাইসে পাওয়া যাবে না।');
       return;
     }
 
     const dbPayload = {
-      class_name: q.class_name,
-      exam_name: q.exam_name,
-      total_marks: q.total_marks,
-      duration_text: q.duration_text,
-      questions_text: q.questions_text || '',
-      paper_data: getQuestionPaperExtraData(q)
+      class_name: draft.class_name,
+      exam_name: draft.exam_name,
+      total_marks: draft.total_marks,
+      duration_text: draft.duration_text,
+      questions_text: draft.questions_text || '',
+      paper_data: getQuestionPaperExtraData(draft)
     };
     const { data, error } = await sb.from('question_papers').update(dbPayload).eq('id', q.id).select('id');
     if (error || !Array.isArray(data) || !data.length) {
       console.error('Question paper Supabase update error:', error);
-      alert('Supabase-এ পরিবর্তন সংরক্ষণ করা যায়নি। স্থানীয় কপি রাখা হয়েছে। টেবিলের paper_data কলাম ও অনুমতি পরীক্ষা করুন।');
+      alert('প্রশ্নপত্র আপডেট করা যায়নি: ' + (error?.message || 'রেকর্ডটি পাওয়া যায়নি অথবা আপডেটের অনুমতি নেই।') + '\n\nতালিকার সংরক্ষিত তথ্য পরিবর্তন করা হয়নি।');
       return;
     }
+    Object.assign(q, draft);
+    const idx = allQuestions.findIndex(item => String(item.id) === String(q.id));
+    if (idx >= 0) allQuestions[idx] = { ...allQuestions[idx], ...draft };
+    saveLocalQuestions();
     alert('প্রশ্নপত্রের সব পরিবর্তন Supabase-এ সংরক্ষিত হয়েছে।');
   }
 
@@ -8444,8 +8527,6 @@
     if (currentActiveQuestionPaper) {
       currentActiveQuestionPaper.font_size = size;
       currentActiveQuestionPaper.edited_html = area.innerHTML;
-      const idx = allQuestions.findIndex(item => String(item.id) === String(currentActiveQuestionPaper.id));
-      if (idx >= 0) { allQuestions[idx].font_size = size; allQuestions[idx].edited_html = area.innerHTML; saveLocalQuestions(); }
     }
   }
 
@@ -8874,19 +8955,19 @@
 
       <tr>
 
-        <td class="no-print"><img class="thumb" src="${st.photo_url || ''}" alt=""></td>
+        <td class="no-print"><img class="thumb" src="${safeImageURL(st.photo_url)}" alt=""></td>
 
-        <td><strong>${st.staff_name}</strong></td>
+        <td><strong>${escapeHTML(st.staff_name)}</strong></td>
 
-        <td>${st.designation}</td>
+        <td>${escapeHTML(st.designation)}</td>
 
-        <td>${st.mobile}</td>
+        <td>${escapeHTML(st.mobile)}</td>
 
-        <td>${st.qualification || '-'}</td>
+        <td>${escapeHTML(st.qualification || '-')}</td>
 
-        <td>${st.address || '-'}</td>
+        <td>${escapeHTML(st.address || '-')}</td>
 
-        <td class="no-print">${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('staff_members', ${st.id}, loadStaff)">ডিলিট</button>` : ''}</td>
+        <td class="no-print">${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('staff_members', ${safeNumericId(st.id)}, loadStaff)">ডিলিট</button>` : ''}</td>
 
       </tr>
 
@@ -8920,11 +9001,13 @@
 
     if (!sb || currentUserRole !== 'admin' || !confirm('মুছে ফেলতে চান?')) return;
 
-    const { error } = await sb.from(table).delete().eq('id', id);
-
-    if (error) alert('ডিলিট ত্রুটি: ' + error.message);
-
-    else await reloadFn();
+    const { data, error } = await sb.from(table).delete().eq('id', id).select('id');
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('ডিলিট করা যায়নি: ' + (error?.message || 'রেকর্ডটি পাওয়া যায়নি অথবা ডিলিটের অনুমতি নেই।'));
+      return;
+    }
+    await reloadFn();
+    alert('তথ্য সফলভাবে ডিলিট হয়েছে।');
 
   }
 
