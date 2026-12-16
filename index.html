@@ -2947,7 +2947,7 @@
 
               <tr>
 
-                <th>আইডি</th><th>ফরম নং</th><th class="no-print">ছবি</th><th>শিক্ষার্থীর নাম</th>
+                <th>ফরম নং</th><th class="no-print">ছবি</th><th>শিক্ষার্থীর নাম</th>
 
                 <th>পিতার নাম</th><th>শ্রেণি</th><th>মোবাইল নং</th><th class="no-print">অ্যাকশন</th>
 
@@ -6456,13 +6456,13 @@
 
     const tbody = document.getElementById('studentTableBody');
 
-    if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#6b7280;">কোনো শিক্ষার্থী পাওয়া যায়নি</td></tr>'; return; }
+    if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#6b7280;">কোনো শিক্ষার্থী পাওয়া যায়নি</td></tr>'; return; }
 
     tbody.innerHTML = filtered.map(s => `
 
       <tr>
 
-        <td>${safeNumericId(s.id)}</td><td>${escapeHTML(s.form_no || '-')}</td><td class="no-print"><img class="thumb" src="${safeImageURL(s.photo_url)}" alt=""></td>
+        <td>${escapeHTML(s.form_no || '-')}</td><td class="no-print"><img class="thumb" src="${safeImageURL(s.photo_url)}" alt=""></td>
 
         <td><strong>${escapeHTML(s.student_name)}</strong></td><td>${escapeHTML(s.father_name)}</td><td>${escapeHTML(s.admission_class)}</td><td>${escapeHTML(s.guardian_mobile)}</td>
 
