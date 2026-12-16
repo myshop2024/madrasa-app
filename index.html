@@ -2176,6 +2176,59 @@
 
       .print-target .list-print-header { display: block !important; }
 
+      /* শিক্ষক ও স্টাফ তালিকার প্রিন্ট PDF ডাউনলোডের মতো সম্পূর্ণ A4 প্রস্থে হবে। */
+      @page staffListPrintPage {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      .print-target#staffListPrintArea {
+        page: staffListPrintPage !important;
+        box-sizing: border-box !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 8mm !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+
+      .print-target#staffListPrintArea .list-print-header {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 0 6mm !important;
+        text-align: center !important;
+      }
+
+      .print-target#staffListPrintArea table {
+        display: table !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        margin: 0 !important;
+        font-size: 9pt !important;
+      }
+
+      .print-target#staffListPrintArea th,
+      .print-target#staffListPrintArea td {
+        box-sizing: border-box !important;
+        padding: 5px 6px !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+        font-size: 9pt !important;
+      }
+
+      .print-target#staffListPrintArea tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
       /* প্রিন্ট এরিয়ার ভেতরে চিহ্নিত UI/অ্যাকশন অংশ বাদ থাকবে। */
       .print-target .no-print,
       .print-target #batchIdCardHeading { display: none !important; }
