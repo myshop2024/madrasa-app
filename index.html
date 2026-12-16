@@ -4299,11 +4299,98 @@
 
   }
 
+  function downloadAdmissionFormPDF(container) {
+
+    const madrasaTitle = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
+    const clone = container.cloneNode(true);
+
+    clone.classList.add('print-target');
+    clone.querySelectorAll('.no-print, button, input, select, textarea').forEach(el => el.remove());
+
+    // মূল পেজের সম্পূর্ণ CSS ও ফন্ট-লিংক কপি করা হচ্ছে, যাতে ডাউনলোড কপিতে
+    // ভর্তি ফরমের বাংলা ফন্ট, কলাম, ছবি, সিগনেচার ও স্পেসিং এলোমেলো না হয়।
+    const headStyles = Array.from(document.head.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map(el => el.outerHTML).join('\n');
+
+    const pdfWin = window.open('', '_blank', 'width=900,height=700');
+    if (!pdfWin) {
+      alert('PDF তৈরি করার উইন্ডো খোলা যায়নি। ব্রাউজারের pop-up অনুমতি দিন।');
+      return;
+    }
+
+    pdfWin.document.open();
+    pdfWin.document.write(`<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${madrasaTitle} — ভর্তি ফরম</title>
+${headStyles}
+<style>
+  @page admissionFormDownload { size: A4 portrait; margin: 0; }
+  html, body {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body { font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif; }
+  #admissionPrintArea.print-target {
+    page: admissionFormDownload !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    min-width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    padding: 8mm !important;
+    border: 1.5px solid #111 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: visible !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  @media screen {
+    body { margin: 0 auto !important; }
+  }
+</style>
+</head>
+<body>
+${clone.outerHTML.replace('class="print-doc-box print-target"', 'id="admissionPrintArea" class="print-doc-box print-target"')}
+<script>
+  (async function () {
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+    const imgs = Array.from(document.images);
+    await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(resolve => {
+      img.onload = resolve; img.onerror = resolve;
+    })));
+    window.focus();
+    setTimeout(() => window.print(), 300);
+  })();
+<\/script>
+</body>
+</html>`);
+    pdfWin.document.close();
+
+  }
+
   function downloadListPDF(containerId, subtitleText) {
 
     const container = document.getElementById(containerId);
 
     if (!container) return;
+
+    if (containerId === 'admissionPrintArea') {
+      downloadAdmissionFormPDF(container);
+      return;
+    }
 
     const madrasaTitle = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
 
