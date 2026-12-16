@@ -2048,6 +2048,39 @@
 
       }
 
+      /* ভর্তি ফরম A4 পৃষ্ঠার নির্ধারিত 0.6in মার্জিনের ভেতরে সম্পূর্ণ জায়গা ব্যবহার করবে। */
+      .print-target#admissionPrintArea.print-doc-box {
+
+        box-sizing: border-box !important;
+
+        width: 100% !important;
+
+        height: 10.49in !important;
+
+        min-height: 10.49in !important;
+
+        max-height: none !important;
+
+        margin: 0 !important;
+
+        padding: 8px 12px !important;
+
+        border: 1.5px solid #111 !important;
+
+        display: flex !important;
+
+        flex-direction: column !important;
+
+        justify-content: space-between !important;
+
+        overflow: visible !important;
+
+        page-break-inside: avoid !important;
+
+        break-inside: avoid !important;
+
+      }
+
       .print-target .a4-page-sheet {
 
         box-sizing: border-box !important;
