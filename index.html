@@ -3499,7 +3499,9 @@
 
             <button type="button" class="btn btn-sm no-print" style="margin-top:0;" onclick="applyQuestionPaperFontSize()">ফন্ট সাইজ প্রয়োগ</button>
 
-            <span class="no-print" style="font-size:0.82rem;">প্রশ্নপত্রের লেখায় সরাসরি ক্লিক করে সম্পাদনা করুন।</span>
+            <button type="button" class="btn btn-sm no-print" style="margin-top:0;" onclick="saveQuestionPaperChanges()">পরিবর্তন সংরক্ষণ</button>
+
+            <span class="no-print" style="font-size:0.82rem;">প্রশ্নপত্রের লেখায় সরাসরি ক্লিক করে সম্পাদনা করুন। পরিবর্তন শেষে সংরক্ষণ করুন।</span>
 
             <span id="qpLayoutModeLabel" style="font-size:0.84rem; font-weight:700; color:#0f5132;"></span>
 
@@ -8022,6 +8024,8 @@
 
     };
 
+    let questionPaperCloudSaved = false;
+
     if (sb) {
 
       const dbPayload = {
@@ -8034,7 +8038,9 @@
 
         duration_text: payload.duration_text,
 
-        questions_text: payload.questions_text
+        questions_text: payload.questions_text,
+
+        paper_data: getQuestionPaperExtraData(payload)
 
       };
 
@@ -8043,6 +8049,13 @@
       if (!error && Array.isArray(data) && data[0]) {
 
         payload.id = data[0].id;
+        questionPaperCloudSaved = true;
+
+      } else {
+
+        console.error('Question paper Supabase insert error:', error);
+
+        alert('Supabase-এ প্রশ্নপত্র সংরক্ষণ হয়নি। স্থানীয় কপিটি রাখা হবে। টেবিলে paper_data কলাম আছে কি না পরীক্ষা করুন।');
 
       }
 
@@ -8070,7 +8083,7 @@
 
     viewQuestionPaper(payload.id);
 
-    alert('প্রশ্নপত্র সফলভাবে সংরক্ষিত হয়েছে!');
+    alert(questionPaperCloudSaved ? 'প্রশ্নপত্র Supabase এবং এই ডিভাইসে সংরক্ষিত হয়েছে!' : 'প্রশ্নপত্র এই ডিভাইসে সংরক্ষিত হয়েছে। Supabase-এ সংরক্ষণ নিশ্চিত হয়নি।');
 
   });
 
@@ -8102,9 +8115,11 @@
 
     const dbRows = (data || []).map(row => {
 
+      const savedPaperData = row.paper_data && typeof row.paper_data === 'object' ? row.paper_data : {};
+
       const localMatch = localItems.find(l => String(l.id) === String(row.id));
 
-      return localMatch ? { ...row, ...localMatch } : row;
+      return Object.keys(savedPaperData).length ? { ...row, ...savedPaperData } : (localMatch ? { ...row, ...localMatch } : row);
 
     });
 
@@ -8371,6 +8386,52 @@
 
     container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
+  }
+
+
+  function getQuestionPaperExtraData(q) {
+    return {
+      font_size: Math.min(30, Math.max(8, Number(q.font_size) || 14)),
+      paper_size: q.paper_size || 'A4',
+      orientation: q.orientation || 'portrait',
+      two_sides: Boolean(q.two_sides || Number(q.column_count) === 2),
+      column_count: Number(q.column_count) || (q.two_sides ? 2 : 1),
+      sides_data: Array.isArray(q.sides_data) ? q.sides_data : [],
+      edited_html: typeof q.edited_html === 'string' ? q.edited_html : ''
+    };
+  }
+
+  async function saveQuestionPaperChanges() {
+    const q = currentActiveQuestionPaper;
+    const area = document.getElementById('questionPaperPreviewArea');
+    if (!q || !area) { alert('সংরক্ষণের জন্য কোনো প্রশ্নপত্র খোলা নেই।'); return; }
+
+    q.edited_html = area.innerHTML;
+    q.font_size = Math.min(30, Math.max(8, Number(document.getElementById('qpPreviewFontSize')?.value) || Number(q.font_size) || 14));
+    const idx = allQuestions.findIndex(item => String(item.id) === String(q.id));
+    if (idx >= 0) allQuestions[idx] = { ...allQuestions[idx], ...q };
+    saveLocalQuestions();
+
+    if (!sb) {
+      alert('প্রশ্নপত্রের পরিবর্তন এই ডিভাইসে সংরক্ষিত হয়েছে। Supabase সংযোগ না থাকায় অন্য ডিভাইসে পাওয়া যাবে না।');
+      return;
+    }
+
+    const dbPayload = {
+      class_name: q.class_name,
+      exam_name: q.exam_name,
+      total_marks: q.total_marks,
+      duration_text: q.duration_text,
+      questions_text: q.questions_text || '',
+      paper_data: getQuestionPaperExtraData(q)
+    };
+    const { data, error } = await sb.from('question_papers').update(dbPayload).eq('id', q.id).select('id');
+    if (error || !Array.isArray(data) || !data.length) {
+      console.error('Question paper Supabase update error:', error);
+      alert('Supabase-এ পরিবর্তন সংরক্ষণ করা যায়নি। স্থানীয় কপি রাখা হয়েছে। টেবিলের paper_data কলাম ও অনুমতি পরীক্ষা করুন।');
+      return;
+    }
+    alert('প্রশ্নপত্রের সব পরিবর্তন Supabase-এ সংরক্ষিত হয়েছে।');
   }
 
   function applyQuestionPaperFontSize() {
