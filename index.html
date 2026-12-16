@@ -2048,33 +2048,54 @@
 
       }
 
-      /* ভর্তি ফরম: নির্দিষ্ট উচ্চতায় আটকে না রেখে সব কনটেন্ট স্বাভাবিকভাবে প্রিন্ট হবে। */
-      .print-target#admissionPrintArea.print-doc-box {
+      /* ভর্তি ফরমের জন্য আলাদা A4 পেজ: পেপারের চারপাশে ব্রাউজার মার্জিন নয়। */
+      @page admissionFormPage {
+        size: A4 portrait;
+        margin: 0;
+      }
 
-        box-sizing: border-box !important;
-
-        width: 100% !important;
-
-        height: auto !important;
-
-        min-height: 0 !important;
-
-        max-height: none !important;
-
-        margin: 0 !important;
-
-        padding: 8px 12px !important;
-
-        border: 1.5px solid #111 !important;
-
+      /* ভর্তি ফরমকে A4 পেপারের প্রায় সম্পূর্ণ প্রিন্টযোগ্য জায়গায় বসানো হবে। */
+      body:has(#admissionPrintArea.print-target) #formPreviewModal {
+        position: static !important;
         display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
 
+      body:has(#admissionPrintArea.print-target) #formPreviewModal .modal-box {
+        width: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
         overflow: visible !important;
+      }
 
-        page-break-inside: auto !important;
-
-        break-inside: auto !important;
-
+      .print-target#admissionPrintArea.print-doc-box {
+        page: admissionFormPage !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        margin: 0 !important;
+        padding: 8mm !important;
+        border: 1.5px solid #111 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        overflow: visible !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
 
       /* ফরমের প্রতিটি তথ্যের ব্লক অযথা মাঝখান থেকে ভাঙবে না। */
