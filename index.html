@@ -8483,7 +8483,7 @@
 
         <title>${escapeHtmlText(q.class_name)} - ${escapeHtmlText(q.exam_name)}</title>
 
-        <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
 
         <style>
 
@@ -8698,9 +8698,103 @@
 
   }
 
-  function downloadQuestionPaperPDF() {
+  async function downloadQuestionPaperPDF() {
 
-    printQuestionPaper();
+    const q = currentActiveQuestionPaper || allQuestions[0];
+    if (!q) {
+      alert('ডাউনলোড করার মতো কোনো প্রশ্নপত্র পাওয়া যায়নি।');
+      return;
+    }
+
+    if (typeof html2canvas !== 'function' || !window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+      alert('PDF ডাউনলোডের প্রয়োজনীয় লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
+      return;
+    }
+
+    let pdfFrame = null;
+    try {
+      const { widthMm, heightMm, isLandscape } = getQuestionSheetDimensions(q);
+      const marginMm = 8;
+      const contentWidthMm = Math.max(20, widthMm - marginMm * 2);
+      const contentHeightMm = Math.max(20, heightMm - marginMm * 2);
+
+      // আলাদা, অদৃশ্য ডকুমেন্টে প্রশ্নপত্র রেন্ডার হবে; এখানে print() ডাকা হয় না।
+      const printableHTML = buildPrintableQuestionDocumentHTML(q)
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+        .replace('</head>', `<style>
+          html, body { width: ${widthMm}mm !important; min-width: ${widthMm}mm !important; margin: 0 !important; padding: 0 !important; }
+          body { padding: ${marginMm}mm !important; overflow: visible !important; }
+          .qp-print-sheet { width: 100% !important; min-height: ${contentHeightMm}mm !important; height: auto !important; }
+        </style></head>`);
+
+      pdfFrame = document.createElement('iframe');
+      pdfFrame.setAttribute('aria-hidden', 'true');
+      pdfFrame.style.cssText = `position:fixed;left:-20000px;top:0;width:${widthMm}mm;height:${heightMm}mm;border:0;visibility:visible;`;
+      document.body.appendChild(pdfFrame);
+
+      const frameDoc = pdfFrame.contentDocument;
+      frameDoc.open();
+      frameDoc.write(printableHTML);
+      frameDoc.close();
+
+      if (frameDoc.fonts && frameDoc.fonts.ready) {
+        await frameDoc.fonts.ready;
+      }
+      await new Promise(resolve => setTimeout(resolve, 350));
+
+      const sheet = frameDoc.querySelector('.qp-print-sheet');
+      if (!sheet) throw new Error('প্রশ্নপত্রের কনটেন্ট তৈরি করা যায়নি।');
+
+      const fullCanvas = await html2canvas(sheet, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#ffffff',
+        logging: false,
+        windowWidth: pdfFrame.contentWindow.document.documentElement.scrollWidth,
+        windowHeight: Math.max(heightMm * 4, sheet.scrollHeight)
+      });
+
+      if (!fullCanvas.width || !fullCanvas.height) throw new Error('প্রশ্নপত্রের ছবি তৈরি করা যায়নি।');
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({
+        orientation: isLandscape ? 'landscape' : 'portrait',
+        unit: 'mm',
+        format: [widthMm, heightMm],
+        compress: true
+      });
+
+      // ক্যানভাসকে কাগজের মাপ অনুযায়ী পৃষ্ঠা-উচ্চতায় ভাগ করে সব পৃষ্ঠা যোগ করা হয়।
+      const pagePixelHeight = Math.max(1, Math.floor(fullCanvas.width * contentHeightMm / contentWidthMm));
+      let pageIndex = 0;
+      for (let sourceY = 0; sourceY < fullCanvas.height; sourceY += pagePixelHeight) {
+        const sliceHeight = Math.min(pagePixelHeight, fullCanvas.height - sourceY);
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = fullCanvas.width;
+        pageCanvas.height = sliceHeight;
+        const pageContext = pageCanvas.getContext('2d');
+        pageContext.fillStyle = '#ffffff';
+        pageContext.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+        pageContext.drawImage(fullCanvas, 0, sourceY, fullCanvas.width, sliceHeight, 0, 0, fullCanvas.width, sliceHeight);
+
+        if (pageIndex > 0) pdf.addPage([widthMm, heightMm], isLandscape ? 'landscape' : 'portrait');
+        const renderedHeightMm = sliceHeight * contentWidthMm / fullCanvas.width;
+        pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', marginMm, marginMm, contentWidthMm, renderedHeightMm, undefined, 'FAST');
+        pageCanvas.width = 0;
+        pageCanvas.height = 0;
+        pageIndex++;
+      }
+
+      const safeClass = String(q.class_name || 'class').replace(/[^\w\u0980-\u09FF-]+/g, '_');
+      const safeExam = String(q.exam_name || 'exam').replace(/[^\w\u0980-\u09FF-]+/g, '_');
+      pdf.save(`Question_Paper_${safeClass}_${safeExam}.pdf`);
+    } catch (error) {
+      console.error('Question paper PDF download error:', error);
+      alert('PDF ডাউনলোড করা যায়নি। আবার চেষ্টা করুন। প্রয়োজনে ব্রাউজারের Console-এর ত্রুটি দেখুন।');
+    } finally {
+      if (pdfFrame && pdfFrame.parentNode) pdfFrame.parentNode.removeChild(pdfFrame);
+    }
 
   }
 
