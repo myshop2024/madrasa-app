@@ -1342,6 +1342,8 @@
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
 
     .modal-overlay.open { display: flex; }
+    /* Edit modal-এর উপর crop modal দেখাতে হবে, যাতে ছবি নির্বাচন করলেই crop UI সামনে আসে। */
+    #cropModal { z-index: 1101; }
 
     .modal-box { background: #fff; width: 100%; max-width: 860px; max-height: 90vh; overflow-y: auto; border-radius: 10px; padding: 20px; }
 
