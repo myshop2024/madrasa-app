@@ -2108,7 +2108,15 @@
 
       .print-target .list-print-header { display: block !important; }
 
-      .print-target .no-print { display: none !important; }
+      /* প্রিন্ট এরিয়ার ভেতরে চিহ্নিত UI/অ্যাকশন অংশ বাদ থাকবে। */
+      .print-target .no-print,
+      .print-target #batchIdCardHeading { display: none !important; }
+
+      /* আইডি কার্ডের শিরোনাম স্ক্রিনে থাকবে, কিন্তু কার্ড প্রিন্টে নয়। */
+      .print-target button,
+      .print-target input,
+      .print-target select,
+      .print-target textarea { display: none !important; }
 
       @page { size: A4 portrait; margin: 0.6in; }
 
@@ -8584,17 +8592,17 @@
 
     const previousTargets = Array.from(document.querySelectorAll('.print-target'));
     const previousTargetClasses = previousTargets.map(el => [el, el.classList.contains('print-target')]);
-    const changedDisplays = [];
+    const changedDisplays = new Map();
     const changedHidden = [];
-    const hiddenSiblings = [];
+    const hiddenSiblings = new Map();
 
-    // প্রিন্টযোগ্য অংশের বাইরের sibling কনটেন্ট সাময়িকভাবে সরিয়ে দিন,
-    // যাতে লুকানো ফর্ম/হেডার ফাঁকা জায়গা দখল করে তালিকাকে পরের পৃষ্ঠায় না ঠেলে দেয়।
+    // নির্দিষ্ট প্রিন্ট এরিয়া পর্যন্ত প্রতিটি স্তরে শুধু তার বাইরের sibling লুকান।
+    // Map ব্যবহারে একই উপাদানের আগের display মান একবারই সংরক্ষিত হয়।
     let node = target;
     while (node && node !== document.body) {
       const computed = window.getComputedStyle(node);
       if (computed.display === 'none') {
-        changedDisplays.push([node, node.style.display]);
+        if (!changedDisplays.has(node)) changedDisplays.set(node, node.style.display);
         node.style.display = 'block';
       }
       if (node.hidden) {
@@ -8603,8 +8611,8 @@
       }
       if (node.parentElement) {
         Array.from(node.parentElement.children).forEach(sibling => {
-          if (sibling !== node) {
-            hiddenSiblings.push([sibling, sibling.style.display]);
+          if (sibling !== node && !hiddenSiblings.has(sibling)) {
+            hiddenSiblings.set(sibling, sibling.style.display);
             sibling.style.display = 'none';
           }
         });
@@ -8623,10 +8631,10 @@
       cleaned = true;
       window.removeEventListener('afterprint', cleanup);
       target.classList.remove('print-target');
-      if (target.style.display !== previousDisplay) target.style.display = previousDisplay;
-      changedDisplays.forEach(([el, value]) => { el.style.display = value; });
+      target.style.display = previousDisplay;
+      changedDisplays.forEach((value, el) => { el.style.display = value; });
       changedHidden.forEach(el => { el.hidden = true; });
-      hiddenSiblings.forEach(([el, value]) => { el.style.display = value; });
+      hiddenSiblings.forEach((value, el) => { el.style.display = value; });
       previousTargetClasses.forEach(([el, hadClass]) => {
         if (hadClass) el.classList.add('print-target');
         else el.classList.remove('print-target');
@@ -8637,7 +8645,7 @@
     activePrintCleanup = cleanup;
     window.addEventListener('afterprint', cleanup, { once: true });
 
-    // Fonts/images লোড হওয়ার সামান্য সময় দিয়ে তারপর প্রিন্ট ডায়ালগ খুলুন।
+    // Fonts লোড হওয়ার পর দুইটি animation frame অপেক্ষা করে প্রিন্ট ডায়ালগ খুলুন।
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     Promise.resolve(ready).catch(() => {}).then(() => {
       requestAnimationFrame(() => {
@@ -8652,7 +8660,7 @@
       });
     });
 
-    // কিছু মোবাইল ব্রাউজারে afterprint event না এলে দীর্ঘ সময় পর পরিষ্কার হবে।
+    // কিছু ব্রাউজারে afterprint না এলে সর্বোচ্চ ১০ মিনিট পর অবস্থা ফিরিয়ে আনুন।
     setTimeout(() => { if (activePrintCleanup === cleanup) cleanup(); }, 600000);
 
   }
