@@ -2685,7 +2685,7 @@
 
             </div>
 
-            <div class="form-group"><label>ফরম নং</label><input type="text" id="formNo" placeholder="যেমন: ১০১"></div>
+            <div class="form-group"><label>ফরম নং (স্বয়ংক্রিয়)</label><input type="text" id="formNo" placeholder="সংরক্ষণের সময় তৈরি হবে" readonly><small>শ্রেণি ও বর্তমান শিক্ষাবর্ষ অনুযায়ী সংরক্ষণের সময় স্বয়ংক্রিয়ভাবে নির্ধারিত হবে।</small></div>
 
             <div class="form-group">
 
@@ -3624,6 +3624,8 @@
             <div class="form-group"><label>মুহতামিম/পরিচালকের নাম</label><input type="text" id="setMuhtamimName"></div>
 
             <div class="form-group"><label>মুহতামিম/পরিচালকের মোবাইল নাম্বার</label><input type="tel" id="setMuhtamimMobile"></div>
+
+            <div class="form-group"><label>বর্তমান শিক্ষাবর্ষ *</label><input type="text" id="setAcademicYear" inputmode="numeric" placeholder="যেমন: ২০২৭" required><small>শিক্ষাবর্ষ পরিবর্তন করলে প্রতিটি শ্রেণির নতুন ফরম নম্বর ০০০০১ থেকে শুরু হবে।</small></div>
 
             <div class="form-group"><label>মাদ্রাসার লোগো আপলোড</label><input type="file" id="setLogoFile" accept="image/*"></div>
 
@@ -6050,6 +6052,8 @@
 
     if (document.getElementById('setMuhtamimMobile')) document.getElementById('setMuhtamimMobile').value = institutionData.muhtamim_mobile || '';
 
+    if (document.getElementById('setAcademicYear')) document.getElementById('setAcademicYear').value = institutionData.academic_year || '';
+
     updateQuestionLayoutControls();
 
     generateIdCard();
@@ -6087,6 +6091,8 @@
       muhtamim_name: document.getElementById('setMuhtamimName').value.trim(),
 
       muhtamim_mobile: document.getElementById('setMuhtamimMobile')?.value.trim() || '',
+
+      academic_year: document.getElementById('setAcademicYear')?.value.trim() || '',
 
       logo_url: logoUrl,
 
@@ -6157,8 +6163,21 @@
 
       const stName = document.getElementById('studentName').value.trim();
       const admClass = document.getElementById('admissionClass').value;
+      const academicYear = String(institutionData.academic_year || '').trim();
+      if (!academicYear) throw new Error('অ্যাডমিন সেটিংস থেকে বর্তমান শিক্ষাবর্ষ নির্ধারণ করা হয়নি। আগে শিক্ষাবর্ষ সংরক্ষণ করুন।');
+      if (!admClass) throw new Error('ভর্তির শ্রেণি নির্বাচন করুন।');
+
+      const { data: generatedFormNo, error: formNoError } = await sb.rpc('generate_admission_form_no', {
+        p_academic_year: academicYear,
+        p_admission_class: admClass
+      });
+      if (formNoError) throw new Error('স্বয়ংক্রিয় ফরম নম্বর তৈরি করা যায়নি: ' + formNoError.message);
+      if (typeof generatedFormNo !== 'string' || !generatedFormNo) throw new Error('Supabase থেকে বৈধ ফরম নম্বর পাওয়া যায়নি।');
+      document.getElementById('formNo').value = generatedFormNo;
+
       const payload = {
-        form_no: document.getElementById('formNo').value,
+        form_no: generatedFormNo,
+        academic_year: academicYear,
         student_category: document.getElementById('studentCategory').value,
         admission_fee: document.getElementById('admissionFee').value,
         oath_applicant_name: document.getElementById('oathApplicantName').value || stName,
