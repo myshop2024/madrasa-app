@@ -8900,6 +8900,8 @@
 
   }
 
+  let editingStaffId = null;
+
   document.getElementById('staffForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!sb) { alert('Supabase সংযোগ পাওয়া যায়নি। কনফিগারেশন পরীক্ষা করুন।'); return; }
@@ -8907,7 +8909,7 @@
     if (!e.target.checkValidity()) { e.target.reportValidity(); return; }
 
     const btn = document.getElementById('staffSubmitBtn');
-    const originalLabel = 'স্টাফ তথ্য সংরক্ষণ করুন';
+    const originalLabel = editingStaffId !== null ? 'পরিবর্তন সংরক্ষণ করুন' : 'স্টাফ তথ্য সংরক্ষণ করুন';
     btn.disabled = true;
     btn.textContent = 'সংরক্ষণ হচ্ছে...';
     try {
@@ -8917,7 +8919,8 @@
       if (selectedOriginal && !photoFile) {
         throw new Error('স্টাফের ছবি নির্বাচন করা হয়েছে, কিন্তু ক্রপ নিশ্চিত করা হয়নি। ছবিটি ক্রপ করে আবার সংরক্ষণ করুন।');
       }
-      let photoUrl = '';
+      const existingStaff = editingStaffId !== null ? allStaff.find(x => String(x.id) === String(editingStaffId)) : null;
+      let photoUrl = existingStaff?.photo_url || '';
       if (photoFile) {
         photoUrl = await uploadFile(photoFile, 'staff');
         if (!photoUrl) throw new Error('ক্রপ করা স্টাফের ছবি আপলোড হয়নি। Storage bucket ও policy পরীক্ষা করুন।');
@@ -8931,15 +8934,20 @@
         address: document.getElementById('staffAddress').value.trim(),
         photo_url: photoUrl
       };
-      const { data, error } = await sb.from('staff_members').insert([payload]).select();
+      const result = editingStaffId !== null
+        ? await sb.from('staff_members').update(payload).eq('id', editingStaffId).select()
+        : await sb.from('staff_members').insert([payload]).select();
+      const { data, error } = result;
       if (error) throw error;
       if (!Array.isArray(data) || !data[0]) throw new Error('স্টাফের তথ্য ডাটাবেজে সংরক্ষিত হয়েছে কি না নিশ্চিত হওয়া যায়নি।');
 
-      allStaff = [data[0], ...allStaff.filter(x => x.id !== data[0].id)];
+      allStaff = [data[0], ...allStaff.filter(x => String(x.id) !== String(data[0].id))];
+      editingStaffId = null;
       renderStaffTable();
       e.target.reset();
       resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'staffPhotoCropBtn');
-      alert('স্টাফের তথ্য সফলভাবে সংরক্ষিত হয়েছে!');
+      alert('স্টাফের তথ্য সফলভাবে ' + (existingStaff ? 'আপডেট' : 'সংরক্ষণ') + ' হয়েছে!');
+      document.getElementById('staffSubmitBtn').textContent = 'স্টাফ তথ্য সংরক্ষণ করুন';
       await loadStaff();
     } catch (err) {
       console.error('Staff submit error:', err);
@@ -8947,12 +8955,36 @@
       const isMissingTable = /Could not find the table|relation .*staff_members.* does not exist|schema cache/i.test(message);
       alert('স্টাফ তথ্য সংরক্ষণে ত্রুটি: ' + message + (isMissingTable
         ? '\n\nসমাধান: Supabase SQL Editor-এ দেওয়া staff_members_setup.sql ফাইলের SQL চালান। এরপর Project Settings > API থেকে schema cache reload করুন অথবা কিছুক্ষণ অপেক্ষা করে অ্যাপ রিফ্রেশ করুন।'
-        : '\n\nSupabase-এর staff_members INSERT policy, Storage permission এবং সংযোগ পরীক্ষা করুন।'));
+        : '\n\nSupabase-এর staff_members INSERT/UPDATE policy, Storage permission এবং সংযোগ পরীক্ষা করুন।'));
     } finally {
       btn.disabled = false;
-      btn.textContent = originalLabel;
+      btn.textContent = editingStaffId !== null ? 'পরিবর্তন সংরক্ষণ করুন' : 'স্টাফ তথ্য সংরক্ষণ করুন';
     }
   });
+
+  function editStaff(id) {
+    if (currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন স্টাফের তথ্য এডিট করতে পারবেন।'); return; }
+    const st = allStaff.find(x => String(x.id) === String(id));
+    if (!st) { alert('স্টাফের তথ্য পাওয়া যায়নি। তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।'); return; }
+
+    editingStaffId = st.id;
+    document.getElementById('staffName').value = st.staff_name || '';
+    document.getElementById('staffDesignation').value = st.designation || '';
+    document.getElementById('staffMobile').value = st.mobile || '';
+    document.getElementById('staffQualification').value = st.qualification || '';
+    document.getElementById('staffAddress').value = st.address || '';
+
+    // ছবি পরিবর্তন না করলে আগের ছবিই থাকবে; নতুন ছবি নিলে আগের crop flow চলবে।
+    resetPhotoPickerUI('staffPhoto', 'staffPhotoStatus', 'staffPhotoPreview', 'staffPhotoClearBtn', st.photo_url ? 'আগের ছবি রাখা হবে (নতুন ছবি নির্বাচন করলে পরিবর্তন হবে)' : 'কোনো ছবি নির্বাচন করা হয়নি', 'staffPhotoCropBtn');
+    const preview = document.getElementById('staffPhotoPreview');
+    if (st.photo_url) {
+      preview.src = safeImageURL(st.photo_url);
+      preview.style.display = 'block';
+    }
+    const btn = document.getElementById('staffSubmitBtn');
+    btn.textContent = 'পরিবর্তন সংরক্ষণ করুন';
+    document.getElementById('staffForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   function renderStaffTable() {
 
@@ -8988,7 +9020,7 @@
 
         <td>${escapeHTML(st.address || '-')}</td>
 
-        <td class="no-print">${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('staff_members', ${safeNumericId(st.id)}, loadStaff)">ডিলিট</button>` : ''}</td>
+        <td class="no-print">${isAdmin ? `<button type="button" class="btn btn-sm btn-outline" onclick="editStaff(${safeNumericId(st.id)})">এডিট</button> <button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('staff_members', ${safeNumericId(st.id)}, loadStaff)">ডিলিট</button>` : ''}</td>
 
       </tr>
 
