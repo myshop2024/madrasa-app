@@ -2048,16 +2048,16 @@
 
       }
 
-      /* ভর্তি ফরম A4 পৃষ্ঠার নির্ধারিত 0.6in মার্জিনের ভেতরে সম্পূর্ণ জায়গা ব্যবহার করবে। */
+      /* ভর্তি ফরম: নির্দিষ্ট উচ্চতায় আটকে না রেখে সব কনটেন্ট স্বাভাবিকভাবে প্রিন্ট হবে। */
       .print-target#admissionPrintArea.print-doc-box {
 
         box-sizing: border-box !important;
 
         width: 100% !important;
 
-        height: 10.49in !important;
+        height: auto !important;
 
-        min-height: 10.49in !important;
+        min-height: 0 !important;
 
         max-height: none !important;
 
@@ -2067,13 +2067,26 @@
 
         border: 1.5px solid #111 !important;
 
-        display: flex !important;
-
-        flex-direction: column !important;
-
-        justify-content: space-between !important;
+        display: block !important;
 
         overflow: visible !important;
+
+        page-break-inside: auto !important;
+
+        break-inside: auto !important;
+
+      }
+
+      /* ফরমের প্রতিটি তথ্যের ব্লক অযথা মাঝখান থেকে ভাঙবে না। */
+      .print-target#admissionPrintArea .madrasa-form-top,
+      .print-target#admissionPrintArea .oath-row-flex,
+      .print-target#admissionPrintArea .dept-banner,
+      .print-target#admissionPrintArea .dept-row,
+      .print-target#admissionPrintArea .dept-grid-2,
+      .print-target#admissionPrintArea .dept-grid-3,
+      .print-target#admissionPrintArea .talimat-sign-block,
+      .print-target#admissionPrintArea .ihtimam-sign-block,
+      .print-target#admissionPrintArea .form-footer-note {
 
         page-break-inside: avoid !important;
 
