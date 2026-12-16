@@ -6489,7 +6489,7 @@
 
     if (currentUserRole !== 'admin') return;
 
-    const s = allStudents.find(x => x.id === id);
+    const s = allStudents.find(x => Number(x.id) === Number(id));
 
     if (!s) return;
 
@@ -6528,6 +6528,13 @@
     const id = Number(document.getElementById('editStudentId').value);
 
     const newPhoto = croppedPhotoFiles['editStudentPhoto'] || null;
+    const pendingPhoto = rawOriginalPhotoFiles['editStudentPhoto'] || document.getElementById('editStudentPhoto')?.files?.[0] || null;
+
+    // ছবি নির্বাচন করা হলেও ক্রপ নিশ্চিত না করলে পুরোনো ছবি দিয়ে নীরবে Save হতে দেব না।
+    if (pendingPhoto && !newPhoto) {
+      alert('নতুন ছবিটি ক্রপ সম্পন্ন হয়নি। আগে “আবার ক্রপ করুন” বা ক্রপ সম্পন্ন করে তারপর সংরক্ষণ করুন।');
+      return;
+    }
 
     let photoUrl = document.getElementById('editExistingPhotoUrl').value || null;
 
@@ -6576,9 +6583,21 @@
       alert('শিক্ষার্থীর তথ্য আপডেট করা যায়নি: ' + (error?.message || 'শিক্ষার্থীটি পাওয়া যায়নি অথবা আপডেটের অনুমতি নেই।'));
       return;
     }
-    alert('শিক্ষার্থীর তথ্য সফলভাবে আপডেট হয়েছে!');
+    // তালিকার বর্তমান ডেটা সঙ্গে সঙ্গে হালনাগাদ করি, যাতে আইডি কার্ডেও নতুন ছবি দেখা যায়।
+    const updatedStudent = allStudents.find(student => Number(student.id) === Number(id));
+    if (updatedStudent) updatedStudent.photo_url = photoUrl;
+
+    const selectedCardStudentId = document.getElementById('idCardStudentSelect')?.value;
     closeEditModal();
+    resetPhotoPickerUI('editStudentPhoto', 'editPhotoStatus', 'editPhotoPreview', 'editPhotoClearBtn', 'নতুন ছবি নির্বাচন করা হয়নি', 'editPhotoCropBtn');
     await loadStudents();
+    if (selectedCardStudentId) {
+      const cardSelect = document.getElementById('idCardStudentSelect');
+      if (cardSelect) cardSelect.value = selectedCardStudentId;
+    }
+    generateIdCard();
+    renderStudentTable();
+    alert('শিক্ষার্থীর তথ্য ও ছবি সফলভাবে আপডেট হয়েছে। আইডি কার্ডও হালনাগাদ করা হয়েছে।');
 
   });
 
