@@ -5094,42 +5094,37 @@
 
   function applyFeaturePermissions() {
     const isAdmin = currentUserRole === 'admin';
-    const rules = [
-      ['admissionTab', 'admission', 'view'], ['listTab', 'students', 'view'],
-      ['idCardTab', 'idcard', 'view'], ['resultTab', 'results', 'view'],
-      ['routineTab', 'routine', 'view'], ['questionTab', 'questions', 'view']
-    ];
-    rules.forEach(([tab, module, action]) => {
+    // ইউজার/অ্যাডমিন উভয়ের জন্য নির্ধারিত সব মেনু দৃশ্যমান ও প্রবেশযোগ্য।
+    ['admissionTab', 'listTab', 'idCardTab', 'resultTab', 'routineTab', 'questionTab'].forEach(tab => {
       const nav = document.querySelector(`nav.side-nav button[data-tab="${tab}"]`);
-      const section = document.getElementById(tab);
-      const allowed = isAdmin || hasPermission(module, action) ||
-        (module === 'admission' && hasPermission(module, 'create'));
-      // ইউজার প্রোফাইলে সব নির্ধারিত মেনু বাটন দেখাবে;
-      // তবে switchTab() অনুমতি না থাকলে সংশ্লিষ্ট পেজ খুলতে দেবে না।
-      if (nav) nav.style.display = (allowed || !isAdmin) ? '' : 'none';
-      if (section && !allowed) section.classList.remove('active');
+      if (nav) nav.style.display = '';
     });
 
     const setVisible = (selector, allowed) => document.querySelectorAll(selector).forEach(el => {
       el.style.display = allowed ? '' : 'none';
     });
 
+    // তৈরি/পরিবর্তনের ফর্ম সংশ্লিষ্ট অনুমতি ছাড়া ব্যবহার করা যাবে না।
     setVisible('#admissionForm', isAdmin || hasPermission('admission', 'create'));
     setVisible('#resultForm', isAdmin || hasPermission('results', 'marks'));
-    setVisible('#routineForm', isAdmin || hasPermission('routine', 'create'));
+    // সাধারণ ইউজার ক্লাস রুটিন শুধু দেখতে পারবে।
+    setVisible('#routineForm', isAdmin);
+    setVisible('#routineTab .routine-form', isAdmin);
     setVisible('#questionForm', isAdmin || hasPermission('questions', 'create'));
 
-    // Existing admin-only presentation is retained for all other admin modules.
     document.querySelectorAll('#resultForm, #routineForm, #questionForm').forEach(el => el.classList.remove('admin-only'));
 
+    // রুটিনের প্রিন্ট/ডাউনলোডসহ ব্যবস্থাপনা অপশন সাধারণ ইউজারের জন্য বন্ধ।
+    setVisible('#routineTab .toolbar-actions', isAdmin);
+    setVisible('#routineTab .routine-form-actions', isAdmin);
+
     const actionRules = [
-      ['#studentListPrintArea', 'students', 'view'],
-      ['#idCardTab .id-toolbar', 'idcard', 'view'],
-      ['#resultTab .toolbar-actions', 'results', 'print'],
-      ['#routineTab .toolbar-actions', 'routine', 'print'],
-      ['#questionTab .toolbar-actions', 'questions', 'print']
+      ['#studentListPrintArea', isAdmin || hasPermission('students', 'view') || hasPermission('students', 'print')],
+      ['#idCardTab .id-toolbar', isAdmin || hasPermission('idcard', 'view')],
+      ['#resultTab .toolbar-actions', isAdmin || hasPermission('results', 'print') || hasPermission('results', 'view')],
+      ['#questionTab .toolbar-actions', isAdmin || hasPermission('questions', 'print') || hasPermission('questions', 'view')]
     ];
-    actionRules.forEach(([selector, module, action]) => setVisible(selector, isAdmin || hasPermission(module, action) || hasPermission(module, 'view')));
+    actionRules.forEach(([selector, allowed]) => setVisible(selector, allowed));
   }
 
   async function fetchUserProfile(user) {
@@ -5969,17 +5964,7 @@
 
   function switchTab(tabId, btn) {
 
-    const tabPermissions = {
-      admissionTab: ['admission', 'view'], listTab: ['students', 'view'],
-      idCardTab: ['idcard', 'view'], resultTab: ['results', 'view'],
-      routineTab: ['routine', 'view'], questionTab: ['questions', 'view']
-    };
-    const required = tabPermissions[tabId];
-    if (required && currentUserRole !== 'admin' && !hasPermission(required[0], required[1]) &&
-        !(tabId === 'admissionTab' && hasPermission('admission', 'create'))) {
-      alert('এই অপশন ব্যবহারের অনুমতি আপনার নেই।');
-      return;
-    }
+    // সব নির্ধারিত মেনুতে প্রবেশ করা যাবে; সম্পাদনা/ডিলিট আলাদা অনুমতিতে নিয়ন্ত্রিত হবে।
 
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 
@@ -6680,7 +6665,8 @@
 
   function renderStudentTable() {
 
-    const isAdmin = currentUserRole === 'admin';
+    const canEditStudent = currentUserRole === 'admin' || hasPermission('students', 'edit');
+    const canDeleteStudent = currentUserRole === 'admin' || hasPermission('students', 'delete');
 
     const filtered = getFilteredStudents();
 
@@ -6702,7 +6688,7 @@
 
           <button type="button" class="btn btn-sm btn-outline" onclick="openStudentIdCard(${safeNumericId(s.id)})">আইডি কার্ড</button>
 
-          ${isAdmin ? `<button type="button" class="btn btn-sm btn-warning" onclick="openEditModal(${safeNumericId(s.id)})">এডিট</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteStudent(${safeNumericId(s.id)})">ডিলিট</button>` : ''}
+          ${canEditStudent ? `<button type="button" class="btn btn-sm btn-warning" onclick="openEditModal(${safeNumericId(s.id)})">এডিট</button>` : ''}${canDeleteStudent ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteStudent(${safeNumericId(s.id)})">ডিলিট</button>` : ''}
 
         </td>
 
@@ -6738,7 +6724,7 @@
 
   function openEditModal(id) {
 
-    if (currentUserRole !== 'admin') return;
+    if (currentUserRole !== 'admin' && !hasPermission('students', 'edit')) { alert('শিক্ষার্থীর তথ্য এডিট করার অনুমতি নেই।'); return; }
 
     const s = allStudents.find(x => Number(x.id) === Number(id));
 
@@ -7506,13 +7492,13 @@
 
     allResults = data || [];
 
-    const isAdmin = currentUserRole === 'admin';
+    const canDeleteResult = currentUserRole === 'admin' || hasPermission('results', 'delete');
 
     document.getElementById('resultTableBody').innerHTML = allResults.length ? allResults.map(r => {
 
       const s = allStudents.find(x => x.id === r.student_id) || {};
 
-      return `<tr><td>${escapeHTML(s.student_name || ('ID: ' + r.student_id))}</td><td>${escapeHTML(s.admission_class || '-')}</td><td>${escapeHTML(r.exam_name)}</td><td>${escapeHTML(r.total_marks)} / 500</td><td><strong>${escapeHTML(r.grade)}</strong></td><td class="no-print"><button type="button" class="btn btn-sm" onclick="viewMarksheet(${safeNumericId(r.id)})">মার্কশিট</button>${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${safeNumericId(r.id)}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
+      return `<tr><td>${escapeHTML(s.student_name || ('ID: ' + r.student_id))}</td><td>${escapeHTML(s.admission_class || '-')}</td><td>${escapeHTML(r.exam_name)}</td><td>${escapeHTML(r.total_marks)} / 500</td><td><strong>${escapeHTML(r.grade)}</strong></td><td class="no-print"><button type="button" class="btn btn-sm" onclick="viewMarksheet(${safeNumericId(r.id)})">মার্কশিট</button>${canDeleteResult ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${safeNumericId(r.id)}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
 
     }).join('') : '<tr><td colspan="6" style="text-align:center; color:#6b7280;">কোনো রেজাল্ট পাওয়া যায়নি</td></tr>';
 
@@ -7777,7 +7763,7 @@
 
     e.preventDefault();
 
-    if (!sb || !hasPermission('routine', 'create')) { alert('রুটিন তৈরির অনুমতি নেই।'); return; }
+    if (!sb || currentUserRole !== 'admin') { alert('ক্লাস রুটিন পরিবর্তন করার অনুমতি শুধু অ্যাডমিনের আছে।'); return; }
 
     const btn = document.getElementById('routineSubmitBtn');
 
@@ -8535,7 +8521,7 @@
 
           <button type="button" class="btn btn-sm" onclick="viewQuestionPaper(${safeNumericId(q.id)})">প্রশ্নপত্র দেখুন</button>
 
-          ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestionPaper(${safeNumericId(q.id)})">ডিলিট</button>` : ''}
+          ${(isAdmin || hasPermission('questions', 'delete')) ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteQuestionPaper(${safeNumericId(q.id)})">ডিলিট</button>` : ''}
 
         </td>
 
@@ -8547,7 +8533,7 @@
 
   async function deleteQuestionPaper(id) {
 
-    if (!hasPermission('questions', 'delete') || !confirm('এই প্রশ্নপত্রটি মুছে ফেলতে চান?')) { if (!hasPermission('questions', 'delete')) alert('প্রশ্নপত্র ডিলিট করার অনুমতি নেই।'); return; }
+    if (!(currentUserRole === 'admin' || hasPermission('questions', 'delete')) || !confirm('এই প্রশ্নপত্রটি মুছে ফেলতে চান?')) { if (!hasPermission('questions', 'delete')) alert('প্রশ্নপত্র ডিলিট করার অনুমতি নেই।'); return; }
     if (sb) {
       const { data, error } = await sb.from('question_papers').delete().eq('id', id).select('id');
       if (error || !Array.isArray(data) || !data.length) {
@@ -9301,7 +9287,10 @@
 
   async function deleteRecord(table, id, reloadFn) {
 
-    if (!sb || currentUserRole !== 'admin' || !confirm('মুছে ফেলতে চান?')) return;
+    const permissionModule = ({ students: 'students', results: 'results', class_routines: 'routine', notices: 'notices', fees: 'fees', staff_members: 'staff' })[table];
+    const allowed = currentUserRole === 'admin' || (table !== 'class_routines' && permissionModule && hasPermission(permissionModule, 'delete'));
+    if (!sb || !allowed) { alert('এই তথ্য ডিলিট করার অনুমতি নেই।'); return; }
+    if (!confirm('মুছে ফেলতে চান?')) return;
 
     const { data, error } = await sb.from(table).delete().eq('id', id).select('id');
     if (error || !Array.isArray(data) || !data.length) {
