@@ -2270,7 +2270,16 @@
 
     }
 
-  </style>
+  
+    .permission-module { border:1px solid #dbe3ea; border-radius:8px; padding:12px; margin:10px 0; background:#f8fafc; }
+    .permission-module h4 { margin:0 0 10px; color:var(--primary); }
+    .permission-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:9px; }
+    .permission-grid label { display:flex; align-items:center; gap:6px; font-size:.9rem; }
+    .permission-grid input { width:auto; }
+    #permissionEditorModal.open { display:flex; }
+    @media(max-width:600px) { #permissionEditorModal .modal-box { width:96%; padding:12px; } .permission-grid { grid-template-columns:1fr 1fr; } }
+
+</style>
 
 </head>
 
@@ -3754,6 +3763,22 @@
 
 </div>
 
+<div id="permissionEditorModal" class="modal-overlay">
+  <div class="modal-box" style="max-width:760px; max-height:90vh; overflow:auto;">
+    <div class="modal-header">
+      <h3 id="permissionEditorTitle" style="margin:0;">ইউজার অনুমতি নির্ধারণ</h3>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closePermissionEditor()">বন্ধ করুন</button>
+    </div>
+    <input type="hidden" id="permissionEditorUserId">
+    <p class="info-banner">প্রতিটি অপশনের জন্য আলাদা অনুমতি চালু বা বন্ধ করুন। অ্যাডমিনের সব অনুমতি স্বয়ংক্রিয়ভাবে থাকবে।</p>
+    <div id="permissionEditorContent"></div>
+    <div class="toolbar-actions" style="justify-content:flex-end;">
+      <button type="button" class="btn" onclick="saveUserPermissions()">অনুমতি সংরক্ষণ করুন</button>
+      <button type="button" class="btn btn-outline" onclick="closePermissionEditor()">বাতিল</button>
+    </div>
+  </div>
+</div>
+
 <div id="formPreviewModal" class="modal-overlay">
 
   <div class="modal-box" style="max-width:920px;">
@@ -4051,6 +4076,7 @@
   let currentAuthUserId = null, appInitialized = false, signingUpInProgress = false, notifChannel = null;
 
   let currentAuthMode = 'admin_login', currentUserRole = 'user';
+  let currentUserPermissions = {};
 
   let cameraStream = null, activeCameraInputId = null, activeCameraStatusId = null, activeCameraPreviewId = null, activeCameraClearBtnId = null, activeCameraCropBtnId = null;
 
@@ -4983,21 +5009,142 @@
 
   }
 
+  const PERMISSION_MODULES = {
+    admission: { label: 'ভর্তি ফরম (আবেদন)', actions: { view: 'দেখা', create: 'আবেদন করা', edit: 'এডিট', approve: 'অনুমোদন', delete: 'ডিলিট', print: 'প্রিন্ট', download: 'ডাউনলোড' } },
+    students: { label: 'শ্রেণিভিত্তিক তালিকা', actions: { view: 'তালিকা দেখা', details: 'বিস্তারিত দেখা', create: 'শিক্ষার্থী যুক্ত', edit: 'এডিট', delete: 'ডিলিট', print: 'প্রিন্ট', download: 'ডাউনলোড' } },
+    idcard: { label: 'আইডি কার্ড', actions: { view: 'দেখা', create: 'কার্ড তৈরি', edit: 'তথ্য/ছবি পরিবর্তন', print: 'প্রিন্ট', download: 'ডাউনলোড' } },
+    results: { label: 'রেজাল্ট/মার্কশিট', actions: { view: 'রেজাল্ট দেখা', marks: 'নম্বর যুক্ত', edit: 'নম্বর এডিট', publish: 'রেজাল্ট প্রকাশ', delete: 'ডিলিট', print: 'মার্কশিট প্রিন্ট', download: 'ডাউনলোড' } },
+    routine: { label: 'ক্লাস রুটিন', actions: { view: 'দেখা', create: 'তৈরি', edit: 'এডিট', delete: 'ডিলিট', print: 'প্রিন্ট', download: 'ডাউনলোড' } },
+    questions: { label: 'প্রশ্ন তৈরি করুন', actions: { view: 'প্রশ্নপত্র দেখা', create: 'তৈরি', edit: 'এডিট', delete: 'ডিলিট', print: 'প্রিন্ট', download: 'PDF/CSV ডাউনলোড' } }
+  };
+
+  function defaultUserPermissions() {
+    const result = {};
+    Object.keys(PERMISSION_MODULES).forEach(key => {
+      result[key] = {};
+      Object.keys(PERMISSION_MODULES[key].actions).forEach(action => result[key][action] = false);
+    });
+    result.admission.view = true;
+    result.admission.create = true;
+    return result;
+  }
+
+  function normalizeUserPermissions(value) {
+    const defaults = defaultUserPermissions();
+    if (!value || typeof value !== 'object') return defaults;
+    Object.keys(PERMISSION_MODULES).forEach(module => {
+      Object.keys(PERMISSION_MODULES[module].actions).forEach(action => {
+        if (typeof value?.[module]?.[action] === 'boolean') defaults[module][action] = value[module][action];
+      });
+    });
+    return defaults;
+  }
+
+  function hasPermission(module, action) {
+    if (currentUserRole === 'admin') return true;
+    return currentUserPermissions?.[module]?.[action] === true;
+  }
+
+  function renderPermissionEditor(userId) {
+    const user = allUsersList.find(u => String(u.id) === String(userId));
+    if (!user) return;
+    const current = normalizeUserPermissions(user.permissions);
+    const content = document.getElementById('permissionEditorContent');
+    const title = document.getElementById('permissionEditorTitle');
+    if (!content) return;
+    document.getElementById('permissionEditorUserId').value = userId;
+    if (title) title.textContent = `অনুমতি নির্ধারণ: ${user.full_name || user.email || 'ইউজার'}`;
+    content.innerHTML = Object.entries(PERMISSION_MODULES).map(([module, config]) => `
+      <div class="permission-module">
+        <h4>${escapeHTML(config.label)}</h4>
+        <div class="permission-grid">
+          ${Object.entries(config.actions).map(([action, label]) => `
+            <label><input type="checkbox" data-permission-module="${module}" data-permission-action="${action}" ${current[module][action] ? 'checked' : ''}> ${escapeHTML(label)}</label>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('permissionEditorModal').classList.add('open');
+  }
+
+  function closePermissionEditor() {
+    document.getElementById('permissionEditorModal')?.classList.remove('open');
+  }
+
+  async function saveUserPermissions() {
+    if (!sb || currentUserRole !== 'admin') return;
+    const userId = document.getElementById('permissionEditorUserId')?.value;
+    const permissions = defaultUserPermissions();
+    document.querySelectorAll('#permissionEditorContent [data-permission-module]').forEach(input => {
+      const module = input.dataset.permissionModule;
+      const action = input.dataset.permissionAction;
+      if (permissions[module] && action in permissions[module]) permissions[module][action] = input.checked;
+    });
+    const { data, error } = await sb.from('user_profiles').update({ permissions }).eq('id', userId).select('id');
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('অনুমতি সংরক্ষণ করা যায়নি। Supabase-এ user_profiles.permissions JSONB কলাম আছে কি না পরীক্ষা করুন। ত্রুটি: ' + (error?.message || 'আপডেট নিশ্চিত করা যায়নি।'));
+      return;
+    }
+    const target = allUsersList.find(u => String(u.id) === String(userId));
+    if (target) target.permissions = permissions;
+    closePermissionEditor();
+    renderUsersTable();
+    alert('ইউজারের অনুমতি সংরক্ষণ হয়েছে।');
+  }
+
+  function applyFeaturePermissions() {
+    const isAdmin = currentUserRole === 'admin';
+    const rules = [
+      ['admissionTab', 'admission', 'view'], ['listTab', 'students', 'view'],
+      ['idCardTab', 'idcard', 'view'], ['resultTab', 'results', 'view'],
+      ['routineTab', 'routine', 'view'], ['questionTab', 'questions', 'view']
+    ];
+    rules.forEach(([tab, module, action]) => {
+      const nav = document.querySelector(`nav.side-nav button[data-tab="${tab}"]`);
+      const section = document.getElementById(tab);
+      const allowed = isAdmin || hasPermission(module, action) ||
+        (module === 'admission' && hasPermission(module, 'create'));
+      if (nav) nav.style.display = allowed ? '' : 'none';
+      if (section && !allowed) section.classList.remove('active');
+    });
+
+    const setVisible = (selector, allowed) => document.querySelectorAll(selector).forEach(el => {
+      el.style.display = allowed ? '' : 'none';
+    });
+
+    setVisible('#admissionForm', isAdmin || hasPermission('admission', 'create'));
+    setVisible('#resultForm', isAdmin || hasPermission('results', 'marks'));
+    setVisible('#routineForm', isAdmin || hasPermission('routine', 'create'));
+    setVisible('#questionForm', isAdmin || hasPermission('questions', 'create'));
+
+    // Existing admin-only presentation is retained for all other admin modules.
+    document.querySelectorAll('#resultForm, #routineForm, #questionForm').forEach(el => el.classList.remove('admin-only'));
+
+    const actionRules = [
+      ['#studentListPrintArea', 'students', 'view'],
+      ['#idCardTab .id-toolbar', 'idcard', 'view'],
+      ['#resultTab .toolbar-actions', 'results', 'print'],
+      ['#routineTab .toolbar-actions', 'routine', 'print'],
+      ['#questionTab .toolbar-actions', 'questions', 'print']
+    ];
+    actionRules.forEach(([selector, module, action]) => setVisible(selector, isAdmin || hasPermission(module, action) || hasPermission(module, 'view')));
+  }
+
   async function fetchUserProfile(user) {
 
     const fallbackRole = user?.user_metadata?.role === 'user' ? 'user' : 'admin';
 
-    if (!sb || !user?.id) return { role: fallbackRole, is_active: true, is_approved: fallbackRole === 'admin', full_name: user?.user_metadata?.full_name || '' };
+    if (!sb || !user?.id) return { role: fallbackRole, is_active: true, is_approved: fallbackRole === 'admin', full_name: user?.user_metadata?.full_name || '', permissions: defaultUserPermissions() };
 
-    const { data, error } = await sb.from('user_profiles').select('role, is_active, is_approved, full_name').eq('id', user.id).single();
+    const { data, error } = await sb.from('user_profiles').select('role, is_active, is_approved, full_name, permissions').eq('id', user.id).single();
 
     if (error || !data) {
 
-      return { role: fallbackRole, is_active: true, is_approved: fallbackRole === 'admin', full_name: user?.user_metadata?.full_name || '' };
+      return { role: fallbackRole, is_active: true, is_approved: fallbackRole === 'admin', full_name: user?.user_metadata?.full_name || '', permissions: defaultUserPermissions() };
 
     }
 
-    return { ...data, is_approved: data.is_approved === undefined || data.is_approved === null ? (data.role === 'admin') : Boolean(data.is_approved) };
+    return { ...data, permissions: normalizeUserPermissions(data.permissions), is_approved: data.is_approved === undefined || data.is_approved === null ? (data.role === 'admin') : Boolean(data.is_approved) };
 
   }
 
@@ -5034,6 +5181,8 @@
     if (banner) banner.style.display = isAdmin ? 'none' : 'block';
 
     if (submitBtn) submitBtn.textContent = isAdmin ? 'ভর্তি তথ্য সংরক্ষণ করুন' : 'ভর্তি আবেদন জমা দিন';
+
+    applyFeaturePermissions();
 
   }
 
@@ -5757,6 +5906,7 @@
 
     document.getElementById('adminEmailDisplay').textContent = profile.full_name || user?.email || 'ব্যবহারকারী';
 
+    currentUserPermissions = normalizeUserPermissions(profile.permissions);
     applyRolePermissions(profile.role);
 
     if (!appInitialized) {
@@ -5816,6 +5966,18 @@
   }
 
   function switchTab(tabId, btn) {
+
+    const tabPermissions = {
+      admissionTab: ['admission', 'view'], listTab: ['students', 'view'],
+      idCardTab: ['idcard', 'view'], resultTab: ['results', 'view'],
+      routineTab: ['routine', 'view'], questionTab: ['questions', 'view']
+    };
+    const required = tabPermissions[tabId];
+    if (required && currentUserRole !== 'admin' && !hasPermission(required[0], required[1]) &&
+        !(tabId === 'admissionTab' && hasPermission('admission', 'create'))) {
+      alert('এই অপশন ব্যবহারের অনুমতি আপনার নেই।');
+      return;
+    }
 
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 
@@ -5958,6 +6120,8 @@
         <td class="no-print">
 
           ${!u.is_approved ? `<button type="button" class="btn btn-sm" onclick="toggleUserApproval('${safeNumericId(u.id)}', true)">✓ অনুমোদন করুন</button>` : `<button type="button" class="btn btn-sm btn-outline" onclick="toggleUserApproval('${safeNumericId(u.id)}', false)">অনুমোদন বাতিল</button>`}
+
+          <button type="button" class="btn btn-sm btn-outline" onclick="renderPermissionEditor('${safeNumericId(u.id)}')">অনুমতি নির্ধারণ</button>
 
           <button type="button" class="btn btn-sm ${u.is_active ? 'btn-warning' : ''}" onclick="toggleUserActive('${safeNumericId(u.id)}', ${!u.is_active})">${u.is_active ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}</button>
 
@@ -6688,7 +6852,7 @@
 
   async function deleteStudent(id) {
 
-    if (!sb || currentUserRole !== 'admin' || !confirm('মুছে ফেলতে চান?')) return;
+    if (!sb || !hasPermission('students', 'delete') || !confirm('মুছে ফেলতে চান?')) { if (!hasPermission('students', 'delete')) alert('শিক্ষার্থী ডিলিট করার অনুমতি নেই।'); return; }
 
     const { data, error } = await sb.from('students').delete().eq('id', id).select('id');
     if (error || !Array.isArray(data) || !data.length) {
@@ -7311,7 +7475,7 @@
 
     e.preventDefault();
 
-    if (!sb || currentUserRole !== 'admin') return;
+    if (!sb || !hasPermission('results', 'marks')) { alert('রেজাল্টে নম্বর দেওয়ার অনুমতি নেই।'); return; }
 
     const vals = ['subQuran','subHadith','subArabic','subBangla','subGeneral'].map(id => Number(document.getElementById(id).value));
 
@@ -7611,7 +7775,7 @@
 
     e.preventDefault();
 
-    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন রুটিন যুক্ত করতে পারবেন।'); return; }
+    if (!sb || !hasPermission('routine', 'create')) { alert('রুটিন তৈরির অনুমতি নেই।'); return; }
 
     const btn = document.getElementById('routineSubmitBtn');
 
@@ -8089,7 +8253,7 @@
 
     e.preventDefault();
 
-    if (currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন প্রশ্ন তৈরি করতে পারবেন।'); return; }
+    if (!hasPermission('questions', 'create')) { alert('প্রশ্নপত্র তৈরির অনুমতি নেই।'); return; }
 
     syncDraftSubjectsFromInputs();
 
@@ -8381,7 +8545,7 @@
 
   async function deleteQuestionPaper(id) {
 
-    if (currentUserRole !== 'admin' || !confirm('এই প্রশ্নপত্রটি মুছে ফেলতে চান?')) return;
+    if (!hasPermission('questions', 'delete') || !confirm('এই প্রশ্নপত্রটি মুছে ফেলতে চান?')) { if (!hasPermission('questions', 'delete')) alert('প্রশ্নপত্র ডিলিট করার অনুমতি নেই।'); return; }
     if (sb) {
       const { data, error } = await sb.from('question_papers').delete().eq('id', id).select('id');
       if (error || !Array.isArray(data) || !data.length) {
