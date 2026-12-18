@@ -3039,6 +3039,8 @@
 
           <div class="form-grid">
 
+            <div class="form-group"><label>শ্রেণি নির্বাচন *</label><select id="resultClassFilter" required onchange="filterResultStudents()"><option value="">প্রথমে শ্রেণি নির্বাচন করুন</option></select></div>
+
             <div class="form-group"><label>শিক্ষার্থী নির্বাচন *</label><select id="resStudentId" class="student-dropdown" required></select></div>
 
             <div class="form-group"><label>পরীক্ষার নাম *</label><input type="text" id="resExamName" placeholder="যেমন: বার্ষিক পরীক্ষা ২০২৬" required></div>
@@ -6437,6 +6439,43 @@
     const options = '<option value="">শিক্ষার্থী নির্বাচন করুন</option>' + approved.map(s => `<option value="${safeNumericId(s.id)}">${escapeHTML(s.student_name)} (${escapeHTML(s.admission_class)}) - ID: ${safeNumericId(s.id)}</option>`).join('');
 
     document.querySelectorAll('.student-dropdown').forEach(sel => { const prev = sel.value; sel.innerHTML = options; if (prev) sel.value = prev; });
+
+    const classFilter = document.getElementById('resultClassFilter');
+    if (classFilter) {
+      const previousClass = classFilter.value;
+      classFilter.innerHTML = '<option value="">প্রথমে শ্রেণি নির্বাচন করুন</option>' + CLASSES.map(cls => `<option value="${escapeHTML(cls)}">${escapeHTML(cls)}</option>`).join('');
+      if (CLASSES.includes(previousClass)) classFilter.value = previousClass;
+      filterResultStudents();
+    }
+
+  }
+
+  function filterResultStudents() {
+
+    const classFilter = document.getElementById('resultClassFilter');
+    const studentSelect = document.getElementById('resStudentId');
+    if (!classFilter || !studentSelect) return;
+
+    const selectedClass = classFilter.value;
+    const previousStudent = studentSelect.value;
+
+    if (!selectedClass) {
+      studentSelect.innerHTML = '<option value="">আগে শ্রেণি নির্বাচন করুন</option>';
+      return;
+    }
+
+    const matchedStudents = allStudents.filter(s =>
+      s.application_status !== 'pending' &&
+      s.application_status !== 'rejected' &&
+      s.admission_class === selectedClass
+    );
+
+    studentSelect.innerHTML = '<option value="">শিক্ষার্থী নির্বাচন করুন</option>' +
+      matchedStudents.map(s => `<option value="${safeNumericId(s.id)}">${escapeHTML(s.student_name)} - ID: ${safeNumericId(s.id)}</option>`).join('');
+
+    if (matchedStudents.some(s => String(s.id) === previousStudent)) {
+      studentSelect.value = previousStudent;
+    }
 
   }
 
