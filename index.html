@@ -2497,7 +2497,7 @@
 
         <button data-tab="admissionTab" onclick="switchTab('admissionTab', this)"><span>২. ভর্তি ফরম (আবেদন)</span></button>
 
-        <button class="user-only" data-tab="myApplicationsTab" onclick="switchTab('myApplicationsTab', this)"><span>আমার আবেদন</span></button>
+        <button class="user-only" data-tab="myApplicationsTab" onclick="switchTab('myApplicationsTab', this)"><span>৩. আমার আবেদন</span></button>
 
         <button class="admin-only" data-tab="applicationsTab" onclick="switchTab('applicationsTab', this)">
 
@@ -2507,13 +2507,13 @@
 
         </button>
 
-        <button data-tab="listTab" onclick="switchTab('listTab', this)"><span>৩. শ্রেণিভিত্তিক তালিকা</span></button>
+        <button data-tab="listTab" onclick="switchTab('listTab', this)"><span>৪. শ্রেণিভিত্তিক তালিকা</span></button>
 
-        <button data-tab="idCardTab" onclick="switchTab('idCardTab', this)"><span>৪. আইডি কার্ড</span></button>
+        <button data-tab="idCardTab" onclick="switchTab('idCardTab', this)"><span>৫. আইডি কার্ড</span></button>
 
-        <button data-tab="resultTab" onclick="switchTab('resultTab', this)"><span>৫. রেজাল্ট/মার্কশিট</span></button>
+        <button data-tab="resultTab" onclick="switchTab('resultTab', this)"><span>৬. রেজাল্ট/মার্কশিট</span></button>
 
-        <button class="admin-only" data-tab="feeTab" onclick="switchTab('feeTab', this)"><span>৬. ফি/বেতন হিসাব</span></button>
+        <button class="admin-only" data-tab="feeTab" onclick="switchTab('feeTab', this)"><span>ফি/বেতন হিসাব</span></button>
 
         <button data-tab="routineTab" onclick="switchTab('routineTab', this)"><span>৭. ক্লাস রুটিন</span></button>
 
@@ -5104,7 +5104,9 @@
       const section = document.getElementById(tab);
       const allowed = isAdmin || hasPermission(module, action) ||
         (module === 'admission' && hasPermission(module, 'create'));
-      if (nav) nav.style.display = allowed ? '' : 'none';
+      // ইউজার প্রোফাইলে সব নির্ধারিত মেনু বাটন দেখাবে;
+      // তবে switchTab() অনুমতি না থাকলে সংশ্লিষ্ট পেজ খুলতে দেবে না।
+      if (nav) nav.style.display = (allowed || !isAdmin) ? '' : 'none';
       if (section && !allowed) section.classList.remove('active');
     });
 
