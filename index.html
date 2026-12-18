@@ -5049,6 +5049,11 @@
       return action !== 'edit' && action !== 'delete';
     }
 
+    // প্রশ্ন তৈরি করুন মডিউলে ডিলিট ছাড়া সব কাজের অনুমতি থাকবে।
+    if (module === 'questions') {
+      return action !== 'delete';
+    }
+
     return currentUserPermissions?.[module]?.[action] === true;
   }
 
