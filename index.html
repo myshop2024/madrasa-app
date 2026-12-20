@@ -2592,7 +2592,8 @@
     <section class="public-home-right">
       <div class="public-home-intro" aria-label="প্রতিষ্ঠানের পরিচিতি">
         <h2>প্রতিষ্ঠানের পরিচিতি</h2>
-        <p id="publicHomeInstitutionName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ — নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+        <p>প্রতিষ্ঠানের নাম: দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ, ঠিকানা: নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ</p>
+        <p>ব্যবস্থা: আবাসিক / অনাবাসিক / ডে কেয়ার, নিরাপত্তা: সম্পূর্ণ সিসি ক্যামেরা দ্বারা নিয়ন্ত্রিত।</p>
       </div>
       <div class="public-home-panels" aria-label="প্রতিষ্ঠানের ছবি ও তথ্যের স্থান">
         <div class="public-home-panel"><img id="publicHomeImage1" alt="প্রতিষ্ঠানের ছবি ১" style="display:none;width:100%;height:100%;object-fit:cover;"></div>
@@ -5280,8 +5281,6 @@
     if (nameEl) nameEl.textContent = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
 
     if (addrEl) addrEl.textContent = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭';
-    const publicIntroName = document.getElementById('publicHomeInstitutionName');
-    if (publicIntroName) publicIntroName.textContent = 'প্রতিষ্ঠানের নাম: ' + (institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ') + ', ঠিকানা: ' + (institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।');
 
     if (directorEl) directorEl.textContent = 'পরিচালক: ' + (institutionData.muhtamim_name || 'মাওলানা মুহা. আলতাফুর রহমান');
 
