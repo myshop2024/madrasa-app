@@ -191,25 +191,34 @@
 
     }
 
+    #loginScreen > .login-madrasa-header {
+      width: min(100%, 440px);
+      margin: 0 auto 12px;
+    }
+
     .login-madrasa-header {
 
       width: 100%;
 
       background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
 
+      border: 1px solid rgba(15, 81, 50, 0.12);
+
       border-radius: 14px;
 
-      padding: 15px 17px;
+      padding: 12px 15px;
 
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
 
       display: flex;
 
       align-items: center;
 
-      gap: 14px;
+      gap: 13px;
 
       border-bottom: 4px solid #f59e0b;
+
+      text-align: left;
 
     }
 
@@ -257,7 +266,7 @@
 
       font-family: 'Tiro Bangla', 'Hind Siliguri', 'Noto Sans Bengali', serif;
 
-      font-size: 1.24rem;
+      font-size: 1.12rem;
 
       font-weight: 700;
 
@@ -275,11 +284,11 @@
 
     .login-madrasa-address {
 
-      margin: 4px 0 0;
+      margin: 3px 0 0;
 
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
 
-      font-size: 0.85rem;
+      font-size: 0.82rem;
 
       color: #374151;
 
@@ -288,6 +297,33 @@
       line-height: 1.35;
 
     }
+
+    .login-madrasa-director,
+    .login-madrasa-mobile {
+
+      margin: 1px 0 0;
+
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+
+      font-size: 0.78rem;
+
+      line-height: 1.4;
+
+      color: #374151;
+
+    }
+
+    .login-madrasa-mobile {
+      margin-top: 3px;
+      font-size: 1rem;
+      line-height: 1.55;
+      font-weight: 700;
+      color: #064e3b;
+      letter-spacing: 0.25px;
+      overflow-wrap: anywhere;
+    }
+
+    .login-madrasa-info { flex: 1; min-width: 0; text-align: left; }
 
     .login-card {
 
@@ -341,6 +377,18 @@
 
     }
 
+    /* পাবলিক ভর্তি আবেদন: লগইন ছাড়া শুধু আবেদন ফরম দৃশ্যমান থাকবে */
+    body.public-admission #loginScreen { display: none !important; }
+    body.public-admission #appWrapper { display: block !important; }
+    body.public-admission #appWrapper > header,
+    body.public-admission #appWrapper .sidebar { display: none !important; }
+    body.public-admission #appWrapper .workspace-layout { display: block !important; min-height: 100vh; }
+    body.public-admission #appWrapper .content-area { width: 100% !important; max-width: 1000px; margin: 0 auto; padding: 20px; }
+    body.public-admission #appWrapper .content-area > .section { display: none !important; }
+    body.public-admission #appWrapper #admissionTab { display: block !important; }
+    body.public-admission #appWrapper #admissionRoleBanner { display: none !important; }
+    body.public-admission #appWrapper #publicAdmissionBackBtn { display: inline-block !important; }
+
     #appWrapper { display: none; min-height: 100vh; position: relative; z-index: 1; }
 
     .bg-logo-watermark {
@@ -389,26 +437,55 @@
 
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      width: min(440px, 100%);
+      box-sizing: border-box;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+      border: 1px solid rgba(15, 81, 50, 0.12);
+      border-bottom: 4px solid #f59e0b;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      text-align: left;
+    }
 
-    .brand img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid #fbbf24; }
+    .brand img {
+      width: 60px;
+      height: 60px;
+      flex: 0 0 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      border: 2.5px solid #0f5132;
+      box-shadow: 0 3px 8px rgba(15, 81, 50, 0.18);
+    }
+
+    .brand-info { flex: 1; min-width: 0; }
 
     .brand h1.header-stylish-title {
-
       margin: 0;
-
       font-family: 'Tiro Bangla', 'Hind Siliguri', 'Noto Sans Bengali', serif;
-
-      font-size: 1.32rem;
-
+      font-size: 1.12rem;
+      line-height: 1.28;
       font-weight: 700;
-
-      color: #fffbeb;
-
       letter-spacing: 0.2px;
+      background: linear-gradient(90deg, #064e3b 0%, #0f766e 55%, #15803d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
 
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-
+    .brand-info small,
+    .brand-info p {
+      display: block;
+      margin: 2px 0 0;
+      color: #374151;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.35;
     }
 
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: relative; }
@@ -2340,8 +2417,6 @@
     </div>
   </div>
 
-  <div class="login-stack">
-
     <div class="login-madrasa-header">
 
       <div class="login-madrasa-logo" id="loginLogoBox">
@@ -2358,9 +2433,15 @@
 
         <p class="login-madrasa-address" id="loginMadrasaAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
+        <p class="login-madrasa-director" id="loginMadrasaDirector">পরিচালক: মাওলানা মুহা. আলতাফুর রহমান</p>
+
+        <p class="login-madrasa-mobile" id="loginMadrasaMobile">মোবাইল: ০১৭১৯১১৮৬৮৮</p>
+
       </div>
 
     </div>
+
+  <div class="login-stack">
 
     <div class="login-card">
 
@@ -2468,13 +2549,17 @@
 
     <div class="brand">
 
-      <img id="headerLogo" src="" alt="Logo" onload="this.style.display='block';" onerror="this.style.display='none';">
+      <img id="headerLogo" src="" alt="মাদ্রাসার লোগো" onload="this.style.display='block';" onerror="this.style.display='none';">
 
-      <div>
+      <div class="brand-info">
 
         <h1 class="header-stylish-title" id="headerMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h1>
 
         <small id="headerAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</small>
+
+        <p id="headerDirector">পরিচালক: মাওলানা মুহা. আলতাফুর রহমান</p>
+
+        <p id="headerMobile">মোবাইল: ০১৭১৯১১৮৬৮৮</p>
 
       </div>
 
@@ -4982,9 +5067,26 @@
 
     const addrEl = document.getElementById('loginMadrasaAddress');
 
+    const directorEl = document.getElementById('loginMadrasaDirector');
+
+    const mobileEl = document.getElementById('loginMadrasaMobile');
+
     if (nameEl) nameEl.textContent = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
 
     if (addrEl) addrEl.textContent = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭';
+
+    if (directorEl) directorEl.textContent = 'পরিচালক: ' + (institutionData.muhtamim_name || 'মাওলানা মুহা. আলতাফুর রহমান');
+
+    if (mobileEl) mobileEl.textContent = 'মোবাইল: ' + (institutionData.muhtamim_mobile || '০১৭১৯১১৮৬৮৮');
+
+    const headerName = document.getElementById('headerMadrasaName');
+    const headerAddress = document.getElementById('headerAddress');
+    const headerDirector = document.getElementById('headerDirector');
+    const headerMobile = document.getElementById('headerMobile');
+    if (headerName) headerName.textContent = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
+    if (headerAddress) headerAddress.textContent = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭';
+    if (headerDirector) headerDirector.textContent = 'পরিচালক: ' + (institutionData.muhtamim_name || 'মাওলানা মুহা. আলতাফুর রহমান');
+    if (headerMobile) headerMobile.textContent = 'মোবাইল: ' + (institutionData.muhtamim_mobile || '০১৭১৯১১৮৬৮৮');
 
     applyLogoEverywhere(institutionData.logo_url);
 
@@ -9182,25 +9284,6 @@
           html, body { width: ${widthMm}mm !important; min-width: ${widthMm}mm !important; margin: 0 !important; padding: 0 !important; }
           body { padding: ${marginMm}mm !important; overflow: visible !important; }
           .qp-print-sheet { width: 100% !important; min-height: ${contentHeightMm}mm !important; height: auto !important; }
-        
-    .top-right-auth-bar { position:fixed; }
-    .auth-menu-options { position:absolute; top:calc(100% + 8px); right:0; min-width:170px; padding:8px; display:flex; flex-direction:column; gap:7px; background:#ffffff; border:1px solid #d1d5db; border-radius:10px; box-shadow:0 10px 28px rgba(0,0,0,.2); }
-    .auth-menu-options .top-auth-btn { width:100%; text-align:center; white-space:nowrap; }
-    .public-admission-entry { margin-top:16px; }
-    .public-admission-divider { display:flex; align-items:center; gap:10px; color:#6b7280; font-size:.85rem; margin:10px 0; }
-    .public-admission-divider:before,.public-admission-divider:after { content:''; height:1px; background:#d1d5db; flex:1; }
-    .public-admission-btn { width:100%; background:#198754; color:#fff; }
-    body.public-admission #loginScreen { display:none !important; }
-    body.public-admission #appWrapper { display:block !important; }
-    body.public-admission #appWrapper > header,
-    body.public-admission .workspace-layout > .sidebar { display:none !important; }
-    body.public-admission .workspace-layout { display:block !important; min-height:100vh; }
-    body.public-admission .content-area { width:100% !important; max-width:1000px; margin:0 auto; padding:20px; }
-    body.public-admission .content-area > .section { display:none !important; }
-    body.public-admission #admissionTab { display:block !important; }
-    body.public-admission #admissionRoleBanner { display:none !important; }
-    @media(max-width:600px) { .auth-menu-options { right:0; } }
-
 </style></head>`);
 
       pdfFrame = document.createElement('iframe');
@@ -9537,7 +9620,7 @@
 
     applyIdCardThemeColor(currentIdCardBaseHex, false);
 
-    switchAuthMode('admin_login');
+    currentAuthMode = 'admin_login';
 
     syncLoginMadrasaBanner();
 
