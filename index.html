@@ -2410,7 +2410,12 @@
     .login-madrasa-logo-right { display:flex; }
     .login-madrasa-info { flex:0 1 auto; text-align:center !important; }
     .login-madrasa-name { font-size:clamp(1.25rem,2vw,1.85rem); line-height:1.25; }
-    .login-madrasa-address { font-size:.95rem; }
+    .login-madrasa-address {
+      display:inline-block; margin-top:5px; padding:3px 11px;
+      border-radius:999px; background:#ecfdf5; border:1px solid #86c9a5;
+      color:#064e3b; font-size:1rem; font-weight:800; line-height:1.45;
+      letter-spacing:.01em;
+    }
     .login-madrasa-director,.login-madrasa-mobile { display:none; }
     .public-home-layout {
       grid-column:1; grid-row:2; display:grid; grid-template-columns:42% 58%;
@@ -2509,7 +2514,10 @@
       #loginScreen > .login-madrasa-header { height:auto; min-height:94px; padding:10px 12px; gap:8px; }
       .login-madrasa-logo { width:48px; height:48px; }
       .login-madrasa-name { font-size:1rem; }
-      .login-madrasa-address { font-size:.72rem; }
+      .login-madrasa-address {
+        display:inline-block; margin-top:4px; padding:2px 7px;
+        font-size:.78rem; font-weight:800; line-height:1.4;
+      }
       .public-home-layout { grid-row:2; grid-template-columns:1fr; height:auto; }
       .public-home-left { padding:8px 10px 8px; }
       .public-home-actions { justify-content:center; gap:10px; flex-wrap:wrap; }
@@ -2582,6 +2590,10 @@
       </div>
     </section>
     <section class="public-home-right">
+      <div class="public-home-intro" aria-label="প্রতিষ্ঠানের পরিচিতি">
+        <h2>প্রতিষ্ঠানের পরিচিতি</h2>
+        <p id="publicHomeInstitutionName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ — নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
+      </div>
       <div class="public-home-panels" aria-label="প্রতিষ্ঠানের ছবি ও তথ্যের স্থান">
         <div class="public-home-panel"><img id="publicHomeImage1" alt="প্রতিষ্ঠানের ছবি ১" style="display:none;width:100%;height:100%;object-fit:cover;"></div>
         <div class="public-home-panel"><img id="publicHomeImage2" alt="প্রতিষ্ঠানের ছবি ২" style="display:none;width:100%;height:100%;object-fit:cover;"></div>
@@ -9661,6 +9673,12 @@
           html, body { width: ${widthMm}mm !important; min-width: ${widthMm}mm !important; margin: 0 !important; padding: 0 !important; }
           body { padding: ${marginMm}mm !important; overflow: visible !important; }
           .qp-print-sheet { width: 100% !important; min-height: ${contentHeightMm}mm !important; height: auto !important; }
+
+    /* লগইন করার পর অ্যাডমিন ও ইউজার—উভয়ের অ্যাপ হেডার থেকে পরিচালক/মোবাইল লাইন লুকানো */
+    #appWrapper #headerDirector,
+    #appWrapper #headerMobile {
+      display: none !important;
+    }
 </style></head>`);
 
       pdfFrame = document.createElement('iframe');
