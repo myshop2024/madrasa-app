@@ -5229,6 +5229,8 @@
     });
     result.admission.view = true;
     result.admission.create = true;
+    // শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা দেখা সব ইউজারের জন্য ডিফল্টভাবে চালু।
+    result.students.view = true;
     return result;
   }
 
@@ -5240,11 +5242,16 @@
         if (typeof value?.[module]?.[action] === 'boolean') defaults[module][action] = value[module][action];
       });
     });
+    // পুরোনো সংরক্ষিত permissions-এ false থাকলেও তালিকা দেখা সবসময় চালু থাকবে।
+    defaults.students.view = true;
     return defaults;
   }
 
   function hasPermission(module, action) {
     if (currentUserRole === 'admin') return true;
+
+    // শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা দেখা অনুমতি ছাড়াই সবার জন্য চালু।
+    if (module === 'students' && action === 'view') return true;
 
     // আইডি কার্ড ও রেজাল্ট/মার্কশিটে সাধারণ ইউজার অ্যাডমিনের মতো
     // সব কাজ করতে পারবে; শুধু এডিট ও ডিলিট নিষিদ্ধ থাকবে।
