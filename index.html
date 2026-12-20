@@ -2392,6 +2392,72 @@
     #permissionEditorModal.open { display:flex; }
     @media(max-width:600px) { #permissionEditorModal .modal-box { width:96%; padding:12px; } .permission-grid { grid-template-columns:1fr 1fr; } }
 
+
+
+    /* পাবলিক হোমপেজ: রেফারেন্স ছবির অনুরূপ বিন্যাস */
+    #loginScreen {
+      min-height:100vh; height:100vh; padding:0; margin:0;
+      display:grid; grid-template-columns:1fr; grid-template-rows:112px minmax(0,1fr);
+      gap:0; overflow:hidden; background:#18764d; align-items:stretch; justify-content:stretch;
+    }
+    #loginScreen > .login-madrasa-header {
+      grid-column:1; grid-row:1; width:100%; height:112px; min-height:112px;
+      margin:0; padding:8px 26px; border:0; border-radius:0; border-bottom:0;
+      box-shadow:none; background:#fff; justify-content:center; gap:clamp(18px,3vw,48px);
+      text-align:center;
+    }
+    .login-madrasa-logo { width:82px; height:82px; border:3px solid #0f5132; }
+    .login-madrasa-logo-right { display:flex; }
+    .login-madrasa-info { flex:0 1 auto; text-align:center !important; }
+    .login-madrasa-name { font-size:clamp(1.25rem,2vw,1.85rem); line-height:1.25; }
+    .login-madrasa-address { font-size:.95rem; }
+    .login-madrasa-director,.login-madrasa-mobile { display:none; }
+    .public-home-layout {
+      grid-column:1; grid-row:2; display:grid; grid-template-columns:42% 58%;
+      width:100%; height:100%; min-height:0; pointer-events:auto;
+    }
+    .public-home-left { min-width:0; padding:42px 0 0 4.1vw; }
+    .public-home-actions { display:flex; align-items:flex-start; justify-content:flex-start; gap:20px; }
+    .public-home-actions .top-right-auth-bar {
+      position:relative; inset:auto; z-index:50; display:flex; align-items:center;
+      gap:8px; flex-wrap:nowrap; margin:0; padding:0; background:transparent;
+      border:0; border-radius:0; box-shadow:none; backdrop-filter:none;
+    }
+    .public-home-actions .public-admission-top-btn {
+      position:relative; inset:auto; z-index:51; margin:0; padding:14px 24px;
+      border:0; border-radius:11px; background:#fff; color:#0f5132;
+      font-size:1.05rem; box-shadow:none; white-space:nowrap;
+    }
+    .top-auth-btn { padding:13px 20px; font-size:1rem; border-radius:10px; white-space:nowrap; }
+    .auth-menu-options { z-index:60; left:0; right:auto; top:calc(100% + 8px); }
+    .public-home-right { min-width:0; min-height:0; padding:12px 14px 12px 8px; display:flex; flex-direction:column; gap:12px; }
+    .public-home-intro { color:#fff; text-align:center; font-family:'Hind Siliguri',sans-serif; }
+    .public-home-intro h2 { margin:0 0 3px; font-size:1.25rem; font-weight:700; }
+    .public-home-intro p { margin:2px 0; font-size:clamp(.9rem,1.25vw,1.12rem); font-weight:600; line-height:1.5; }
+    .public-home-panels { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px; }
+    .public-home-panel { background:#fff; min-height:0; }
+    #loginScreen.auth-form-open .login-stack {
+      display:flex; position:fixed; z-index:80; inset:50% auto auto 50%;
+      transform:translate(-50%,-50%); width:min(440px,calc(100vw - 28px));
+      max-height:calc(100vh - 32px); overflow:auto;
+    }
+    @media(max-width:700px) {
+      #loginScreen { height:auto; min-height:100vh; overflow:auto; grid-template-rows:auto auto; }
+      #loginScreen > .login-madrasa-header { height:auto; min-height:94px; padding:10px 12px; gap:8px; }
+      .login-madrasa-logo { width:48px; height:48px; }
+      .login-madrasa-name { font-size:1rem; }
+      .login-madrasa-address { font-size:.72rem; }
+      .public-home-layout { grid-row:2; grid-template-columns:1fr; height:auto; }
+      .public-home-left { padding:16px 10px 8px; }
+      .public-home-actions { justify-content:center; gap:10px; flex-wrap:wrap; }
+      .public-home-actions .top-auth-btn { padding:9px 11px; font-size:.78rem; }
+      .public-home-actions .public-admission-top-btn { padding:9px 12px; font-size:.78rem; }
+      .public-home-right { padding:8px 10px 14px; }
+      .public-home-intro h2 { font-size:1.05rem; }
+      .public-home-intro p { font-size:.82rem; }
+      .public-home-panels { min-height:330px; gap:8px; }
+      .public-home-panel { min-height:150px; }
+    }
 </style>
 
 </head>
@@ -2406,20 +2472,9 @@
 
 <div id="loginScreen">
 
-  <button type="button" class="public-admission-top-btn" onclick="openPublicAdmission()">ভর্তি আবেদন ফরম</button>
-
-  <div class="top-right-auth-bar" aria-label="লগইন ও সাইন-আপ অপশন">
-    <button type="button" class="top-auth-btn" id="authMenuToggle" aria-expanded="false" onclick="toggleAuthMenu(event)">লগইন / সাইন-আপ ▾</button>
-    <div class="auth-menu-options" id="authMenuOptions" style="display:none;">
-      <button type="button" class="top-auth-btn active" id="topBtnAdminLogin" onclick="switchAuthMode('admin_login')">অ্যাডমিন লগইন</button>
-      <button type="button" class="top-auth-btn" id="topBtnUserLogin" onclick="switchAuthMode('user_login')">ইউজার লগইন</button>
-      <button type="button" class="top-auth-btn" id="topBtnUserSignup" onclick="switchAuthMode('user_signup')">সাইন-আপ</button>
-    </div>
-  </div>
-
     <div class="login-madrasa-header">
 
-      <div class="login-madrasa-logo" id="loginLogoBox">
+      <div class="login-madrasa-logo login-madrasa-logo-left" id="loginLogoBox">
 
         <img id="loginMadrasaLogo" src="" alt="মাদ্রাসার লোগো" style="display:none;" onload="this.style.display='block'; document.getElementById('loginLogoFallback').style.display='none';" onerror="this.style.display='none'; document.getElementById('loginLogoFallback').style.display='flex';">
 
@@ -2439,7 +2494,40 @@
 
       </div>
 
+      <div class="login-madrasa-logo login-madrasa-logo-right" id="loginLogoBoxRight" aria-hidden="true">
+        <img id="loginMadrasaLogoRight" src="" alt="">
+      </div>
+
     </div>
+
+  <main class="public-home-layout">
+    <section class="public-home-left" aria-label="প্রবেশ ও ভর্তি আবেদন">
+      <div class="public-home-actions">
+        <div class="top-right-auth-bar" aria-label="লগইন ও সাইন-আপ অপশন">
+          <button type="button" class="top-auth-btn" id="authMenuToggle" aria-expanded="false" onclick="toggleAuthMenu(event)">লগইন / সাইন-আপ ▾</button>
+          <div class="auth-menu-options" id="authMenuOptions" style="display:none;">
+            <button type="button" class="top-auth-btn active" id="topBtnAdminLogin" onclick="switchAuthMode('admin_login')">অ্যাডমিন লগইন</button>
+            <button type="button" class="top-auth-btn" id="topBtnUserLogin" onclick="switchAuthMode('user_login')">ইউজার লগইন</button>
+            <button type="button" class="top-auth-btn" id="topBtnUserSignup" onclick="switchAuthMode('user_signup')">সাইন-আপ</button>
+          </div>
+        </div>
+        <button type="button" class="public-admission-top-btn" onclick="openPublicAdmission()">ভর্তি আবেদন ফরম</button>
+      </div>
+    </section>
+    <section class="public-home-right">
+      <div class="public-home-intro">
+        <h2>প্রতিষ্ঠানের পরিচিতি</h2>
+        <p id="publicHomeInstitutionName">প্রতিষ্ঠানের নাম: দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ, ঠিকানা: নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+        <p>ব্যবস্থা: আবাসিক / অনাবাসিক / ডে কেয়ার, নিরাপত্তা: সম্পূর্ণ সিসি ক্যামেরা দ্বারা নিয়ন্ত্রিত</p>
+      </div>
+      <div class="public-home-panels" aria-label="প্রতিষ্ঠানের ছবি ও তথ্যের স্থান">
+        <div class="public-home-panel"></div>
+        <div class="public-home-panel"></div>
+        <div class="public-home-panel"></div>
+        <div class="public-home-panel"></div>
+      </div>
+    </section>
+  </main>
 
   <div class="login-stack">
 
@@ -5008,6 +5096,11 @@
     if (finalLogo) { institutionData.logo_url = finalLogo; saveLogoCache(finalLogo); }
 
     const loginImg = document.getElementById('loginMadrasaLogo');
+    const loginImgRight = document.getElementById('loginMadrasaLogoRight');
+    if (loginImgRight) {
+      if (finalLogo) { loginImgRight.src = finalLogo; loginImgRight.style.display = 'block'; }
+      else { loginImgRight.removeAttribute('src'); loginImgRight.style.display = 'none'; }
+    }
 
     const loginFallback = document.getElementById('loginLogoFallback');
 
@@ -5074,6 +5167,8 @@
     if (nameEl) nameEl.textContent = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
 
     if (addrEl) addrEl.textContent = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭';
+    const publicIntroName = document.getElementById('publicHomeInstitutionName');
+    if (publicIntroName) publicIntroName.textContent = 'প্রতিষ্ঠানের নাম: ' + (institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ') + ', ঠিকানা: ' + (institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।');
 
     if (directorEl) directorEl.textContent = 'পরিচালক: ' + (institutionData.muhtamim_name || 'মাওলানা মুহা. আলতাফুর রহমান');
 
