@@ -2521,10 +2521,10 @@
         <p>ব্যবস্থা: আবাসিক / অনাবাসিক / ডে কেয়ার, নিরাপত্তা: সম্পূর্ণ সিসি ক্যামেরা দ্বারা নিয়ন্ত্রিত</p>
       </div>
       <div class="public-home-panels" aria-label="প্রতিষ্ঠানের ছবি ও তথ্যের স্থান">
-        <div class="public-home-panel"></div>
-        <div class="public-home-panel"></div>
-        <div class="public-home-panel"></div>
-        <div class="public-home-panel"></div>
+        <div class="public-home-panel"><img id="publicHomeImage1" alt="প্রতিষ্ঠানের ছবি ১" style="display:none;width:100%;height:100%;object-fit:cover;"></div>
+        <div class="public-home-panel"><img id="publicHomeImage2" alt="প্রতিষ্ঠানের ছবি ২" style="display:none;width:100%;height:100%;object-fit:cover;"></div>
+        <div class="public-home-panel"><img id="publicHomeImage3" alt="প্রতিষ্ঠানের ছবি ৩" style="display:none;width:100%;height:100%;object-fit:cover;"></div>
+        <div class="public-home-panel"><img id="publicHomeImage4" alt="প্রতিষ্ঠানের ছবি ৪" style="display:none;width:100%;height:100%;object-fit:cover;"></div>
       </div>
     </section>
   </main>
@@ -3889,6 +3889,18 @@
 
             </div>
 
+          </div>
+
+          <div class="homepage-gallery-settings" style="margin:18px 0;padding:16px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+            <h3 style="margin:0 0 6px;color:var(--primary);">হোমপেজের ছবি ব্যবস্থাপনা</h3>
+            <p style="margin:0 0 12px;color:#475569;font-size:.9rem;">নিচের চারটি ছবি আপলোড করলে হোমপেজের চারটি বক্সে দেখা যাবে। প্রতিটি ছবি আলাদাভাবে পরিবর্তন বা মুছে ফেলতে পারবেন।</p>
+            <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+              <div class="form-group"><label for="homepageImage1">১ নম্বর ছবি</label><img id="homepageImagePreview1" alt="১ নম্বর ছবির প্রিভিউ" style="display:none;width:100%;height:125px;object-fit:cover;border:1px solid #cbd5e1;border-radius:7px;margin:5px 0;"><input type="file" id="homepageImage1" accept="image/*"><div style="display:flex;gap:7px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="uploadHomepageImage(1)">আপলোড / পরিবর্তন</button><button type="button" class="btn btn-sm btn-outline" onclick="removeHomepageImage(1)">মুছুন</button></div></div>
+              <div class="form-group"><label for="homepageImage2">২ নম্বর ছবি</label><img id="homepageImagePreview2" alt="২ নম্বর ছবির প্রিভিউ" style="display:none;width:100%;height:125px;object-fit:cover;border:1px solid #cbd5e1;border-radius:7px;margin:5px 0;"><input type="file" id="homepageImage2" accept="image/*"><div style="display:flex;gap:7px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="uploadHomepageImage(2)">আপলোড / পরিবর্তন</button><button type="button" class="btn btn-sm btn-outline" onclick="removeHomepageImage(2)">মুছুন</button></div></div>
+              <div class="form-group"><label for="homepageImage3">৩ নম্বর ছবি</label><img id="homepageImagePreview3" alt="৩ নম্বর ছবির প্রিভিউ" style="display:none;width:100%;height:125px;object-fit:cover;border:1px solid #cbd5e1;border-radius:7px;margin:5px 0;"><input type="file" id="homepageImage3" accept="image/*"><div style="display:flex;gap:7px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="uploadHomepageImage(3)">আপলোড / পরিবর্তন</button><button type="button" class="btn btn-sm btn-outline" onclick="removeHomepageImage(3)">মুছুন</button></div></div>
+              <div class="form-group"><label for="homepageImage4">৪ নম্বর ছবি</label><img id="homepageImagePreview4" alt="৪ নম্বর ছবির প্রিভিউ" style="display:none;width:100%;height:125px;object-fit:cover;border:1px solid #cbd5e1;border-radius:7px;margin:5px 0;"><input type="file" id="homepageImage4" accept="image/*"><div style="display:flex;gap:7px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="uploadHomepageImage(4)">আপলোড / পরিবর্তন</button><button type="button" class="btn btn-sm btn-outline" onclick="removeHomepageImage(4)">মুছুন</button></div></div>
+            </div>
+            <small id="homepageGalleryStatus" style="display:block;margin-top:8px;color:#475569;">ছবি আপলোডের পর হোমপেজে স্বয়ংক্রিয়ভাবে প্রদর্শিত হবে।</small>
           </div>
 
           <button type="submit" class="btn" id="settingsSubmitBtn">তথ্য সংরক্ষণ করুন</button>
@@ -6528,6 +6540,7 @@
     }
 
     if (!institutionData.logo_url) await resolveLogoFromStorageIfMissing();
+    await loadHomepageGallery();
 
     document.getElementById('headerMadrasaName').textContent = institutionData.madrasa_name;
 
@@ -6553,6 +6566,79 @@
 
     generateIdCard();
 
+  }
+
+  async function loadHomepageGallery() {
+    if (!sb) return;
+    try {
+      const { data, error } = await sb.storage.from('madrasa_files').list('homepage', { limit: 100 });
+      if (error) throw error;
+      for (let slot = 1; slot <= 4; slot++) {
+        const file = (data || []).filter(item => item.name && item.name.startsWith(`slot${slot}.`)).sort((a,b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0];
+        const publicImg = document.getElementById(`publicHomeImage${slot}`);
+        const preview = document.getElementById(`homepageImagePreview${slot}`);
+        if (file) {
+          const url = sb.storage.from('madrasa_files').getPublicUrl(`homepage/${file.name}`).data.publicUrl;
+          [publicImg, preview].forEach(img => { if (img) { img.src = url; img.style.display = 'block'; } });
+        } else {
+          [publicImg, preview].forEach(img => { if (img) { img.removeAttribute('src'); img.style.display = 'none'; } });
+        }
+      }
+    } catch (err) { console.error('loadHomepageGallery:', err); }
+  }
+
+  async function uploadHomepageImage(slot) {
+    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন ছবি আপলোড করতে পারবেন।'); return; }
+    const input = document.getElementById(`homepageImage${slot}`);
+    const file = input?.files?.[0];
+    if (!file) { alert('প্রথমে একটি ছবি নির্বাচন করুন।'); return; }
+    if (!file.type || !file.type.startsWith('image/')) { alert('শুধু ছবির ফাইল নির্বাচন করুন।'); return; }
+    const status = document.getElementById('homepageGalleryStatus');
+    status.textContent = `${slot} নম্বর ছবি আপলোড হচ্ছে...`;
+    try {
+      const processed = await compressImageToMaxSize(file, MAX_PHOTO_BYTES);
+      const ext = (processed.type || file.type).includes('png') ? 'png' : ((processed.type || file.type).includes('webp') ? 'webp' : 'jpg');
+      const folder = 'homepage';
+      const { data: existing, error: listError } = await sb.storage.from('madrasa_files').list(folder, { limit: 100 });
+      if (listError) throw listError;
+      const oldPaths = (existing || []).filter(item => item.name && item.name.startsWith(`slot${slot}.`)).map(item => `${folder}/${item.name}`);
+      if (oldPaths.length) { const { error: removeError } = await sb.storage.from('madrasa_files').remove(oldPaths); if (removeError) throw removeError; }
+      const path = `${folder}/slot${slot}.${ext}`;
+      const { error: uploadError } = await sb.storage.from('madrasa_files').upload(path, processed, { cacheControl: '3600', upsert: true, contentType: processed.type || file.type });
+      if (uploadError) throw uploadError;
+      input.value = '';
+      await loadHomepageGallery();
+      status.textContent = `${slot} নম্বর ছবি সফলভাবে আপলোড হয়েছে।`;
+    } catch (err) {
+      console.error('uploadHomepageImage:', err);
+      status.textContent = 'ছবি আপলোড করা যায়নি।';
+      alert('ছবি আপলোড করা যায়নি: ' + (err?.message || err));
+    }
+  }
+
+  async function removeHomepageImage(slot) {
+    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন ছবি মুছতে পারবেন।'); return; }
+    if (!confirm(`${slot} নম্বর ছবিটি মুছে ফেলবেন?`)) return;
+    const status = document.getElementById('homepageGalleryStatus');
+    try {
+      const { data, error } = await sb.storage.from('madrasa_files').list('homepage', { limit: 100 });
+      if (error) throw error;
+      const paths = (data || []).filter(item => item.name && item.name.startsWith(`slot${slot}.`)).map(item => `homepage/${item.name}`);
+      if (paths.length) { const { error: removeError } = await sb.storage.from('madrasa_files').remove(paths); if (removeError) throw removeError; }
+      await loadHomepageGallery();
+      status.textContent = `${slot} নম্বর ছবি মুছে ফেলা হয়েছে।`;
+    } catch (err) {
+      console.error('removeHomepageImage:', err);
+      alert('ছবি মুছতে সমস্যা হয়েছে: ' + (err?.message || err));
+    }
+  }
+
+  for (let slot = 1; slot <= 4; slot++) {
+    document.getElementById(`homepageImage${slot}`)?.addEventListener('change', (event) => {
+      const file = event.target.files?.[0];
+      const preview = document.getElementById(`homepageImagePreview${slot}`);
+      if (file && preview) { preview.src = URL.createObjectURL(file); preview.style.display = 'block'; }
+    });
   }
 
   document.getElementById('settingsForm').addEventListener('submit', async (e) => {
