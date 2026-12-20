@@ -9834,7 +9834,7 @@
 
     if (session) await showApp(session.user);
 
-    else { await resolveLogoFromStorageIfMissing(); showLogin(); }
+    else {   await resolveLogoFromStorageIfMissing();   await loadHomepageGallery();   showLogin(); }
 
   })();
 
