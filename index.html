@@ -2397,16 +2397,16 @@
     /* পাবলিক হোমপেজ: রেফারেন্স ছবির অনুরূপ বিন্যাস */
     #loginScreen {
       min-height:100vh; height:100vh; padding:0; margin:0;
-      display:grid; grid-template-columns:1fr; grid-template-rows:112px minmax(0,1fr);
+      display:grid; grid-template-columns:1fr; grid-template-rows:104px minmax(0,1fr);
       gap:0; overflow:hidden; background:#18764d; align-items:stretch; justify-content:stretch;
     }
     #loginScreen > .login-madrasa-header {
-      grid-column:1; grid-row:1; width:100%; height:112px; min-height:112px;
+      grid-column:1; grid-row:1; width:100%; height:104px; min-height:104px;
       margin:0; padding:8px 26px; border:0; border-radius:0; border-bottom:0;
       box-shadow:none; background:#fff; justify-content:center; gap:clamp(18px,3vw,48px);
       text-align:center;
     }
-    .login-madrasa-logo { width:82px; height:82px; border:3px solid #0f5132; }
+    .login-madrasa-logo { width:76px; height:76px; border:3px solid #0f5132; }
     .login-madrasa-logo-right { display:flex; }
     .login-madrasa-info { flex:0 1 auto; text-align:center !important; }
     .login-madrasa-name { font-size:clamp(1.25rem,2vw,1.85rem); line-height:1.25; }
@@ -2416,40 +2416,46 @@
       grid-column:1; grid-row:2; display:grid; grid-template-columns:42% 58%;
       width:100%; height:100%; min-height:0; pointer-events:auto;
     }
-    .public-home-left { min-width:0; padding:12px 0 0 4.1vw; }
-    .public-madrasa-info-card { margin-top:18px; width:min(100%,680px); max-height:calc(100vh - 260px); overflow:auto; padding:18px 20px; border:2px solid rgba(255,255,255,.35); border-left:5px solid #fbbf24; border-radius:12px; background:rgba(255,255,255,.96); color:#174b35; box-shadow:0 8px 22px rgba(0,0,0,.12); }
-    .public-madrasa-info-card h2 { margin:0 0 12px; padding:0 0 8px; color:#0f5132; border-bottom:2px solid #d1fae5; font-size:1.18rem; }
+    .public-home-left { min-width:0; padding:6px 0 0 3.7vw; }
+    .public-madrasa-info-card { margin-top:7px; width:min(100%,550px); max-height:calc(100vh - 157px); overflow:auto; padding:14px 16px; border:1px solid #dbe7df; border-left:1px solid #dbe7df; border-radius:8px; background:rgba(255,255,255,.98); color:#174b35; box-shadow:0 8px 22px rgba(0,0,0,.12); }
+    .public-madrasa-info-card h2 { margin:0 0 9px; padding:0 0 7px; color:#0f5132; border-bottom:2px solid #d1fae5; font-size:1.18rem; }
     .public-madrasa-info-card h3 { margin:14px 0 6px; color:#0f766e; font-size:.98rem; }
     .public-madrasa-info-card p { margin:4px 0; line-height:1.55; font-size:.9rem; }
     .public-madrasa-info-card ul { margin:5px 0 8px; padding-left:22px; }
     .public-madrasa-info-card li { margin:3px 0; line-height:1.48; font-size:.88rem; }
     .public-madrasa-info-card .public-info-empty { color:#64748b; }
     .public-madrasa-info-card .public-info-contact-top {
-      margin:0 0 16px; padding:13px 14px 14px; border:1px solid #86c9a5;
+      display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:14px;
+      align-items:center; margin:0 0 9px; padding:8px 10px 9px; border:1px solid #86c9a5;
       border-left:5px solid #0f766e; border-radius:10px;
       background:linear-gradient(135deg,#ecfdf5 0%,#f0fdfa 100%);
       box-shadow:0 3px 10px rgba(15,81,50,.07);
     }
-    .public-madrasa-info-card .public-info-contact-top h3 { margin:0 0 8px; padding-bottom:7px; border-bottom:1px solid #bbf7d0; color:#065f46; font-size:1.08rem; }
+    .public-madrasa-info-card .public-info-contact-top h3 { grid-column:1 / -1; }
+    .public-madrasa-info-card .public-info-contact-top .public-info-phone-list {
+      grid-column:2; grid-row:2 / span 2; display:flex; flex-direction:column;
+      align-items:flex-start; justify-content:center; gap:5px;
+    }
+    .public-madrasa-info-card .public-info-contact-top h3 { margin:0 0 5px; padding-bottom:4px; border-bottom:1px solid #bbf7d0; color:#065f46; font-size:1.08rem; }
     .public-madrasa-info-card .public-info-director-label { margin:0; color:#64748b; font-size:.82rem; font-weight:700; }
-    .public-madrasa-info-card .public-info-director-name { margin:2px 0 10px; color:#064e3b; font-size:1rem; font-weight:700; }
+    .public-madrasa-info-card .public-info-director-name { margin:2px 0 5px; color:#064e3b; font-size:1rem; font-weight:700; }
     .public-madrasa-info-card .public-info-phone-list { display:flex; flex-wrap:wrap; gap:8px; }
-    .public-madrasa-info-card .public-info-phone { display:inline-flex; align-items:center; gap:5px; padding:7px 11px; border-radius:7px; background:#0f766e; color:#fff; text-decoration:none; font-weight:700; font-size:.9rem; }
+    .public-madrasa-info-card .public-info-phone { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:7px; background:#0f766e; color:#fff; text-decoration:none; font-weight:700; font-size:.9rem; }
     .public-madrasa-info-card .public-info-phone:hover { background:#115e59; }
     .public-madrasa-info-card .public-info-section { padding:2px 0 9px; margin:0 0 7px; border-bottom:1px solid #e5e7eb; }
     .public-madrasa-info-card .public-info-section:last-child { border-bottom:0; }
     .public-madrasa-info-card .public-info-grid {
-      display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px;
+      display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px;
       align-items:stretch;
     }
     .public-madrasa-info-card .public-info-left-column {
-      min-width:0; display:flex; flex-direction:column; gap:12px;
+      min-width:0; display:flex; flex-direction:column; gap:10px;
     }
     .public-madrasa-info-card .public-info-features {
       min-width:0; height:100%;
     }
     .public-madrasa-info-card .public-info-section {
-      min-width:0; padding:13px 14px 12px; margin:0; border:1px solid #dbe7df;
+      min-width:0; padding:10px 11px 9px; margin:0; border:1px solid #dbe7df;
       border-top:3px solid #198754; border-radius:9px; background:#fff;
       box-shadow:0 2px 7px rgba(15,81,50,.045);
     }
@@ -2458,31 +2464,36 @@
       color:#0f5132; font-size:1rem;
     }
     .public-madrasa-info-card .public-info-section ul { margin:0; padding-left:21px; }
-    .public-madrasa-info-card .public-info-section li { margin:5px 0; line-height:1.55; }
+    .public-madrasa-info-card .public-info-section li { margin:4px 0; line-height:1.42; font-size:.84rem; }
     @media(max-width:700px) {
+      .public-madrasa-info-card .public-info-contact-top { grid-template-columns:1fr; }
+      .public-madrasa-info-card .public-info-contact-top h3 { grid-column:1; }
+      .public-madrasa-info-card .public-info-contact-top .public-info-phone-list {
+        grid-column:1; grid-row:auto; flex-direction:row; flex-wrap:wrap;
+      }
       .public-madrasa-info-card .public-info-grid { grid-template-columns:1fr; gap:10px; }
       .public-madrasa-info-card .public-info-left-column { gap:10px; }
       .public-madrasa-info-card .public-info-features { height:auto; }
     }
     @media(max-width:700px) { .public-madrasa-info-card { max-height:none; margin-top:12px; padding:14px; } }
-    .public-home-actions { display:flex; align-items:flex-start; justify-content:flex-start; gap:20px; position:relative; z-index:55; margin-bottom:4px; }
+    .public-home-actions { width:min(100%,550px); display:flex; align-items:flex-start; justify-content:center; gap:14px; position:relative; z-index:55; margin-bottom:0; }
     .public-home-actions .top-right-auth-bar {
       position:relative; inset:auto; z-index:50; display:flex; align-items:center;
       gap:8px; flex-wrap:nowrap; margin:0; padding:0; background:transparent;
       border:0; border-radius:0; box-shadow:none; backdrop-filter:none;
     }
     .public-home-actions .public-admission-top-btn {
-      position:relative; inset:auto; z-index:51; margin:0; padding:14px 24px;
+      position:relative; inset:auto; z-index:51; margin:0; padding:9px 14px;
       border:0; border-radius:11px; background:#fff; color:#0f5132;
-      font-size:1.05rem; box-shadow:none; white-space:nowrap;
+      font-size:.78rem; box-shadow:none; white-space:nowrap;
     }
-    .top-auth-btn { padding:13px 20px; font-size:1rem; border-radius:10px; white-space:nowrap; }
+    .top-auth-btn { padding:9px 14px; font-size:.78rem; border-radius:10px; white-space:nowrap; }
     .auth-menu-options { z-index:60; left:0; right:auto; top:calc(100% + 8px); }
-    .public-home-right { min-width:0; min-height:0; padding:12px 14px 12px 8px; display:flex; flex-direction:column; gap:12px; }
+    .public-home-right { min-width:0; min-height:0; padding:10px 12px 5px 8px; display:flex; flex-direction:column; gap:0; }
     .public-home-intro { color:#fff; text-align:center; font-family:'Hind Siliguri',sans-serif; }
     .public-home-intro h2 { color: #fbbf24; margin:0 0 3px; font-size:1.25rem; font-weight:700; }
     .public-home-intro p { margin:2px 0; font-size:clamp(.9rem,1.25vw,1.12rem); font-weight:600; line-height:1.5; }
-    .public-home-panels { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px; }
+    .public-home-panels { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:12px; }
     .public-home-panel { min-height:0; border:5px solid; border-radius:12px; overflow:hidden; background:#fff; }
     .public-home-panel:nth-child(1) { border-color:#ef4444; }
     .public-home-panel:nth-child(2) { border-color:#3b82f6; }
