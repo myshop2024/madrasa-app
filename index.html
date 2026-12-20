@@ -2294,13 +2294,12 @@
 <div id="loginScreen">
 
   <div class="top-right-auth-bar" aria-label="লগইন ও সাইন-আপ অপশন">
-
-    <button type="button" class="top-auth-btn active" id="topBtnAdminLogin" onclick="switchAuthMode('admin_login')">অ্যাডমিন লগইন</button>
-
-    <button type="button" class="top-auth-btn" id="topBtnUserLogin" onclick="switchAuthMode('user_login')">ইউজার লগইন</button>
-
-    <button type="button" class="top-auth-btn" id="topBtnUserSignup" onclick="switchAuthMode('user_signup')">সাইন-আপ</button>
-
+    <button type="button" class="top-auth-btn" id="authMenuToggle" aria-expanded="false" onclick="toggleAuthMenu(event)">লগইন / সাইন-আপ ▾</button>
+    <div class="auth-menu-options" id="authMenuOptions" style="display:none;">
+      <button type="button" class="top-auth-btn active" id="topBtnAdminLogin" onclick="switchAuthMode('admin_login')">অ্যাডমিন লগইন</button>
+      <button type="button" class="top-auth-btn" id="topBtnUserLogin" onclick="switchAuthMode('user_login')">ইউজার লগইন</button>
+      <button type="button" class="top-auth-btn" id="topBtnUserSignup" onclick="switchAuthMode('user_signup')">সাইন-আপ</button>
+    </div>
   </div>
 
   <div class="login-stack">
@@ -2418,6 +2417,11 @@
         <button type="submit" class="btn" id="signupBtn" style="width:100%; margin-top:0;">সাইন-আপ করুন</button>
 
       </form>
+
+      <div class="public-admission-entry">
+        <div class="public-admission-divider">অথবা</div>
+        <button type="button" class="btn public-admission-btn" onclick="openPublicAdmission()">📝 লগইন ছাড়াই ভর্তি আবেদন করুন</button>
+      </div>
 
     </div>
 
@@ -2676,6 +2680,8 @@
       </section>
 
       <section id="admissionTab" class="section">
+
+        <button type="button" id="publicAdmissionBackBtn" class="btn btn-outline" style="display:none;margin-bottom:12px;" onclick="closePublicAdmission()">← লগইন পেজে ফিরে যান</button>
 
         <h2>শিক্ষার্থী ভর্তি ফরম ও আবেদন — দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h2>
 
@@ -4013,6 +4019,8 @@
 
   const sb = hasValidSupabase ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
+  let publicAdmissionMode = false;
+
   const LOGO_CACHE_KEY = 'madrasa_cached_logo_url_v1';
 
   const QUESTIONS_LOCAL_KEY = 'madrasa_question_papers_v2';
@@ -4949,9 +4957,62 @@
 
   }
 
+  function toggleAuthMenu(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('authMenuOptions');
+    const toggle = document.getElementById('authMenuToggle');
+    if (!menu || !toggle) return;
+    const opening = menu.style.display === 'none' || !menu.style.display;
+    menu.style.display = opening ? 'flex' : 'none';
+    toggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  }
+
+  document.addEventListener('click', (event) => {
+    const bar = document.querySelector('.top-right-auth-bar');
+    const menu = document.getElementById('authMenuOptions');
+    const toggle = document.getElementById('authMenuToggle');
+    if (bar && menu && !bar.contains(event.target)) {
+      menu.style.display = 'none';
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  async function openPublicAdmission() {
+    if (!sb) { showAuthError('Supabase সংযোগ পাওয়া যায়নি।'); return; }
+    publicAdmissionMode = true;
+    document.body.classList.add('public-admission');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appWrapper').style.display = 'block';
+    document.querySelectorAll('.content-area > .section').forEach(section => section.classList.remove('active'));
+    document.getElementById('admissionTab').classList.add('active');
+    document.getElementById('publicAdmissionBackBtn').style.display = 'inline-block';
+    document.getElementById('submitBtn').textContent = 'ভর্তি আবেদন জমা দিন';
+    try {
+      await loadSettings();
+      initClassDropdowns();
+      document.getElementById('admissionTab').scrollIntoView({behavior:'smooth', block:'start'});
+    } catch (error) {
+      console.warn('Public admission initialization:', error);
+    }
+  }
+
+  function closePublicAdmission() {
+    publicAdmissionMode = false;
+    document.body.classList.remove('public-admission');
+    document.getElementById('publicAdmissionBackBtn').style.display = 'none';
+    document.getElementById('appWrapper').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('admissionForm').reset();
+    resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'studentPhotoCropBtn');
+  }
+
   function switchAuthMode(mode) {
 
     currentAuthMode = mode;
+    const authMenu = document.getElementById('authMenuOptions');
+    const authToggle = document.getElementById('authMenuToggle');
+    if (authMenu) authMenu.style.display = 'none';
+    if (authToggle) authToggle.setAttribute('aria-expanded', 'false');
 
     clearAuthMessages();
 
@@ -6331,7 +6392,7 @@
     e.preventDefault();
     if (!sb) { alert('Supabase সংযোগ পাওয়া যায়নি। কনফিগারেশন পরীক্ষা করুন।'); return; }
 
-    const isAdmin = currentUserRole === 'admin';
+    const isAdmin = !publicAdmissionMode && currentUserRole === 'admin';
     const btn = document.getElementById('submitBtn');
     const originalLabel = isAdmin ? 'ভর্তি তথ্য সংরক্ষণ করুন' : 'ভর্তি আবেদন জমা দিন';
     const photoFile = croppedPhotoFiles['studentPhoto'] || null;
@@ -6400,14 +6461,14 @@
         ihtimam_date: document.getElementById('ihtimamDate').value || null,
         photo_url: photoUrl,
         application_status: isAdmin ? 'approved' : 'pending',
-        submitted_by: currentAuthUserId
+        submitted_by: publicAdmissionMode ? null : currentAuthUserId
       };
 
       const { data, error } = await sb.from('students').insert([payload]).select();
       if (error) throw error;
       if (!Array.isArray(data) || !data[0]) throw new Error('ডাটাবেজে রেকর্ড তৈরি হয়েছে কি না নিশ্চিত হওয়া যায়নি।');
 
-      if (!isAdmin) {
+      if (!isAdmin && !publicAdmissionMode) {
         try {
           await createAppNotification({
             recipientRole: 'admin',
@@ -6421,12 +6482,19 @@
         }
       }
 
-      alert('সফলভাবে সংরক্ষিত হয়েছে!');
-      e.target.reset();
-      resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'studentPhotoCropBtn');
-      initClassDropdowns();
-      await loadStudents();
-      if (!isAdmin) jumpToTabByName('myApplicationsTab');
+      if (publicAdmissionMode) {
+        alert('আপনার ভর্তি আবেদন সফলভাবে জমা হয়েছে। অ্যাডমিন যাচাই ও অনুমোদনের পর আবেদনটি কার্যকর হবে।');
+        e.target.reset();
+        resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'studentPhotoCropBtn');
+        closePublicAdmission();
+      } else {
+        alert('সফলভাবে সংরক্ষিত হয়েছে!');
+        e.target.reset();
+        resetPhotoPickerUI('studentPhoto', 'studentPhotoStatus', 'studentPhotoPreview', 'studentPhotoClearBtn', 'কোনো ছবি নির্বাচন করা হয়নি', 'studentPhotoCropBtn');
+        initClassDropdowns();
+        await loadStudents();
+        if (!isAdmin) jumpToTabByName('myApplicationsTab');
+      }
     } catch (err) {
       console.error('Admission submit error:', err);
       alert('ভর্তি তথ্য সংরক্ষণ করা যায়নি: ' + (err?.message || err) + '\n\nSupabase Storage bucket, Database table ও RLS policy পরীক্ষা করুন।');
@@ -9074,7 +9142,24 @@
           html, body { width: ${widthMm}mm !important; min-width: ${widthMm}mm !important; margin: 0 !important; padding: 0 !important; }
           body { padding: ${marginMm}mm !important; overflow: visible !important; }
           .qp-print-sheet { width: 100% !important; min-height: ${contentHeightMm}mm !important; height: auto !important; }
-        </style></head>`);
+        
+    .top-right-auth-bar { position:fixed; }
+    .auth-menu-options { position:absolute; top:calc(100% + 8px); right:0; min-width:170px; padding:8px; display:flex; flex-direction:column; gap:7px; background:#ffffff; border:1px solid #d1d5db; border-radius:10px; box-shadow:0 10px 28px rgba(0,0,0,.2); }
+    .auth-menu-options .top-auth-btn { width:100%; text-align:center; white-space:nowrap; }
+    .public-admission-entry { margin-top:16px; }
+    .public-admission-divider { display:flex; align-items:center; gap:10px; color:#6b7280; font-size:.85rem; margin:10px 0; }
+    .public-admission-divider:before,.public-admission-divider:after { content:''; height:1px; background:#d1d5db; flex:1; }
+    .public-admission-btn { width:100%; background:#198754; color:#fff; }
+    body.public-admission #appWrapper { display:block !important; }
+    body.public-admission #appWrapper > header, body.public-admission .workspace-layout > .sidebar { display:none !important; }
+    body.public-admission .workspace-layout { display:block !important; }
+    body.public-admission .content-area { width:100% !important; max-width:1000px; margin:0 auto; padding:20px; }
+    body.public-admission .content-area > .section { display:none !important; }
+    body.public-admission #admissionTab { display:block !important; }
+    body.public-admission #admissionRoleBanner { display:none !important; }
+    @media(max-width:600px) { .auth-menu-options { right:0; } }
+
+</style></head>`);
 
       pdfFrame = document.createElement('iframe');
       pdfFrame.setAttribute('aria-hidden', 'true');
