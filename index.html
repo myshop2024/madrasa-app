@@ -4065,13 +4065,13 @@
 
     <div class="modal-header">
 
-      <h3 style="margin:0;">✂️ ছবি ক্রপ করুন (আইডি কার্ডের জন্য)</h3>
+      <h3 style="margin:0;">✂️ ছবি ক্রপ করুন (হোমপেজের ছবির জন্যও ব্যবহারযোগ্য)</h3>
 
       <button type="button" class="close-btn" onclick="closeCropModal()">&times;</button>
 
     </div>
 
-    <p style="font-size:0.82rem; color:#4b5563; margin:0 0 8px;">ছবিটি মাউস বা আঙুল দিয়ে সরিয়ে এবং জুম করে বৃত্তের ভেতর মুখমণ্ডল ঠিক করুন</p>
+    <p style="font-size:0.82rem; color:#4b5563; margin:0 0 8px;">ছবিটি মাউস বা আঙুল দিয়ে সরিয়ে এবং জুম করে পছন্দের অংশটি ফ্রেমের মধ্যে ঠিক করুন</p>
 
     <div class="crop-stage-wrap" id="cropStageWrap">
 
@@ -6570,43 +6570,41 @@
 
   async function loadHomepageGallery() {
     if (!sb) return;
-    try {
-      const { data, error } = await sb.storage.from('madrasa_files').list('homepage', { limit: 100 });
-      if (error) throw error;
-      for (let slot = 1; slot <= 4; slot++) {
-        const file = (data || []).filter(item => item.name && item.name.startsWith(`slot${slot}.`)).sort((a,b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0];
-        const publicImg = document.getElementById(`publicHomeImage${slot}`);
-        const preview = document.getElementById(`homepageImagePreview${slot}`);
-        if (file) {
-          const url = sb.storage.from('madrasa_files').getPublicUrl(`homepage/${file.name}`).data.publicUrl;
-          [publicImg, preview].forEach(img => { if (img) { img.src = url; img.style.display = 'block'; } });
-        } else {
-          [publicImg, preview].forEach(img => { if (img) { img.removeAttribute('src'); img.style.display = 'none'; } });
-        }
+    // Use deterministic public object paths; do not depend on Storage list permission.
+    for (let slot = 1; slot <= 4; slot++) {
+      const url = sb.storage.from('madrasa_files').getPublicUrl(`homepage/slot${slot}.jpg`).data?.publicUrl;
+      const publicImg = document.getElementById(`publicHomeImage${slot}`);
+      const preview = document.getElementById(`homepageImagePreview${slot}`);
+      if (url) {
+        const freshUrl = `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`;
+        [publicImg, preview].forEach(img => { if (img) { img.src = freshUrl; img.style.display = 'block'; img.onerror = () => { img.style.display = 'none'; }; } });
       }
-    } catch (err) { console.error('loadHomepageGallery:', err); }
+    }
   }
 
   async function uploadHomepageImage(slot) {
     if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন ছবি আপলোড করতে পারবেন।'); return; }
     const input = document.getElementById(`homepageImage${slot}`);
-    const file = input?.files?.[0];
-    if (!file) { alert('প্রথমে একটি ছবি নির্বাচন করুন।'); return; }
+    const file = croppedPhotoFiles[`homepageImage${slot}`] || input?.files?.[0];
+    if (!file) { alert('প্রথমে ছবি নির্বাচন করে ক্রপ সম্পন্ন করুন।'); return; }
     if (!file.type || !file.type.startsWith('image/')) { alert('শুধু ছবির ফাইল নির্বাচন করুন।'); return; }
     const status = document.getElementById('homepageGalleryStatus');
     status.textContent = `${slot} নম্বর ছবি আপলোড হচ্ছে...`;
     try {
-      const processed = await compressImageToMaxSize(file, MAX_PHOTO_BYTES);
-      const ext = (processed.type || file.type).includes('png') ? 'png' : ((processed.type || file.type).includes('webp') ? 'webp' : 'jpg');
-      const folder = 'homepage';
-      const { data: existing, error: listError } = await sb.storage.from('madrasa_files').list(folder, { limit: 100 });
-      if (listError) throw listError;
-      const oldPaths = (existing || []).filter(item => item.name && item.name.startsWith(`slot${slot}.`)).map(item => `${folder}/${item.name}`);
-      if (oldPaths.length) { const { error: removeError } = await sb.storage.from('madrasa_files').remove(oldPaths); if (removeError) throw removeError; }
-      const path = `${folder}/slot${slot}.${ext}`;
-      const { error: uploadError } = await sb.storage.from('madrasa_files').upload(path, processed, { cacheControl: '3600', upsert: true, contentType: processed.type || file.type });
-      if (uploadError) throw uploadError;
+      // Normalize all gallery images to JPEG so every slot has one predictable URL.
+      const dataUrl = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file); });
+      const img = await new Promise((resolve, reject) => { const im = new Image(); im.onload = () => resolve(im); im.onerror = reject; im.src = dataUrl; });
+      const canvas = document.createElement('canvas'); canvas.width = img.width; canvas.height = img.height;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+      if (!blob) throw new Error('ছবি প্রস্তুত করা যায়নি।');
+      const processed = await compressImageToMaxSize(new File([blob], `homepage_${slot}.jpg`, {type:'image/jpeg'}), MAX_PHOTO_BYTES);
+      const path = `homepage/slot${slot}.jpg`;
+      const { error } = await sb.storage.from('madrasa_files').upload(path, processed, { cacheControl:'0', upsert:true, contentType:'image/jpeg' });
+      if (error) throw error;
       input.value = '';
+      delete croppedPhotoFiles[`homepageImage${slot}`];
+      delete rawOriginalPhotoFiles[`homepageImage${slot}`];
       await loadHomepageGallery();
       status.textContent = `${slot} নম্বর ছবি সফলভাবে আপলোড হয়েছে।`;
     } catch (err) {
@@ -6621,11 +6619,11 @@
     if (!confirm(`${slot} নম্বর ছবিটি মুছে ফেলবেন?`)) return;
     const status = document.getElementById('homepageGalleryStatus');
     try {
-      const { data, error } = await sb.storage.from('madrasa_files').list('homepage', { limit: 100 });
+      const { error } = await sb.storage.from('madrasa_files').remove([`homepage/slot${slot}.jpg`]);
       if (error) throw error;
-      const paths = (data || []).filter(item => item.name && item.name.startsWith(`slot${slot}.`)).map(item => `homepage/${item.name}`);
-      if (paths.length) { const { error: removeError } = await sb.storage.from('madrasa_files').remove(paths); if (removeError) throw removeError; }
-      await loadHomepageGallery();
+      const publicImg = document.getElementById(`publicHomeImage${slot}`);
+      const preview = document.getElementById(`homepageImagePreview${slot}`);
+      [publicImg, preview].forEach(img => { if (img) { img.removeAttribute('src'); img.style.display = 'none'; } });
       status.textContent = `${slot} নম্বর ছবি মুছে ফেলা হয়েছে।`;
     } catch (err) {
       console.error('removeHomepageImage:', err);
@@ -6634,10 +6632,18 @@
   }
 
   for (let slot = 1; slot <= 4; slot++) {
-    document.getElementById(`homepageImage${slot}`)?.addEventListener('change', (event) => {
+    const inputId = `homepageImage${slot}`;
+    document.getElementById(inputId)?.addEventListener('change', async (event) => {
       const file = event.target.files?.[0];
-      const preview = document.getElementById(`homepageImagePreview${slot}`);
-      if (file && preview) { preview.src = URL.createObjectURL(file); preview.style.display = 'block'; }
+      if (!file) return;
+      try {
+        rawOriginalPhotoFiles[inputId] = file;
+        delete croppedPhotoFiles[inputId];
+        await openCropModalWithFile(file, inputId, 'homepageGalleryStatus', `homepageImagePreview${slot}`, null, null);
+      } catch (err) {
+        console.error('homepage crop open:', err);
+        alert('ক্রপ করার জন্য ছবিটি খোলা যায়নি।');
+      }
     });
   }
 
