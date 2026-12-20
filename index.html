@@ -83,14 +83,44 @@
 
     }
 
-    .top-right-auth-bar {
-
+    .public-admission-top-btn {
       position: fixed;
-
       top: 16px;
+      left: 20px;
+      z-index: 51;
+      border: 1px solid rgba(255,255,255,.28);
+      background: rgba(255,255,255,.94);
+      color: #0f5132;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,.16);
+      transition: .2s;
+    }
+    .public-admission-top-btn:hover { background: #fff; transform: translateY(-1px); }
 
+    .auth-menu-options {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 8px;
+      min-width: 155px;
+      padding: 8px;
+      background: rgba(255,255,255,.98);
+      border: 1px solid rgba(15,81,50,.18);
+      border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(0,0,0,.18);
+    }
+    .auth-menu-options .top-auth-btn { width: 100%; white-space: nowrap; }
+
+    .top-right-auth-bar {
+      position: fixed;
+      top: 16px;
       right: 20px;
-
       z-index: 50;
 
       display: flex;
@@ -295,7 +325,9 @@
 
     @media (max-width: 600px) {
 
-      .top-right-auth-bar { top: 10px; right: 10px; left: 10px; justify-content: center; }
+      .top-right-auth-bar { top: 10px; right: 10px; left: auto; justify-content: center; }
+      .public-admission-top-btn { top: 10px; left: 10px; padding: 7px 10px; font-size: .78rem; }
+      .auth-menu-options { right: 0; }
 
       .top-auth-btn { padding: 6px 10px; font-size: 0.78rem; }
 
@@ -2293,6 +2325,8 @@
 
 <div id="loginScreen">
 
+  <button type="button" class="public-admission-top-btn" onclick="openPublicAdmission()">ভর্তি আবেদন ফরম</button>
+
   <div class="top-right-auth-bar" aria-label="লগইন ও সাইন-আপ অপশন">
     <button type="button" class="top-auth-btn" id="authMenuToggle" aria-expanded="false" onclick="toggleAuthMenu(event)">লগইন / সাইন-আপ ▾</button>
     <div class="auth-menu-options" id="authMenuOptions" style="display:none;">
@@ -2417,11 +2451,6 @@
         <button type="submit" class="btn" id="signupBtn" style="width:100%; margin-top:0;">সাইন-আপ করুন</button>
 
       </form>
-
-      <div class="public-admission-entry">
-        <div class="public-admission-divider">অথবা</div>
-        <button type="button" class="btn public-admission-btn" onclick="openPublicAdmission()">📝 লগইন ছাড়াই ভর্তি আবেদন করুন</button>
-      </div>
 
     </div>
 
