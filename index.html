@@ -2416,8 +2416,56 @@
       grid-column:1; grid-row:2; display:grid; grid-template-columns:42% 58%;
       width:100%; height:100%; min-height:0; pointer-events:auto;
     }
-    .public-home-left { min-width:0; padding:42px 0 0 4.1vw; }
-    .public-home-actions { display:flex; align-items:flex-start; justify-content:flex-start; gap:20px; }
+    .public-home-left { min-width:0; padding:12px 0 0 4.1vw; }
+    .public-madrasa-info-card { margin-top:18px; width:min(100%,680px); max-height:calc(100vh - 260px); overflow:auto; padding:18px 20px; border:2px solid rgba(255,255,255,.35); border-left:5px solid #fbbf24; border-radius:12px; background:rgba(255,255,255,.96); color:#174b35; box-shadow:0 8px 22px rgba(0,0,0,.12); }
+    .public-madrasa-info-card h2 { margin:0 0 12px; padding:0 0 8px; color:#0f5132; border-bottom:2px solid #d1fae5; font-size:1.18rem; }
+    .public-madrasa-info-card h3 { margin:14px 0 6px; color:#0f766e; font-size:.98rem; }
+    .public-madrasa-info-card p { margin:4px 0; line-height:1.55; font-size:.9rem; }
+    .public-madrasa-info-card ul { margin:5px 0 8px; padding-left:22px; }
+    .public-madrasa-info-card li { margin:3px 0; line-height:1.48; font-size:.88rem; }
+    .public-madrasa-info-card .public-info-empty { color:#64748b; }
+    .public-madrasa-info-card .public-info-contact-top {
+      margin:0 0 16px; padding:13px 14px 14px; border:1px solid #86c9a5;
+      border-left:5px solid #0f766e; border-radius:10px;
+      background:linear-gradient(135deg,#ecfdf5 0%,#f0fdfa 100%);
+      box-shadow:0 3px 10px rgba(15,81,50,.07);
+    }
+    .public-madrasa-info-card .public-info-contact-top h3 { margin:0 0 8px; padding-bottom:7px; border-bottom:1px solid #bbf7d0; color:#065f46; font-size:1.08rem; }
+    .public-madrasa-info-card .public-info-director-label { margin:0; color:#64748b; font-size:.82rem; font-weight:700; }
+    .public-madrasa-info-card .public-info-director-name { margin:2px 0 10px; color:#064e3b; font-size:1rem; font-weight:700; }
+    .public-madrasa-info-card .public-info-phone-list { display:flex; flex-wrap:wrap; gap:8px; }
+    .public-madrasa-info-card .public-info-phone { display:inline-flex; align-items:center; gap:5px; padding:7px 11px; border-radius:7px; background:#0f766e; color:#fff; text-decoration:none; font-weight:700; font-size:.9rem; }
+    .public-madrasa-info-card .public-info-phone:hover { background:#115e59; }
+    .public-madrasa-info-card .public-info-section { padding:2px 0 9px; margin:0 0 7px; border-bottom:1px solid #e5e7eb; }
+    .public-madrasa-info-card .public-info-section:last-child { border-bottom:0; }
+    .public-madrasa-info-card .public-info-grid {
+      display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px;
+      align-items:stretch;
+    }
+    .public-madrasa-info-card .public-info-left-column {
+      min-width:0; display:flex; flex-direction:column; gap:12px;
+    }
+    .public-madrasa-info-card .public-info-features {
+      min-width:0; height:100%;
+    }
+    .public-madrasa-info-card .public-info-section {
+      min-width:0; padding:13px 14px 12px; margin:0; border:1px solid #dbe7df;
+      border-top:3px solid #198754; border-radius:9px; background:#fff;
+      box-shadow:0 2px 7px rgba(15,81,50,.045);
+    }
+    .public-madrasa-info-card .public-info-section h3 {
+      margin:0 0 9px; padding-bottom:7px; border-bottom:1px solid #e5eee8;
+      color:#0f5132; font-size:1rem;
+    }
+    .public-madrasa-info-card .public-info-section ul { margin:0; padding-left:21px; }
+    .public-madrasa-info-card .public-info-section li { margin:5px 0; line-height:1.55; }
+    @media(max-width:700px) {
+      .public-madrasa-info-card .public-info-grid { grid-template-columns:1fr; gap:10px; }
+      .public-madrasa-info-card .public-info-left-column { gap:10px; }
+      .public-madrasa-info-card .public-info-features { height:auto; }
+    }
+    @media(max-width:700px) { .public-madrasa-info-card { max-height:none; margin-top:12px; padding:14px; } }
+    .public-home-actions { display:flex; align-items:flex-start; justify-content:flex-start; gap:20px; position:relative; z-index:55; margin-bottom:4px; }
     .public-home-actions .top-right-auth-bar {
       position:relative; inset:auto; z-index:50; display:flex; align-items:center;
       gap:8px; flex-wrap:nowrap; margin:0; padding:0; background:transparent;
@@ -2452,7 +2500,7 @@
       .login-madrasa-name { font-size:1rem; }
       .login-madrasa-address { font-size:.72rem; }
       .public-home-layout { grid-row:2; grid-template-columns:1fr; height:auto; }
-      .public-home-left { padding:16px 10px 8px; }
+      .public-home-left { padding:8px 10px 8px; }
       .public-home-actions { justify-content:center; gap:10px; flex-wrap:wrap; }
       .public-home-actions .top-auth-btn { padding:9px 11px; font-size:.78rem; }
       .public-home-actions .public-admission-top-btn { padding:9px 12px; font-size:.78rem; }
@@ -2490,8 +2538,11 @@
 
         <h3 class="login-madrasa-name madrasa-stylish-name" id="loginMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-        <p class="login-madrasa-address" id="loginMadrasaAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+        <p class="login-madrasa-address" id="loginMadrasaAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
+        <p class="login-madrasa-director" id="loginMadrasaDirector">পরিচালক: মাওলানা মুহা. আলতাফুর রহমান</p>
+
+        <p class="login-madrasa-mobile" id="loginMadrasaMobile">মোবাইল: ০১৭১৯১১৮৬৮৮</p>
 
       </div>
 
@@ -2514,13 +2565,12 @@
         </div>
         <button type="button" class="public-admission-top-btn" onclick="openPublicAdmission()">ভর্তি আবেদন ফরম</button>
       </div>
+      <div id="publicMadrasaInfo" class="public-madrasa-info-card" aria-live="polite">
+        <h2>মাদ্রাসার বিস্তারিত তথ্য</h2>
+        <p class="public-info-empty">প্রতিষ্ঠানের তথ্য লোড হচ্ছে...</p>
+      </div>
     </section>
     <section class="public-home-right">
-      <div class="public-home-intro">
-        <h2>প্রতিষ্ঠানের পরিচিতি</h2>
-        <p id="publicHomeInstitutionName">প্রতিষ্ঠানের নাম: দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ, ঠিকানা: নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
-        <p>ব্যবস্থা: আবাসিক / অনাবাসিক / ডে কেয়ার, নিরাপত্তা: সম্পূর্ণ সিসি ক্যামেরা দ্বারা নিয়ন্ত্রিত</p>
-      </div>
       <div class="public-home-panels" aria-label="প্রতিষ্ঠানের ছবি ও তথ্যের স্থান">
         <div class="public-home-panel"><img id="publicHomeImage1" alt="প্রতিষ্ঠানের ছবি ১" style="display:none;width:100%;height:100%;object-fit:cover;"></div>
         <div class="public-home-panel"><img id="publicHomeImage2" alt="প্রতিষ্ঠানের ছবি ২" style="display:none;width:100%;height:100%;object-fit:cover;"></div>
@@ -2644,8 +2694,11 @@
 
         <h1 class="header-stylish-title" id="headerMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h1>
 
-        <small id="headerAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</small>
+        <small id="headerAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</small>
 
+        <p id="headerDirector">পরিচালক: মাওলানা মুহা. আলতাফুর রহমান</p>
+
+        <p id="headerMobile">মোবাইল: ০১৭১৯১১৮৬৮৮</p>
 
       </div>
 
@@ -3055,7 +3108,7 @@
 
             <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
             <p><strong>আমার ভর্তি আবেদনসমূহ</strong></p>
 
@@ -3121,7 +3174,7 @@
 
             <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
             <p><strong>ভর্তি আবেদন তালিকা</strong></p>
 
@@ -3179,7 +3232,7 @@
 
             <h3 class="madrasa-stylish-name" id="listPrintMadrasaName">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-            <p id="listPrintMadrasaAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+            <p id="listPrintMadrasaAddress">নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
             <p><strong id="listPrintSubtitle">শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা</strong></p>
 
@@ -3327,7 +3380,7 @@
 
             <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
             <p><strong>প্রকাশিত পরীক্ষার রেজাল্ট তালিকা</strong></p>
 
@@ -3427,7 +3480,7 @@
 
             <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
             <p><strong id="feePrintSubtitle">আদায়কৃত ফি ও বেতনের তালিকা</strong></p>
 
@@ -3503,7 +3556,7 @@
 
             <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
             <p><strong>ক্লাস রুটিন তালিকা</strong></p>
 
@@ -3563,7 +3616,7 @@
 
             <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
             <p><strong>মাদ্রাসার নোটিশ তালিকা</strong></p>
 
@@ -3705,7 +3758,7 @@
 
             <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
             <p><strong>তৈরিকৃত প্রশ্নপত্র তালিকা</strong></p>
 
@@ -3833,7 +3886,7 @@
 
             <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
             <p><strong>শিক্ষক ও স্টাফদের তালিকা</strong></p>
 
@@ -3872,6 +3925,21 @@
             <div class="form-group"><label>মুহতামিম/পরিচালকের মোবাইল নাম্বার</label><input type="tel" id="setMuhtamimMobile"></div>
 
             <div class="form-group"><label>বর্তমান শিক্ষাবর্ষ *</label><input type="text" id="setAcademicYear" inputmode="numeric" placeholder="যেমন: ২০২৭" required><small>শিক্ষাবর্ষ পরিবর্তন করলে প্রতিটি শ্রেণির নতুন ফরম নম্বর ০০০০১ থেকে শুরু হবে।</small></div>
+          </div>
+          <div class="form-section-title">হোমপেজে প্রদর্শিত মাদ্রাসার বিস্তারিত তথ্য</div>
+          <p style="margin:0 0 10px;color:#475569;font-size:.88rem;">প্রতিটি তালিকার ঘরে এক লাইনে একটি তথ্য লিখুন। কোনো তথ্য মুছতে সেই লাইনটি মুছে সংরক্ষণ করুন। এই তথ্য Supabase-এ থাকবে এবং সব ডিভাইসে দেখা যাবে।</p>
+          <div class="form-grid">
+            <div class="form-group"><label>প্রতিষ্ঠানের ব্যবস্থা</label><input id="publicInfoManagement" type="text" value="আবাসিক / অনাবাসিক / ডে কেয়ার"></div>
+            <div class="form-group"><label>নিরাপত্তা</label><input id="publicInfoSecurity" type="text" value="সম্পূর্ণ সিসি ক্যামেরা দ্বারা নিয়ন্ত্রিত"></div>
+            <div class="form-group"><label>ভর্তি সংক্রান্ত তথ্য</label><textarea id="publicInfoAdmission" rows="4" placeholder="প্রতি লাইনে একটি তথ্য"></textarea></div>
+            <div class="form-group"><label>শ্রেণি ও বিভাগসমূহ</label><textarea id="publicInfoClasses" rows="6" placeholder="প্রতি লাইনে একটি শ্রেণি বা বিভাগ"></textarea></div>
+            <div class="form-group"><label>ভর্তির নিয়মাবলী</label><textarea id="publicInfoRules" rows="4" placeholder="প্রতি লাইনে একটি নিয়ম"></textarea></div>
+            <div class="form-group"><label>মাদ্রাসার বৈশিষ্ট্যাবলী</label><textarea id="publicInfoFeatures" rows="10" placeholder="প্রতি লাইনে একটি বৈশিষ্ট্য"></textarea></div>
+            <div class="form-group"><label>পরিচালকের নাম</label><input id="publicInfoDirector" type="text"></div>
+            <div class="form-group"><label>যোগাযোগের মোবাইল নম্বর (প্রতি লাইনে একটি)</label><textarea id="publicInfoPhones" rows="3"></textarea></div>
+          </div>
+          <small id="publicInfoSaveStatus" style="display:block;margin:8px 0;color:#475569;">হোমপেজের তথ্য আলাদাভাবে নিচের সংরক্ষণ বাটনে সংরক্ষিত হবে।</small>
+          <div class="form-grid">
 
             <div class="form-group"><label>মাদ্রাসার লোগো আপলোড</label><input type="file" id="setLogoFile" accept="image/*"></div>
 
@@ -3953,7 +4021,7 @@
 
             <h3 class="madrasa-stylish-name">দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ</h3>
 
-            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।</p>
+            <p>নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭</p>
 
             <p><strong>ইউজারদের তালিকা</strong></p>
 
@@ -4283,7 +4351,7 @@
 
     madrasa_name_en: 'DARUS SUNNAH MADANIA MADRASAH JAMALGANJ',
 
-    madrasa_address: 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।',
+    madrasa_address: 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭',
 
     muhtamim_name: '',
 
@@ -4294,6 +4362,18 @@
     signature_url: ''
 
   };
+
+  const DEFAULT_PUBLIC_MADRASA_CONTENT = {
+    management: 'আবাসিক / অনাবাসিক / ডে কেয়ার',
+    security: 'সম্পূর্ণ সিসি ক্যামেরা দ্বারা নিয়ন্ত্রিত',
+    admission: ['নতুন ছাত্র-ছাত্রী ভর্তি: ১৫ ডিসেম্বর থেকে', 'পুরাতন ছাত্র-ছাত্রী ভর্তি: ২০ ডিসেম্বর থেকে ৩১ ডিসেম্বর'],
+    classes: ['প্লে শ্রেণি','শিশু শ্রেণি','প্রথম শ্রেণি','দ্বিতীয় শ্রেণি','তৃতীয় শ্রেণি','চতুর্থ শ্রেণি','পঞ্চম শ্রেণি','নাযেরা বিভাগ','হিফজ বিভাগ','রিভিশন বিভাগ'],
+    rules: ['এক কপি পাসপোর্ট সাইজ ছবি','জন্ম নিবন্ধন ফটোকপি'],
+    features: ['ইসলাম ও আধুনিক শিক্ষার সমন্বয়ে গঠিত সিলেবাস দ্বারা পাঠদান','প্রশিক্ষণপ্রাপ্ত শিক্ষক মণ্ডলী দ্বারা পাঠদান ও ক্লাসের পড়া ক্লাসেই শেখানো','আকর্ষণীয় হস্তলিপি শিক্ষাদান','শিক্ষার্থীদের মধ্যে আল্লাহর হুকুম ও রাসূল (সা.)-এর আদর্শ বাস্তবায়ন','প্রশিক্ষণপ্রাপ্ত, দক্ষ ও অভিজ্ঞ হাফিজ সাহেবানদের তত্ত্বাবধানে আরবি লাহজায় হিফজ ও মাশক পাঠদান','নাযেরা শাখায় শুদ্ধ কুরআন তিলাওয়াতের পাশাপাশি প্রাথমিক বাংলা, ইংরেজি ও দ্বীনিয়াত শিক্ষা','২৪ ঘণ্টা রুটিন মোতাবেক শিক্ষকদের তত্ত্বাবধানে লেখাপড়া','স্থানীয়, জাতীয় ও আন্তর্জাতিক হিফজুল কুরআন প্রতিযোগিতার উপযোগী করে গড়ে তোলার উদ্যোগ','নিরিবিলি, মনোরম পরিবেশ ও সম্পূর্ণ আবাসিক ব্যবস্থা','তিনবেলা রুচিসম্মত খাবার ব্যবস্থা','প্রাথমিক চিকিৎসা ও নিয়মিত শরীরচর্চা'],
+    director: 'মাওলানা আলতাফুর রহমান (প্রতিষ্ঠাতা ও পরিচালক)',
+    phones: ['01644-163257','01711911868']
+  };
+  let publicMadrasaContent = { ...DEFAULT_PUBLIC_MADRASA_CONTENT };
 
   let allStudents = [], allFees = [], allRoutines = [], allResults = [], allNotices = [], allQuestions = [], allStaff = [], allUsersList = [], appNotifications = [];
 
@@ -5170,17 +5250,28 @@
 
     const addrEl = document.getElementById('loginMadrasaAddress');
 
+    const directorEl = document.getElementById('loginMadrasaDirector');
+
+    const mobileEl = document.getElementById('loginMadrasaMobile');
 
     if (nameEl) nameEl.textContent = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
 
-    if (addrEl) addrEl.textContent = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।';
+    if (addrEl) addrEl.textContent = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭';
     const publicIntroName = document.getElementById('publicHomeInstitutionName');
     if (publicIntroName) publicIntroName.textContent = 'প্রতিষ্ঠানের নাম: ' + (institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ') + ', ঠিকানা: ' + (institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।');
 
+    if (directorEl) directorEl.textContent = 'পরিচালক: ' + (institutionData.muhtamim_name || 'মাওলানা মুহা. আলতাফুর রহমান');
+
+    if (mobileEl) mobileEl.textContent = 'মোবাইল: ' + (institutionData.muhtamim_mobile || '০১৭১৯১১৮৬৮৮');
+
     const headerName = document.getElementById('headerMadrasaName');
     const headerAddress = document.getElementById('headerAddress');
+    const headerDirector = document.getElementById('headerDirector');
+    const headerMobile = document.getElementById('headerMobile');
     if (headerName) headerName.textContent = institutionData.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
-    if (headerAddress) headerAddress.textContent = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।';
+    if (headerAddress) headerAddress.textContent = institutionData.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ। স্থাপিত: ২০১৭';
+    if (headerDirector) headerDirector.textContent = 'পরিচালক: ' + (institutionData.muhtamim_name || 'মাওলানা মুহা. আলতাফুর রহমান');
+    if (headerMobile) headerMobile.textContent = 'মোবাইল: ' + (institutionData.muhtamim_mobile || '০১৭১৯১১৮৬৮৮');
 
     applyLogoEverywhere(institutionData.logo_url);
 
@@ -6514,6 +6605,97 @@
 
   }
 
+  function normalizePublicMadrasaContent(value) {
+    const base = { ...DEFAULT_PUBLIC_MADRASA_CONTENT };
+    const source = value && typeof value === 'object' ? value : {};
+    const list = (v, fallback) => Array.isArray(v) ? v.map(x => String(x || '').trim()).filter(Boolean) : fallback.slice();
+    return {
+      management: String(source.management ?? base.management),
+      security: String(source.security ?? base.security),
+      admission: list(source.admission, base.admission),
+      classes: list(source.classes, base.classes),
+      rules: list(source.rules, base.rules),
+      features: list(source.features, base.features),
+      director: String(source.director ?? base.director),
+      phones: list(source.phones, base.phones)
+    };
+  }
+
+  function renderPublicMadrasaContent() {
+    const root = document.getElementById('publicMadrasaInfo');
+    if (!root) return;
+    const c = normalizePublicMadrasaContent(publicMadrasaContent);
+    const listHtml = items => items.length ? `<ul>${items.map(item => `<li>${escapeHtmlText(item)}</li>`).join('')}</ul>` : '<p class="public-info-empty">তথ্য দেওয়া হয়নি</p>';
+    const phoneHtml = c.phones.length
+      ? `<div class="public-info-phone-list">${c.phones.map(phone => {
+          const tel = phone.replace(/[^0-9+]/g, '');
+          return `<a href="tel:${escapeHtmlText(tel)}" class="public-info-phone">☎ ${escapeHtmlText(phone)}</a>`;
+        }).join('')}</div>`
+      : '<p class="public-info-empty">যোগাযোগের নম্বর দেওয়া হয়নি</p>';
+    root.innerHTML = `<h2>মাদ্রাসার তথ্য ও যোগাযোগ</h2>
+      <section class="public-info-contact-top">
+        <h3>যোগাযোগ</h3>
+        <p class="public-info-director-label">প্রতিষ্ঠাতা ও পরিচালক</p>
+        <p class="public-info-director-name">${escapeHtmlText(c.director)}</p>
+        ${phoneHtml}
+      </section>
+      <div class="public-info-grid">
+        <div class="public-info-left-column">
+          <section class="public-info-section public-info-admission"><h3>ভর্তি সংক্রান্ত তথ্য</h3>${listHtml(c.admission)}</section>
+          <section class="public-info-section public-info-rules"><h3>ভর্তির নিয়মাবলী</h3>${listHtml(c.rules)}</section>
+          <section class="public-info-section public-info-classes"><h3>শ্রেণি ও বিভাগসমূহ</h3>${listHtml(c.classes)}</section>
+        </div>
+        <section class="public-info-section public-info-features"><h3>মাদ্রাসার বৈশিষ্ট্যাবলী</h3>${listHtml(c.features)}</section>
+      </div>`;
+  }
+
+  function fillPublicMadrasaEditor() {
+    const c = normalizePublicMadrasaContent(publicMadrasaContent);
+    const put = (id, value) => { const el = document.getElementById(id); if (el) el.value = value; };
+    put('publicInfoManagement', c.management); put('publicInfoSecurity', c.security);
+    put('publicInfoAdmission', c.admission.join('\n')); put('publicInfoClasses', c.classes.join('\n'));
+    put('publicInfoRules', c.rules.join('\n')); put('publicInfoFeatures', c.features.join('\n'));
+    put('publicInfoDirector', c.director); put('publicInfoPhones', c.phones.join('\n'));
+  }
+
+  async function loadPublicMadrasaInfo() {
+    if (!sb) { renderPublicMadrasaContent(); return; }
+    const { data, error } = await sb.from('public_madrasa_content').select('content').eq('id', 1).maybeSingle();
+    if (error) console.warn('Public madrasa information could not be loaded:', error.message);
+    if (data?.content) publicMadrasaContent = normalizePublicMadrasaContent(data.content);
+    renderPublicMadrasaContent();
+    fillPublicMadrasaEditor();
+  }
+
+  async function savePublicMadrasaInfo() {
+    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন তথ্য সংরক্ষণ করতে পারবেন।'); return; }
+    const lines = id => (document.getElementById(id)?.value || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const payload = normalizePublicMadrasaContent({
+      management: document.getElementById('publicInfoManagement').value.trim(),
+      security: document.getElementById('publicInfoSecurity').value.trim(),
+      admission: lines('publicInfoAdmission'), classes: lines('publicInfoClasses'),
+      rules: lines('publicInfoRules'), features: lines('publicInfoFeatures'),
+      director: document.getElementById('publicInfoDirector').value.trim(), phones: lines('publicInfoPhones')
+    });
+    const status = document.getElementById('publicInfoSaveStatus');
+    const btn = document.getElementById('settingsSubmitBtn');
+    if (status) status.textContent = 'তথ্য সংরক্ষণ হচ্ছে...';
+    btn.disabled = true;
+    try {
+      const { data, error } = await sb.from('public_madrasa_content').upsert({ id: 1, content: payload, updated_at: new Date().toISOString() }).select('id');
+      if (error) throw error;
+      if (!Array.isArray(data) || !data.length) throw new Error('ডেটাবেসে তথ্য সংরক্ষণ নিশ্চিত করা যায়নি। RLS Policy পরীক্ষা করুন।');
+      publicMadrasaContent = payload;
+      renderPublicMadrasaContent();
+      if (status) status.textContent = 'হোমপেজের তথ্য সব ডিভাইসের জন্য Supabase-এ সংরক্ষিত হয়েছে।';
+      alert('মাদ্রাসার বিস্তারিত তথ্য সফলভাবে সংরক্ষিত হয়েছে।');
+    } catch (err) {
+      console.error('savePublicMadrasaInfo:', err);
+      if (status) status.textContent = 'সংরক্ষণ ব্যর্থ হয়েছে। SQL/RLS Policy পরীক্ষা করুন।';
+      alert('হোমপেজের তথ্য সংরক্ষণ করা যায়নি: ' + (err?.message || err));
+    } finally { btn.disabled = false; }
+  }
+
   async function loadSettings() {
 
     if (!sb) { syncLoginMadrasaBanner(); updateQuestionLayoutControls(); return; }
@@ -6548,6 +6730,8 @@
     if (document.getElementById('setMuhtamimMobile')) document.getElementById('setMuhtamimMobile').value = institutionData.muhtamim_mobile || '';
 
     if (document.getElementById('setAcademicYear')) document.getElementById('setAcademicYear').value = institutionData.academic_year || '';
+    fillPublicMadrasaEditor();
+    renderPublicMadrasaContent();
 
     updateQuestionLayoutControls();
 
@@ -6703,6 +6887,7 @@
 
       document.getElementById('setSigFile').value = '';
 
+      await savePublicMadrasaInfo();
       alert('মাদ্রাসার তথ্য সফলভাবে আপডেট হয়েছে!');
 
       await loadSettings();
@@ -9804,6 +9989,7 @@
     currentAuthMode = 'admin_login';
 
     syncLoginMadrasaBanner();
+    await loadPublicMadrasaInfo();
 
     if (!sb) { showLogin(); return; }
 
