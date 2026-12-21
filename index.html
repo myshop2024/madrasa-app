@@ -3427,11 +3427,11 @@
 
           <div class="toolbar-actions no-print">
 
-            <button type="button" class="btn btn-sm" style="margin-top:0;" onclick="printListSection('resultListPrintArea', 'প্রকাশিত পরীক্ষার রেজাল্ট তালিকা')">🖨️ প্রিন্ট (A4)</button>
+            <button type="button" class="btn btn-sm" style="margin-top:0;" id="resultListPrintBtn" onclick="printResultsList()">🖨️ প্রিন্ট (A4)</button>
 
-            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadListPDF('resultListPrintArea', 'প্রকাশিত পরীক্ষার রেজাল্ট তালিকা')">📄 PDF ডাউনলোড</button>
+            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" id="resultListPdfBtn" onclick="downloadResultsListPDF()">📄 PDF ডাউনলোড</button>
 
-            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" onclick="downloadResultsCSV()">⬇️ ডাউনলোড (CSV)</button>
+            <button type="button" class="btn btn-sm btn-outline" style="margin-top:0;" id="resultCsvBtn" onclick="downloadResultsCSV()">⬇️ ডাউনলোড (CSV)</button>
 
           </div>
 
@@ -3461,9 +3461,9 @@
 
         <div id="marksheetPrintContainer" style="display:none; margin-top:20px;">
 
-          <button class="btn" onclick="printElement('marksheetPrintArea')">মার্কশিট প্রিন্ট করুন (A4)</button>
+          <button id="marksheetPrintBtn" class="btn" onclick="printResultsMarksheet()">মার্কশিট প্রিন্ট করুন (A4)</button>
 
-          <button class="btn btn-outline" onclick="downloadListPDF('marksheetPrintArea', 'পরীক্ষার মার্কশিট')">📄 PDF ডাউনলোড</button>
+          <button id="marksheetPdfBtn" class="btn btn-outline" onclick="downloadResultsMarksheetPDF()">📄 PDF ডাউনলোড</button>
 
           <div id="marksheetPrintArea" class="print-doc-box"></div>
 
@@ -5537,9 +5537,9 @@
     // শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা দেখা অনুমতি ছাড়াই সবার জন্য চালু।
     if (module === 'students' && action === 'view') return true;
 
-    // আইডি কার্ড ও রেজাল্ট/মার্কশিটে সাধারণ ইউজার অ্যাডমিনের মতো
-    // সব কাজ করতে পারবে; শুধু এডিট ও ডিলিট নিষিদ্ধ থাকবে।
-    if (module === 'idcard' || module === 'results') {
+    // আইডি কার্ডের পুরোনো নিয়ম অপরিবর্তিত রাখা হলো।
+    // রেজাল্ট/মার্কশিটের অনুমতি এখন admin-এর নির্ধারিত permissions থেকে যাচাই হবে।
+    if (module === 'idcard') {
       return action !== 'edit' && action !== 'delete';
     }
 
@@ -5627,7 +5627,11 @@
     const actionRules = [
       ['#studentListPrintArea', isAdmin || hasPermission('students', 'view') || hasPermission('students', 'print')],
       ['#idCardTab .id-toolbar', isAdmin || hasPermission('idcard', 'view')],
-      ['#resultTab .toolbar-actions', isAdmin || hasPermission('results', 'print') || hasPermission('results', 'view')],
+      ['#resultTab .toolbar-actions', isAdmin || hasPermission('results', 'print') || hasPermission('results', 'download')],
+      ['#resultListPrintArea', isAdmin || hasPermission('results', 'view') || hasPermission('results', 'print') || hasPermission('results', 'download')],
+      ['#resultListPrintBtn', isAdmin || hasPermission('results', 'print')],
+      ['#resultListPdfBtn', isAdmin || hasPermission('results', 'print')],
+      ['#resultCsvBtn', isAdmin || hasPermission('results', 'download')],
       ['#questionTab .toolbar-actions', isAdmin || hasPermission('questions', 'print') || hasPermission('questions', 'view')]
     ];
     actionRules.forEach(([selector, allowed]) => setVisible(selector, allowed));
@@ -8308,10 +8312,12 @@
     const maxTotal = vals.length * 100;
     const grade = calcGrade(total * 5 / vals.length);
 
-    const { data, error } = await sb.from('results').insert([{ student_id: Number(document.getElementById('resStudentId').value), exam_name: document.getElementById('resExamName').value, subject_marks: subjectMarks, total_marks: total, grade }]).select('id');
+    // INSERT-এর পর Row ফেরত চাওয়া হচ্ছে না; এতে marks permission-ধারী
+    // ব্যবহারকারীর জন্য SELECT permission বাধ্যতামূলক হবে না।
+    const { error } = await sb.from('results').insert([{ student_id: Number(document.getElementById('resStudentId').value), exam_name: document.getElementById('resExamName').value, subject_marks: subjectMarks, total_marks: total, grade }]);
 
-    if (error || !Array.isArray(data) || !data.length) {
-      alert('রেজাল্ট সংরক্ষণ করা যায়নি: ' + (error?.message || 'ডাটাবেজে রেকর্ড তৈরি হয়েছে বলে নিশ্চিত হওয়া যায়নি।'));
+    if (error) {
+      alert('রেজাল্ট সংরক্ষণ করা যায়নি: ' + error.message);
       return;
     }
 
@@ -8325,9 +8331,22 @@
 
     if (!sb) return;
 
+    if (!(currentUserRole === 'admin' || hasPermission('results', 'view') || hasPermission('results', 'print') || hasPermission('results', 'download'))) {
+      allResults = [];
+      const tbody = document.getElementById('resultTableBody');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#6b7280;">রেজাল্ট দেখার অনুমতি নেই</td></tr>';
+      return;
+    }
+
     const { data, error } = await sb.from('results').select('*').order('id', { ascending: false });
 
-    if (error) { console.error('loadResults error:', error); return; }
+    if (error) {
+      console.error('loadResults error:', error);
+      allResults = [];
+      const tbody = document.getElementById('resultTableBody');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#b91c1c;">রেজাল্ট লোড করা যায়নি। অনুমতি পরীক্ষা করুন।</td></tr>';
+      return;
+    }
 
     allResults = data || [];
 
@@ -8336,39 +8355,57 @@
     document.getElementById('resultTableBody').innerHTML = allResults.length ? allResults.map(r => {
 
       const s = allStudents.find(x => x.id === r.student_id) || {};
+      const marksheetButton = (currentUserRole === 'admin' || hasPermission('results', 'view')) ? `<button type="button" class="btn btn-sm" onclick="viewMarksheet(${safeNumericId(r.id)})">মার্কশিট</button>` : '';
 
-      return `<tr><td>${escapeHTML(s.student_name || ('ID: ' + r.student_id))}</td><td>${escapeHTML(s.admission_class || '-')}</td><td>${escapeHTML(r.exam_name)}</td><td>${escapeHTML(r.total_marks)} / ${Object.keys(r.subject_marks || {}).length ? Object.keys(r.subject_marks).length * 100 : 500}</td><td><strong>${escapeHTML(r.grade)}</strong></td><td class="no-print"><button type="button" class="btn btn-sm" onclick="viewMarksheet(${safeNumericId(r.id)})">মার্কশিট</button>${canDeleteResult ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${safeNumericId(r.id)}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
+      return `<tr><td>${escapeHTML(s.student_name || ('ID: ' + r.student_id))}</td><td>${escapeHTML(s.admission_class || '-')}</td><td>${escapeHTML(r.exam_name)}</td><td>${escapeHTML(r.total_marks)} / ${Object.keys(r.subject_marks || {}).length ? Object.keys(r.subject_marks).length * 100 : 500}</td><td><strong>${escapeHTML(r.grade)}</strong></td><td class="no-print">${marksheetButton}${canDeleteResult ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${safeNumericId(r.id)}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
 
     }).join('') : '<tr><td colspan="6" style="text-align:center; color:#6b7280;">কোনো রেজাল্ট পাওয়া যায়নি</td></tr>';
 
   }
 
+  function printResultsList() {
+    if (!(currentUserRole === 'admin' || hasPermission('results', 'print'))) { alert('রেজাল্ট তালিকা প্রিন্ট করার অনুমতি নেই।'); return; }
+    printListSection('resultListPrintArea', 'প্রকাশিত পরীক্ষার রেজাল্ট তালিকা');
+  }
+
+  function downloadResultsListPDF() {
+    if (!(currentUserRole === 'admin' || hasPermission('results', 'print'))) { alert('রেজাল্ট তালিকা PDF করার অনুমতি নেই।'); return; }
+    downloadListPDF('resultListPrintArea', 'প্রকাশিত পরীক্ষার রেজাল্ট তালিকা');
+  }
+
   function downloadResultsCSV() {
-
+    if (!(currentUserRole === 'admin' || hasPermission('results', 'download'))) { alert('রেজাল্ট ডাউনলোড করার অনুমতি নেই।'); return; }
     const rows = allResults.map(r => {
-
       const s = allStudents.find(x => x.id === r.student_id) || {};
-
       return [s.student_name || ('ID: ' + r.student_id), s.admission_class || '', r.exam_name, r.total_marks, r.grade];
-
     });
-
     downloadCSV('results_list.csv', ['শিক্ষার্থী', 'শ্রেণি', 'পরীক্ষা', 'মোট নম্বর', 'গ্রেড'], rows);
-
   }
 
   function viewMarksheet(resId) {
-
-    const r = allResults.find(x => x.id === resId), s = allStudents.find(x => x.id === r.student_id) || {};
-
+    if (!(currentUserRole === 'admin' || hasPermission('results', 'view'))) { alert('মার্কশিট দেখার অনুমতি নেই।'); return; }
+    const r = allResults.find(x => x.id === resId);
+    if (!r) { alert('রেজাল্ট পাওয়া যায়নি।'); return; }
+    const s = allStudents.find(x => x.id === r.student_id) || {};
     const container = document.getElementById('marksheetPrintContainer');
-
     container.style.display = 'block';
-
     const subjectRows = Object.entries(r.subject_marks || {}).map(([name, mark]) => `<tr><td>${escapeHTML(name)}</td><td>${escapeHTML(mark)}</td><td>১০০</td></tr>`).join('');
     const subjectCount = Object.keys(r.subject_marks || {}).length;
     document.getElementById('marksheetPrintArea').innerHTML = `<h3>মার্কশিট (${escapeHTML(r.exam_name)})</h3><p><strong>নাম:</strong> ${escapeHTML(s.student_name || '-')} | <strong>শ্রেণি:</strong> ${escapeHTML(s.admission_class || '-')} | <strong>মোট:</strong> ${escapeHTML(r.total_marks)} / ${subjectCount * 100} (${escapeHTML(r.grade)})</p><table class="data-table"><thead><tr><th>বিষয়</th><th>প্রাপ্ত নম্বর</th><th>পূর্ণমান</th></tr></thead><tbody>${subjectRows}</tbody></table>`;
+    const canPrint = currentUserRole === 'admin' || hasPermission('results', 'print');
+    const canDownload = currentUserRole === 'admin' || hasPermission('results', 'download');
+    document.getElementById('marksheetPrintBtn').style.display = canPrint ? '' : 'none';
+    document.getElementById('marksheetPdfBtn').style.display = canDownload ? '' : 'none';
+  }
 
+  function printResultsMarksheet() {
+    if (!(currentUserRole === 'admin' || hasPermission('results', 'print'))) { alert('মার্কশিট প্রিন্ট করার অনুমতি নেই।'); return; }
+    printElement('marksheetPrintArea');
+  }
+
+  function downloadResultsMarksheetPDF() {
+    if (!(currentUserRole === 'admin' || hasPermission('results', 'download'))) { alert('মার্কশিট PDF ডাউনলোড করার অনুমতি নেই।'); return; }
+    downloadListPDF('marksheetPrintArea', 'পরীক্ষার মার্কশিট');
   }
 
   document.getElementById('feeForm').addEventListener('submit', async (e) => {
