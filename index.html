@@ -3407,21 +3407,13 @@
 
           <div class="form-grid">
 
-            <div class="form-group"><label>শ্রেণি নির্বাচন *</label><select id="resultClassFilter" required onchange="filterResultStudents()"><option value="">প্রথমে শ্রেণি নির্বাচন করুন</option></select></div>
+            <div class="form-group"><label>শ্রেণি নির্বাচন *</label><select id="resultClassFilter" required onchange="filterResultStudents(); renderResultSubjectInputs()"><option value="">প্রথমে শ্রেণি নির্বাচন করুন</option></select></div>
 
             <div class="form-group"><label>শিক্ষার্থী নির্বাচন *</label><select id="resStudentId" class="student-dropdown" required></select></div>
 
             <div class="form-group"><label>পরীক্ষার নাম *</label><input type="text" id="resExamName" placeholder="যেমন: বার্ষিক পরীক্ষা ২০২৬" required></div>
 
-            <div class="form-group"><label>কুরআন / তাজবীদ</label><input type="number" id="subQuran" value="0" min="0" max="100"></div>
-
-            <div class="form-group"><label>হাদিস ও ফিকহ</label><input type="number" id="subHadith" value="0" min="0" max="100"></div>
-
-            <div class="form-group"><label>আরবি সাহিত্য ও ব্যাকরণ</label><input type="number" id="subArabic" value="0" min="0" max="100"></div>
-
-            <div class="form-group"><label>বাংলা</label><input type="number" id="subBangla" value="0" min="0" max="100"></div>
-
-            <div class="form-group"><label>ইংরেজি ও গণিত</label><input type="number" id="subGeneral" value="0" min="0" max="100"></div>
+            <div class="form-group" style="grid-column:1/-1;"><label>বিষয়ভিত্তিক নম্বর *</label><div id="resultSubjectMarksGrid" class="form-grid"><p style="color:#64748b;">প্রথমে শ্রেণি নির্বাচন করুন।</p></div></div>
 
           </div>
 
@@ -3593,11 +3585,11 @@
 
             </div>
 
-            <div class="form-group"><label>শ্রেণি *</label><select id="routineClass" class="class-select" required></select></div>
+            <div class="form-group"><label>শ্রেণি *</label><select id="routineClass" class="class-select" required onchange="updateRoutineSubjectOptions()"></select></div>
 
             <div class="form-group"><label>সময় (পিরিয়ড) *</label><input type="text" id="routineTime" placeholder="যেমন: সকাল ৮:০০ - ৮:৪৫" required></div>
 
-            <div class="form-group"><label>বিষয়/কিতাব *</label><input type="text" id="routineSubject" required></div>
+            <div class="form-group"><label>বিষয়/কিতাব *</label><select id="routineSubject" required><option value="">আগে শ্রেণি নির্বাচন করুন</option></select></div>
 
             <div class="form-group"><label>শিক্ষকের নাম *</label><input type="text" id="routineTeacher" required></div>
 
@@ -3711,7 +3703,7 @@
 
               <label>কোন শ্রেণি *</label>
 
-              <select id="qpClass" class="class-select" required></select>
+              <select id="qpClass" class="class-select" required onchange="updateQuestionLayoutControls()"></select>
 
             </div>
 
@@ -6473,6 +6465,9 @@
     allClassSubjects = data || [];
     renderClassSubjectsTable();
     initClassSubjectClassDropdown();
+    renderResultSubjectInputs();
+    updateRoutineSubjectOptions();
+    updateQuestionLayoutControls();
     if (status) status.textContent = `মোট ${toBnNum(allClassSubjects.length)}টি বিষয় পাওয়া গেছে।`;
   }
 
@@ -6564,6 +6559,29 @@
     alert(editingId ? 'বিষয় সংশোধন সফল হয়েছে।' : 'নতুন বিষয় যুক্ত হয়েছে।');
   });
 
+  function getSubjectsForClass(className) {
+    return allClassSubjects.filter(item => item.class_name === className && item.is_active !== false).sort((a,b) => (Number(a.sort_order)||0)-(Number(b.sort_order)||0)).map(item => item.subject_name);
+  }
+
+  function updateRoutineSubjectOptions() {
+    const select = document.getElementById('routineSubject');
+    if (!select) return;
+    const previous = select.value;
+    const subjects = getSubjectsForClass(document.getElementById('routineClass')?.value || '');
+    select.innerHTML = '<option value="">বিষয় নির্বাচন করুন</option>' + subjects.map(name => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join('');
+    if (subjects.includes(previous)) select.value = previous;
+  }
+
+  function renderResultSubjectInputs() {
+    const grid = document.getElementById('resultSubjectMarksGrid');
+    const className = document.getElementById('resultClassFilter')?.value || '';
+    if (!grid) return;
+    const subjects = getSubjectsForClass(className);
+    if (!className) { grid.innerHTML = '<p style="color:#64748b;">প্রথমে শ্রেণি নির্বাচন করুন।</p>'; return; }
+    if (!subjects.length) { grid.innerHTML = '<p style="color:#b91c1c;">এই শ্রেণির কোনো বিষয় পাওয়া যায়নি। বিষয় ব্যবস্থাপনায় বিষয় যুক্ত করুন।</p>'; return; }
+    grid.innerHTML = subjects.map((name, index) => `<div class="form-group"><label>${escapeHTML(name)}</label><input type="number" class="result-subject-mark" data-subject="${escapeHTML(name)}" min="0" max="100" value="0" required></div>`).join('');
+  }
+
   function initClassDropdowns() {
 
     document.querySelectorAll('.class-select').forEach(sel => {
@@ -6593,6 +6611,8 @@
     document.getElementById('applicationDate').value = today;
 
     updateQuestionLayoutControls();
+    renderResultSubjectInputs();
+    updateRoutineSubjectOptions();
 
   }
 
@@ -8280,11 +8300,15 @@
 
     if (!sb || !hasPermission('results', 'marks')) { alert('রেজাল্টে নম্বর দেওয়ার অনুমতি নেই।'); return; }
 
-    const vals = ['subQuran','subHadith','subArabic','subBangla','subGeneral'].map(id => Number(document.getElementById(id).value));
-
+    const subjectMarks = {};
+    document.querySelectorAll('#resultSubjectMarksGrid .result-subject-mark').forEach(input => { subjectMarks[input.dataset.subject] = Number(input.value || 0); });
+    const vals = Object.values(subjectMarks);
+    if (!vals.length) { alert('নির্বাচিত শ্রেণির বিষয় পাওয়া যায়নি।'); return; }
     const total = vals.reduce((a, b) => a + b, 0);
+    const maxTotal = vals.length * 100;
+    const grade = calcGrade(total * 5 / vals.length);
 
-    const { data, error } = await sb.from('results').insert([{ student_id: Number(document.getElementById('resStudentId').value), exam_name: document.getElementById('resExamName').value, quran: vals[0], hadith: vals[1], arabic: vals[2], bangla: vals[3], general: vals[4], total_marks: total, grade: calcGrade(total) }]).select('id');
+    const { data, error } = await sb.from('results').insert([{ student_id: Number(document.getElementById('resStudentId').value), exam_name: document.getElementById('resExamName').value, subject_marks: subjectMarks, total_marks: total, grade }]).select('id');
 
     if (error || !Array.isArray(data) || !data.length) {
       alert('রেজাল্ট সংরক্ষণ করা যায়নি: ' + (error?.message || 'ডাটাবেজে রেকর্ড তৈরি হয়েছে বলে নিশ্চিত হওয়া যায়নি।'));
@@ -8313,7 +8337,7 @@
 
       const s = allStudents.find(x => x.id === r.student_id) || {};
 
-      return `<tr><td>${escapeHTML(s.student_name || ('ID: ' + r.student_id))}</td><td>${escapeHTML(s.admission_class || '-')}</td><td>${escapeHTML(r.exam_name)}</td><td>${escapeHTML(r.total_marks)} / 500</td><td><strong>${escapeHTML(r.grade)}</strong></td><td class="no-print"><button type="button" class="btn btn-sm" onclick="viewMarksheet(${safeNumericId(r.id)})">মার্কশিট</button>${canDeleteResult ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${safeNumericId(r.id)}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
+      return `<tr><td>${escapeHTML(s.student_name || ('ID: ' + r.student_id))}</td><td>${escapeHTML(s.admission_class || '-')}</td><td>${escapeHTML(r.exam_name)}</td><td>${escapeHTML(r.total_marks)} / ${Object.keys(r.subject_marks || {}).length ? Object.keys(r.subject_marks).length * 100 : 500}</td><td><strong>${escapeHTML(r.grade)}</strong></td><td class="no-print"><button type="button" class="btn btn-sm" onclick="viewMarksheet(${safeNumericId(r.id)})">মার্কশিট</button>${canDeleteResult ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRecord('results', ${safeNumericId(r.id)}, loadResults)">ডিলিট</button>` : ''}</td></tr>`;
 
     }).join('') : '<tr><td colspan="6" style="text-align:center; color:#6b7280;">কোনো রেজাল্ট পাওয়া যায়নি</td></tr>';
 
@@ -8341,7 +8365,9 @@
 
     container.style.display = 'block';
 
-    document.getElementById('marksheetPrintArea').innerHTML = `<h3>মার্কশিট (${escapeHTML(r.exam_name)})</h3><p><strong>নাম:</strong> ${escapeHTML(s.student_name || '-')} | <strong>শ্রেণি:</strong> ${escapeHTML(s.admission_class || '-')} | <strong>মোট:</strong> ${escapeHTML(r.total_marks)} (${escapeHTML(r.grade)})</p>`;
+    const subjectRows = Object.entries(r.subject_marks || {}).map(([name, mark]) => `<tr><td>${escapeHTML(name)}</td><td>${escapeHTML(mark)}</td><td>১০০</td></tr>`).join('');
+    const subjectCount = Object.keys(r.subject_marks || {}).length;
+    document.getElementById('marksheetPrintArea').innerHTML = `<h3>মার্কশিট (${escapeHTML(r.exam_name)})</h3><p><strong>নাম:</strong> ${escapeHTML(s.student_name || '-')} | <strong>শ্রেণি:</strong> ${escapeHTML(s.admission_class || '-')} | <strong>মোট:</strong> ${escapeHTML(r.total_marks)} / ${subjectCount * 100} (${escapeHTML(r.grade)})</p><table class="data-table"><thead><tr><th>বিষয়</th><th>প্রাপ্ত নম্বর</th><th>পূর্ণমান</th></tr></thead><tbody>${subjectRows}</tbody></table>`;
 
   }
 
@@ -8953,6 +8979,8 @@
   function buildSingleSideBuilderHTML(sideKey, titleLabel, subjectPlaceholder) {
 
     const side = questionDraftSides[sideKey];
+    const classSubjects = getSubjectsForClass(document.getElementById('qpClass')?.value || '');
+    if (!classSubjects.includes(side.subject)) side.subject = '';
 
     const escapedSubject = (side.subject || '').replace(/"/g, '&quot;');
 
@@ -8966,7 +8994,7 @@
 
           <label>বিষয়ের নাম *</label>
 
-          <input type="text" id="qpSubject_${sideKey}" value="${escapedSubject}" placeholder="${subjectPlaceholder}" oninput="questionDraftSides['${sideKey}'].subject = this.value">
+          <select id="qpSubject_${sideKey}" required onchange="questionDraftSides['${sideKey}'].subject = this.value"><option value="">বিষয় নির্বাচন করুন</option>${getSubjectsForClass(document.getElementById('qpClass')?.value || '').map(name => `<option value="${escapeHTML(name)}" ${name === side.subject ? 'selected' : ''}>${escapeHTML(name)}</option>`).join('')}</select>
 
         </div>
 
