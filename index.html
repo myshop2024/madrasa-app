@@ -2531,32 +2531,45 @@
       .public-home-panel { min-height:150px; }
     }
 
-    /* শুধু মোবাইল ডিভাইসে হোমপেজের চারটি ছবির অনুপাত ও গ্রিড ঠিক রাখা */
+    /* মোবাইল হোমপেইজ: চারটি ছবি নির্দিষ্ট ২×২ বক্সে রাখা */
     @media screen and (max-device-width:700px) {
+      #loginScreen .public-home-right {
+        min-width:0 !important;
+        min-height:0 !important;
+        height:auto !important;
+      }
       #loginScreen .public-home-panels {
         display:grid !important;
         grid-template-columns:repeat(2,minmax(0,1fr)) !important;
-        grid-template-rows:repeat(2,minmax(0,1fr)) !important;
+        grid-template-rows:auto auto !important;
+        grid-auto-rows:auto !important;
+        align-content:start !important;
+        align-items:stretch !important;
+        flex:none !important;
+        width:100% !important;
         min-height:0 !important;
         height:auto !important;
         gap:8px !important;
-        align-items:stretch !important;
       }
-      #loginScreen .public-home-panel {
+      #loginScreen .public-home-panels > .public-home-panel {
+        display:block !important;
+        position:relative !important;
         width:100% !important;
         min-width:0 !important;
         min-height:0 !important;
-        aspect-ratio:1 / 1 !important;
         height:auto !important;
+        aspect-ratio:1.7 / 1 !important;
         box-sizing:border-box !important;
         overflow:hidden !important;
       }
-      #loginScreen .public-home-panel > img {
+      #loginScreen .public-home-panels > .public-home-panel > img {
         display:block !important;
+        position:absolute !important;
+        inset:0 !important;
         width:100% !important;
         height:100% !important;
-        min-width:0 !important;
-        min-height:0 !important;
+        max-width:none !important;
+        max-height:none !important;
         object-fit:cover !important;
         object-position:center center !important;
       }
