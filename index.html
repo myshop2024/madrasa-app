@@ -6,7 +6,8 @@
 
   <meta charset="UTF-8" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- মোবাইলে ডেস্কটপের একই লেআউট দেখানোর জন্য নির্দিষ্ট viewport width -->
+  <meta name="viewport" content="width=1200, initial-scale=0.32, minimum-scale=0.25, maximum-scale=3.0, user-scalable=yes" />
 
   <title>দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ - ব্যবস্থাপনা অ্যাপস</title>
 
@@ -2528,30 +2529,6 @@
       .public-home-intro p { font-size:.82rem; }
       .public-home-panels { min-height:330px; gap:8px; }
       .public-home-panel { min-height:150px; }
-    }
-
-    /* মোবাইল ভিউতে লগইন করা অ্যাপের হেডার সম্পূর্ণ স্ক্রিনজুড়ে দেখাবে। */
-    @media (max-width: 820px) {
-      #appWrapper > header {
-        display: flex;
-        width: 100%;
-        min-width: 100%;
-        max-width: 100%;
-        box-sizing: border-box;
-        align-items: flex-start;
-      }
-      #appWrapper > header .brand {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        flex: 1 1 100%;
-      }
-      #appWrapper > header .header-actions {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        flex: 1 1 100%;
-      }
     }
 </style>
 
