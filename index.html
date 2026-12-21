@@ -2530,6 +2530,37 @@
       .public-home-panels { min-height:330px; gap:8px; }
       .public-home-panel { min-height:150px; }
     }
+
+    /* শুধু মোবাইল ডিভাইসে হোমপেজের চারটি ছবির অনুপাত ও গ্রিড ঠিক রাখা */
+    @media screen and (max-device-width:700px) {
+      #loginScreen .public-home-panels {
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        grid-template-rows:repeat(2,minmax(0,1fr)) !important;
+        min-height:0 !important;
+        height:auto !important;
+        gap:8px !important;
+        align-items:stretch !important;
+      }
+      #loginScreen .public-home-panel {
+        width:100% !important;
+        min-width:0 !important;
+        min-height:0 !important;
+        aspect-ratio:1 / 1 !important;
+        height:auto !important;
+        box-sizing:border-box !important;
+        overflow:hidden !important;
+      }
+      #loginScreen .public-home-panel > img {
+        display:block !important;
+        width:100% !important;
+        height:100% !important;
+        min-width:0 !important;
+        min-height:0 !important;
+        object-fit:cover !important;
+        object-position:center center !important;
+      }
+    }
 </style>
 
 </head>
