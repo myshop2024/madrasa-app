@@ -8407,14 +8407,129 @@
     document.getElementById('marksheetPdfBtn').style.display = canDownload ? '' : 'none';
   }
 
-  function printResultsMarksheet() {
-    if (!(currentUserRole === 'admin' || hasPermission('results', 'print'))) { alert('মার্কশিট প্রিন্ট করার অনুমতি নেই।'); return; }
-    printElement('marksheetPrintArea');
+  function buildMarksheetExportDocument(titleText) {
+    const source = document.getElementById('marksheetPrintArea');
+    if (!source || !source.innerHTML.trim()) {
+      alert('প্রথমে তালিকা থেকে একটি মার্কশিট খুলুন।');
+      return null;
+    }
+
+    const content = source.cloneNode(true);
+    content.removeAttribute('id');
+    content.classList.remove('print-doc-box');
+    content.querySelectorAll('.no-print, button, input, select, textarea').forEach(el => el.remove());
+
+    const madrasaName = institutionData?.madrasa_name || 'দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ';
+    const madrasaAddress = institutionData?.madrasa_address || 'নতুনপাড়া, জামালগঞ্জ, সুনামগঞ্জ।';
+
+    return `<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHTML(titleText || 'পরীক্ষার মার্কশিট')}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size:A4 portrait; margin:12mm; } *{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff;color:#111}
+body{font-family:'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:12pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{width:100%;margin:0 auto;background:#fff}.school-head{text-align:center;border-bottom:2px solid #145a3a;padding:0 0 10px;margin:0 0 18px}
+.school-head h1{margin:0 0 5px;color:#145a3a;font-size:19pt;font-weight:700}.school-head p{margin:2px 0;font-size:10pt}
+.marksheet-content{width:100%}.marksheet-content h3{text-align:center;margin:8px 0 14px;font-size:16pt}
+.marksheet-content p{margin:8px 0 14px;line-height:1.8}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:12px}
+th,td{border:1px solid #333;padding:9px 10px;text-align:center;font-size:11pt;overflow-wrap:anywhere}
+th{background:#edf3ef!important;font-weight:700}tr{break-inside:avoid;page-break-inside:avoid}
+.signature-row{display:flex;justify-content:space-between;gap:30px;margin-top:55px}
+.signature-row span{border-top:1px solid #333;min-width:145px;text-align:center;padding-top:7px;font-size:10pt}
+@media screen{body{padding:12mm}}
+</style></head><body><main class="sheet"><header class="school-head"><h1>${escapeHTML(madrasaName)}</h1><p>${escapeHTML(madrasaAddress)}</p></header>
+<section class="marksheet-content">${content.outerHTML}</section>
+<div class="signature-row"><span>শ্রেণি শিক্ষকের স্বাক্ষর</span><span>প্রধান শিক্ষকের স্বাক্ষর</span></div></main></body></html>`;
   }
 
-  function downloadResultsMarksheetPDF() {
+  function printResultsMarksheet() {
+    if (!(currentUserRole === 'admin' || hasPermission('results', 'print'))) { alert('মার্কশিট প্রিন্ট করার অনুমতি নেই।'); return; }
+    const printWindow = window.open('', '_blank', 'width=900,height=700');
+    if (!printWindow) {
+      alert('প্রিন্ট উইন্ডো খোলা যায়নি। ব্রাউজারে এই সাইটের Pop-up অনুমতি দিন, তারপর আবার চেষ্টা করুন।');
+      return;
+    }
+    const html = buildMarksheetExportDocument('পরীক্ষার মার্কশিট');
+    if (!html) { printWindow.close(); return; }
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+    const startPrint = () => {
+      const ready = printWindow.document.fonts?.ready || Promise.resolve();
+      Promise.resolve(ready).catch(() => {}).then(() => {
+        printWindow.focus();
+        setTimeout(() => {
+          try {
+            printWindow.print();
+            printWindow.addEventListener('afterprint', () => printWindow.close(), { once: true });
+          } catch (error) {
+            console.error('Marksheet print error:', error);
+            alert('মার্কশিট প্রিন্ট করা যায়নি: ' + (error?.message || error));
+          }
+        }, 300);
+      });
+    };
+    if (printWindow.document.readyState === 'complete') startPrint();
+    else printWindow.onload = startPrint;
+  }
+
+  async function downloadResultsMarksheetPDF() {
     if (!(currentUserRole === 'admin' || hasPermission('results', 'download'))) { alert('মার্কশিট PDF ডাউনলোড করার অনুমতি নেই।'); return; }
-    downloadListPDF('marksheetPrintArea', 'পরীক্ষার মার্কশিট');
+    if (typeof html2canvas !== 'function' || !window.jspdf?.jsPDF) {
+      alert('PDF তৈরির লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পৃষ্ঠা রিফ্রেশ করুন।');
+      return;
+    }
+    const source = document.getElementById('marksheetPrintArea');
+    if (!source || !source.innerHTML.trim()) { alert('প্রথমে তালিকা থেকে একটি মার্কশিট খুলুন।'); return; }
+
+    let wrapper;
+    try {
+      const exportDoc = buildMarksheetExportDocument('পরীক্ষার মার্কশিট');
+      if (!exportDoc) return;
+      const parsed = new DOMParser().parseFromString(exportDoc, 'text/html');
+      const exportRoot = parsed.querySelector('.sheet');
+      if (!exportRoot) throw new Error('মার্কশিটের কনটেন্ট তৈরি করা যায়নি।');
+
+      wrapper = document.createElement('div');
+      wrapper.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;padding:0;background:#fff;z-index:-1;';
+      const clone = document.importNode(exportRoot, true);
+      clone.style.cssText = 'box-sizing:border-box;width:794px;max-width:794px;padding:38px;margin:0;background:#fff;color:#111;';
+      wrapper.appendChild(clone);
+      document.body.appendChild(wrapper);
+      if (document.fonts?.ready) await document.fonts.ready;
+      await new Promise(resolve => setTimeout(resolve, 350));
+
+      const canvas = await html2canvas(clone, {
+        scale:2, useCORS:true, allowTaint:false, backgroundColor:'#ffffff', logging:false,
+        width:794, windowWidth:794, scrollX:0, scrollY:0
+      });
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4', compress:true });
+      const pageWidth=210, pageHeight=297, margin=10;
+      const usableWidth=pageWidth-margin*2, usableHeight=pageHeight-margin*2;
+      const pagePixelHeight=Math.floor(canvas.width*usableHeight/usableWidth);
+      let pageIndex=0;
+      for(let y=0;y<canvas.height;y+=pagePixelHeight){
+        const sliceHeight=Math.min(pagePixelHeight,canvas.height-y);
+        const pageCanvas=document.createElement('canvas');
+        pageCanvas.width=canvas.width; pageCanvas.height=sliceHeight;
+        const context=pageCanvas.getContext('2d');
+        context.fillStyle='#fff'; context.fillRect(0,0,pageCanvas.width,pageCanvas.height);
+        context.drawImage(canvas,0,y,canvas.width,sliceHeight,0,0,canvas.width,sliceHeight);
+        if(pageIndex>0) pdf.addPage('a4','portrait');
+        const renderedHeight=sliceHeight*usableWidth/canvas.width;
+        pdf.addImage(pageCanvas.toDataURL('image/jpeg',0.96),'JPEG',margin,margin,usableWidth,renderedHeight,undefined,'FAST');
+        pageIndex++;
+      }
+      pdf.save('Exam_Marksheet.pdf');
+    } catch(error) {
+      console.error('Marksheet PDF download error:',error);
+      alert('মার্কশিট PDF ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।');
+    } finally {
+      if(wrapper?.parentNode) wrapper.parentNode.removeChild(wrapper);
+    }
   }
 
   document.getElementById('feeForm').addEventListener('submit', async (e) => {
