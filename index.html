@@ -2861,6 +2861,8 @@
 
         <button class="admin-only" data-tab="settingsTab" onclick="switchTab('settingsTab', this)"><span>মুহতামিম ও মাদ্রাসা তথ্য</span></button>
 
+        <button class="admin-only" data-tab="subjectsTab" onclick="switchTab('subjectsTab', this)"><span>শ্রেণিভিত্তিক বিষয় ব্যবস্থাপনা</span></button>
+
         <button class="admin-only" data-tab="usersTab" onclick="switchTab('usersTab', this)">
 
           <span>ইউজার তালিকা</span>
@@ -4044,6 +4046,43 @@
 
       </section>
 
+      <section id="subjectsTab" class="section">
+
+        <h2>শ্রেণিভিত্তিক বিষয় ব্যবস্থাপনা</h2>
+
+        <div class="info-banner">এখানে শ্রেণি অনুযায়ী বিষয় যুক্ত, সংশোধন ও বাদ দিতে পারবেন। এই তালিকাটি পরবর্তী ধাপে রেজাল্ট, প্রশ্নপত্র ও ক্লাস রুটিনে ব্যবহার করা হবে।</div>
+
+        <form id="classSubjectForm" class="admin-only">
+          <input type="hidden" id="classSubjectEditId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="classSubjectClass">শ্রেণি *</label>
+              <select id="classSubjectClass" required></select>
+            </div>
+            <div class="form-group">
+              <label for="classSubjectName">বিষয়ের নাম *</label>
+              <input type="text" id="classSubjectName" required maxlength="150" placeholder="বিষয়ের নাম লিখুন">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn" id="classSubjectSubmitBtn">বিষয় সংরক্ষণ করুন</button>
+            <button type="button" class="btn btn-outline" id="classSubjectCancelBtn" onclick="resetClassSubjectForm()" style="display:none;">এডিট বাতিল</button>
+          </div>
+        </form>
+
+        <div class="toolbar-actions no-print" style="margin-top:16px;">
+          <button type="button" class="btn btn-outline" onclick="loadClassSubjects()">তালিকা রিফ্রেশ করুন</button>
+        </div>
+        <div id="classSubjectsStatus" style="margin:8px 0;color:#475569;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>শ্রেণি</th><th>বিষয়ের নাম</th><th>ক্রম</th><th class="admin-only">অ্যাকশন</th></tr></thead>
+            <tbody id="classSubjectsTableBody"><tr><td colspan="4" style="text-align:center;">বিষয় তালিকা লোড হচ্ছে...</td></tr></tbody>
+          </table>
+        </div>
+
+      </section>
+
       <section id="usersTab" class="section">
 
         <h2>সাইন-আপ করা ইউজারদের তালিকা ও অনুমোদন</h2>
@@ -4445,6 +4484,7 @@
   let publicMadrasaContent = { ...DEFAULT_PUBLIC_MADRASA_CONTENT };
 
   let allStudents = [], allFees = [], allRoutines = [], allResults = [], allNotices = [], allQuestions = [], allStaff = [], allUsersList = [], appNotifications = [];
+  let allClassSubjects = [];
 
   let currentAuthUserId = null, appInitialized = false, signingUpInProgress = false, notifChannel = null;
 
@@ -6386,6 +6426,8 @@
 
       await loadSettings();
 
+      await loadClassSubjects();
+
       await loadStudents();
 
       await Promise.all([loadResults(), loadFees(), loadRoutines(), loadNotices(), loadQuestions(), loadStaff()]);
@@ -6403,6 +6445,124 @@
     renderRecentStudents(); renderMyApplicationsTable(); renderAdminApplicationsTable(); renderStudentTable(); renderRoutineTable(); renderQuestionsTable();
 
   }
+
+  function initClassSubjectClassDropdown() {
+    const select = document.getElementById('classSubjectClass');
+    if (!select) return;
+    const previous = select.value;
+    select.innerHTML = '<option value="">শ্রেণি নির্বাচন করুন</option>' +
+      CLASSES.map(cls => `<option value="${escapeHTML(cls)}">${escapeHTML(cls)}</option>`).join('');
+    if (CLASSES.includes(previous)) select.value = previous;
+  }
+
+  async function loadClassSubjects() {
+    const tbody = document.getElementById('classSubjectsTableBody');
+    const status = document.getElementById('classSubjectsStatus');
+    if (!sb) {
+      if (status) status.textContent = 'Supabase সংযোগ পাওয়া যায়নি।';
+      return;
+    }
+    if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">বিষয় তালিকা লোড হচ্ছে...</td></tr>';
+    const { data, error } = await sb.from('class_subjects').select('*').eq('is_active', true).order('class_name').order('sort_order').order('id');
+    if (error) {
+      console.error('loadClassSubjects error:', error);
+      if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#b91c1c;">বিষয় তালিকা লোড করা যায়নি। SQL/RLS Policy পরীক্ষা করুন।</td></tr>';
+      if (status) status.textContent = error.message || 'বিষয় তালিকা লোড ব্যর্থ হয়েছে।';
+      return;
+    }
+    allClassSubjects = data || [];
+    renderClassSubjectsTable();
+    initClassSubjectClassDropdown();
+    if (status) status.textContent = `মোট ${toBnNum(allClassSubjects.length)}টি বিষয় পাওয়া গেছে।`;
+  }
+
+  function renderClassSubjectsTable() {
+    const tbody = document.getElementById('classSubjectsTableBody');
+    if (!tbody) return;
+    if (!allClassSubjects.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">কোনো বিষয় পাওয়া যায়নি।</td></tr>';
+      return;
+    }
+    tbody.innerHTML = allClassSubjects.map(item => `
+      <tr>
+        <td>${escapeHTML(item.class_name)}</td>
+        <td>${escapeHTML(item.subject_name)}</td>
+        <td>${toBnNum(item.sort_order || 0)}</td>
+        <td class="admin-only" style="white-space:nowrap;">
+          <button type="button" class="btn btn-sm" onclick="editClassSubject(${Number(item.id)})">এডিট</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteClassSubject(${Number(item.id)})">বাদ দিন</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function resetClassSubjectForm() {
+    const form = document.getElementById('classSubjectForm');
+    if (form) form.reset();
+    const id = document.getElementById('classSubjectEditId');
+    if (id) id.value = '';
+    const submit = document.getElementById('classSubjectSubmitBtn');
+    if (submit) submit.textContent = 'বিষয় সংরক্ষণ করুন';
+    const cancel = document.getElementById('classSubjectCancelBtn');
+    if (cancel) cancel.style.display = 'none';
+    initClassSubjectClassDropdown();
+  }
+
+  function editClassSubject(id) {
+    if (currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন বিষয় সংশোধন করতে পারবেন।'); return; }
+    const item = allClassSubjects.find(x => Number(x.id) === Number(id));
+    if (!item) { alert('বিষয়টি পাওয়া যায়নি।'); return; }
+    initClassSubjectClassDropdown();
+    document.getElementById('classSubjectEditId').value = item.id;
+    document.getElementById('classSubjectClass').value = item.class_name;
+    document.getElementById('classSubjectName').value = item.subject_name;
+    document.getElementById('classSubjectSubmitBtn').textContent = 'পরিবর্তন সংরক্ষণ করুন';
+    document.getElementById('classSubjectCancelBtn').style.display = 'inline-block';
+    document.getElementById('classSubjectName').focus();
+  }
+
+  async function deleteClassSubject(id) {
+    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন বিষয় বাদ দিতে পারবেন।'); return; }
+    const item = allClassSubjects.find(x => Number(x.id) === Number(id));
+    if (!item || !confirm(`“${item.subject_name}” বিষয়টি ${item.class_name} থেকে বাদ দিতে চান?`)) return;
+    const { data, error } = await sb.from('class_subjects').delete().eq('id', id).select('id');
+    if (error || !Array.isArray(data) || !data.length) {
+      alert('বিষয় বাদ দেওয়া যায়নি: ' + (error?.message || 'ডেটাবেজে পরিবর্তন নিশ্চিত হয়নি।'));
+      return;
+    }
+    await loadClassSubjects();
+    resetClassSubjectForm();
+    alert('বিষয়টি সফলভাবে বাদ দেওয়া হয়েছে।');
+  }
+
+  document.getElementById('classSubjectForm')?.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!sb || currentUserRole !== 'admin') { alert('শুধুমাত্র অ্যাডমিন বিষয় সংরক্ষণ করতে পারবেন।'); return; }
+    const className = document.getElementById('classSubjectClass').value;
+    const subjectName = document.getElementById('classSubjectName').value.trim();
+    const editingId = document.getElementById('classSubjectEditId').value;
+    if (!className || !subjectName) { alert('শ্রেণি ও বিষয়ের নাম নির্বাচন/লিখুন।'); return; }
+    const duplicate = allClassSubjects.some(x => x.class_name === className && x.subject_name.trim().toLowerCase() === subjectName.toLowerCase() && String(x.id) !== String(editingId));
+    if (duplicate) { alert('এই শ্রেণিতে বিষয়টি আগে থেকেই রয়েছে।'); return; }
+    const btn = document.getElementById('classSubjectSubmitBtn');
+    btn.disabled = true;
+    const payload = { class_name: className, subject_name: subjectName, updated_at: new Date().toISOString() };
+    let result;
+    if (editingId) {
+      result = await sb.from('class_subjects').update(payload).eq('id', editingId).select('id');
+    } else {
+      const nextOrder = allClassSubjects.filter(x => x.class_name === className).reduce((max, x) => Math.max(max, Number(x.sort_order) || 0), 0) + 1;
+      result = await sb.from('class_subjects').insert([{ ...payload, sort_order: nextOrder }]).select('id');
+    }
+    btn.disabled = false;
+    if (result.error || !Array.isArray(result.data) || !result.data.length) {
+      alert('বিষয় সংরক্ষণ করা যায়নি: ' + (result.error?.message || 'ডেটাবেজে পরিবর্তন নিশ্চিত হয়নি।'));
+      return;
+    }
+    await loadClassSubjects();
+    resetClassSubjectForm();
+    alert(editingId ? 'বিষয় সংশোধন সফল হয়েছে।' : 'নতুন বিষয় যুক্ত হয়েছে।');
+  });
 
   function initClassDropdowns() {
 
@@ -10054,6 +10214,8 @@
   (async function init() {
 
     initClassDropdowns();
+
+    initClassSubjectClassDropdown();
 
     initCropStageEvents();
 
