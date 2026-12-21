@@ -5515,6 +5515,15 @@
     result.admission.create = true;
     // শ্রেণিভিত্তিক শিক্ষার্থীদের তালিকা দেখা সব ইউজারের জন্য ডিফল্টভাবে চালু।
     result.students.view = true;
+    // সাধারণ ইউজার অ্যাডমিনের মতো রেজাল্ট/মার্কশিটের সব সুবিধা পাবে,
+    // তবে নম্বর এডিট ও রেজাল্ট ডিলিট করতে পারবে না।
+    result.results.view = true;
+    result.results.marks = true;
+    result.results.publish = true;
+    result.results.edit = false;
+    result.results.delete = false;
+    result.results.print = true;
+    result.results.download = true;
     return result;
   }
 
