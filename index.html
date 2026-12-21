@@ -6,8 +6,7 @@
 
   <meta charset="UTF-8" />
 
-  <!-- মোবাইলে ডেস্কটপের একই লেআউট দেখানোর জন্য নির্দিষ্ট viewport width -->
-  <meta name="viewport" content="width=1200, initial-scale=0.32, minimum-scale=0.25, maximum-scale=3.0, user-scalable=yes" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>দারুস সুন্নাহ মাদানিয়া মাদ্রাসা জামালগঞ্জ - ব্যবস্থাপনা অ্যাপস</title>
 
@@ -2511,7 +2510,10 @@
       max-height:calc(100vh - 32px); overflow:auto;
     }
     @media(max-width:700px) {
-      #loginScreen { height:auto; min-height:100vh; overflow:auto; grid-template-rows:auto auto; }
+      #loginScreen {
+        height:100vh; height:100svh; min-height:100vh;
+        overflow:auto; grid-template-rows:auto minmax(0,1fr);
+      }
       #loginScreen > .login-madrasa-header { height:auto; min-height:94px; padding:10px 12px; gap:8px; }
       .login-madrasa-logo { width:48px; height:48px; }
       .login-madrasa-name { font-size:1rem; }
@@ -2519,16 +2521,25 @@
         display:inline-block; margin-top:4px; padding:2px 7px;
         font-size:.78rem; font-weight:800; line-height:1.4;
       }
-      .public-home-layout { grid-row:2; grid-template-columns:1fr; height:auto; }
-      .public-home-left { padding:8px 10px 8px; }
-      .public-home-actions { justify-content:center; gap:10px; flex-wrap:wrap; }
-      .public-home-actions .top-auth-btn { padding:9px 11px; font-size:.78rem; }
-      .public-home-actions .public-admission-top-btn { padding:9px 12px; font-size:.78rem; }
-      .public-home-right { padding:8px 10px 14px; }
+      /* মোবাইলেও ডেস্কটপের মতো বামে তথ্য ও ডানে ছবির বিন্যাস থাকবে। */
+      .public-home-layout {
+        grid-row:2; grid-template-columns:42% 58%;
+        width:100%; height:auto; min-height:0;
+      }
+      .public-home-left { min-width:0; padding:8px 6px; }
+      .public-home-actions { width:100%; justify-content:center; gap:6px; flex-wrap:wrap; }
+      .public-home-actions .top-auth-btn { padding:7px 8px; font-size:.68rem; }
+      .public-home-actions .public-admission-top-btn { padding:7px 8px; font-size:.68rem; }
+      .public-home-right { min-width:0; min-height:0; padding:8px 6px 10px; }
       .public-home-intro h2 { font-size:1.05rem; }
-      .public-home-intro p { font-size:.82rem; }
-      .public-home-panels { min-height:330px; gap:8px; }
-      .public-home-panel { min-height:150px; }
+      .public-home-intro p { font-size:.72rem; line-height:1.35; }
+      /* চারটি ছবির জন্য দুই কলাম ও দুই সারি; মোবাইলে উচ্চতা সীমিত রাখা হয়েছে। */
+      .public-home-panels {
+        flex:none; height:min(360px,48vh); min-height:0;
+        grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px;
+      }
+      .public-home-panel { min-height:0; }
+      .public-home-panel img { width:100%; height:100%; object-fit:cover; }
     }
 </style>
 
