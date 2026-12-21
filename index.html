@@ -8268,33 +8268,113 @@
 
   }
 
+  function buildIdCardPrintStyles() {
+    const copied = Array.from(document.head.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map(node => node.outerHTML).join('\n');
+    const rootStyle = document.documentElement.getAttribute('style') || '';
+    return `${copied}
+      <style>
+        @page { size: A4 portrait; margin: 0; }
+        html, body { width: 210mm !important; min-width: 210mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+        body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .id-card-print-root { display: block !important; width: 210mm !important; margin: 0 !important; padding: 0 !important; }
+        .id-card-print-root, .id-card-print-root * { visibility: visible !important; }
+        .id-card-print-root .a4-page-sheet {
+          box-sizing: border-box !important; width: 210mm !important; height: 297mm !important;
+          min-height: 297mm !important; max-height: 297mm !important; margin: 0 !important;
+          padding: 10mm !important; border: 0 !important; box-shadow: none !important;
+          display: flex !important; flex-wrap: wrap !important; align-content: flex-start !important;
+          justify-content: flex-start !important; align-items: flex-start !important; gap: 4mm !important;
+          overflow: hidden !important; page-break-after: always !important; break-after: page !important;
+          background: #fff !important;
+        }
+        .id-card-print-root .a4-page-sheet:last-child { page-break-after: auto !important; break-after: auto !important; }
+        .id-card-print-root .a4-page-sheet.single-card-sheet {
+          justify-content: center !important; align-items: center !important; padding: 0 !important;
+        }
+        .id-card-print-root .id-card {
+          width: 2.125in !important; min-width: 2.125in !important; max-width: 2.125in !important;
+          height: 3.375in !important; min-height: 3.375in !important; max-height: 3.375in !important;
+          box-sizing: border-box !important; flex: 0 0 2.125in !important; overflow: hidden !important;
+          border-radius: 12px !important; box-shadow: none !important;
+          -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+        }
+        .id-card-print-root img { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        @media print {
+          html, body { width: 210mm !important; margin: 0 !important; padding: 0 !important; }
+          .id-card-print-root { width: 210mm !important; }
+        }
+      </style>`;
+  }
+
+  async function printIdCardSheetsInNewWindow(sheetsHTML) {
+    const printWindow = window.open('', '_blank', 'width=1000,height=800');
+    if (!printWindow) {
+      alert('প্রিন্ট উইন্ডো খোলা যায়নি। ব্রাউজারে এই সাইটের Pop-up অনুমতি চালু করে আবার চেষ্টা করুন।');
+      return;
+    }
+
+    const rootStyle = document.documentElement.getAttribute('style') || '';
+    const doc = `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>মাদ্রাসার আইডি কার্ড</title>
+      ${buildIdCardPrintStyles()}
+      </head><body style="${escapeHTML(rootStyle)}">
+      <main class="id-card-print-root">${sheetsHTML}</main></body></html>`;
+
+    printWindow.document.open();
+    printWindow.document.write(doc);
+    printWindow.document.close();
+
+    const waitUntilReady = async () => {
+      try {
+        if (printWindow.document.fonts?.ready) await printWindow.document.fonts.ready;
+        const images = Array.from(printWindow.document.images);
+        await Promise.all(images.map(img => {
+          if (img.complete) return Promise.resolve();
+          return new Promise(resolve => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+            setTimeout(resolve, 5000);
+          });
+        }));
+        await new Promise(resolve => setTimeout(resolve, 350));
+        printWindow.focus();
+        printWindow.print();
+        printWindow.addEventListener('afterprint', () => printWindow.close(), { once: true });
+      } catch (error) {
+        console.error('ID card print error:', error);
+        alert('আইডি কার্ড প্রিন্ট করা যায়নি। আবার চেষ্টা করুন।');
+      }
+    };
+
+    if (printWindow.document.readyState === 'complete') waitUntilReady();
+    else printWindow.onload = waitUntilReady;
+  }
+
   function printSingleIdCardA4() {
-
     const approved = allStudents.filter(s => s.application_status !== 'pending' && s.application_status !== 'rejected');
-
     const selectedId = Number(document.getElementById('idCardStudentSelect')?.value) || approved[0]?.id;
+    const student = approved.find(x => Number(x.id) === Number(selectedId));
+    if (!student) { alert('কোনো অনুমোদিত শিক্ষার্থী নির্বাচন করা হয়নি।'); return; }
 
-    const s = approved.find(x => x.id === selectedId);
-
-    if (!s) return;
-
-    const container = document.getElementById('batchIdCardContainer');
-
-    document.getElementById('batchIdCardHeading').textContent = `A4 একক কার্ড — ${escapeHTML(s.student_name)}`;
-
-    document.getElementById('batchIdCardPages').innerHTML = `<div class="a4-page-sheet single-card-sheet"><div class="id-card">${buildPortraitIdCardHTML(s)}</div></div>`;
-
-    printElement('batchIdCardContainer');
-
+    const sheet = `<div class="a4-page-sheet single-card-sheet"><div class="id-card">${buildPortraitIdCardHTML(student)}</div></div>`;
+    printIdCardSheetsInNewWindow(sheet);
   }
 
   function printAllIdCardsA4() {
+    const students = getBatchIdCardStudents();
+    if (!students.length) {
+      alert('এই নাম/আইডি অথবা নির্বাচিত শ্রেণিতে কোনো অনুমোদিত শিক্ষার্থী পাওয়া যায়নি।');
+      return;
+    }
 
-    const approved = getBatchIdCardStudents();
-    if (!approved.length) { alert('এই নাম/আইডি অথবা নির্বাচিত শ্রেণিতে কোনো অনুমোদিত শিক্ষার্থী পাওয়া যায়নি।'); return; }
-    renderBatchIdCardPages(approved);
-    printElement('batchIdCardContainer');
-
+    let sheetsHTML = '';
+    for (let i = 0; i < students.length; i += CARDS_PER_A4_PAGE) {
+      const pageStudents = students.slice(i, i + CARDS_PER_A4_PAGE);
+      sheetsHTML += `<div class="a4-page-sheet">${pageStudents.map(student => `<div class="id-card">${buildPortraitIdCardHTML(student)}</div>`).join('')}</div>`;
+    }
+    printIdCardSheetsInNewWindow(sheetsHTML);
   }
 
   function calcGrade(total) {
